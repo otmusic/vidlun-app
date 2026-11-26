@@ -7,11 +7,11 @@
  * demo as the page scrolls.
  *
  * The page follows the landing brief agreed on 2026-11-26 (design canvas,
- * page "landing"): hero, the evening it is for, a scroll demo in
- * which a pinned phone plays the app's own flow, the smaller features,
- * privacy, questions and a closing call. The phone's screens are the app's
- * interface drawn in HTML at 390 × 844 and scaled, not screenshots: they
- * follow the theme, translate with the page and weigh nothing.
+ * page "landing"): hero, the evening it is for, a scroll demo in which a
+ * pinned phone plays the app's own flow, privacy, questions and a closing
+ * call. The phone's screens are the app's interface drawn in HTML at
+ * 390 × 844 and scaled, not screenshots: they follow the theme, translate
+ * with the page and weigh nothing.
  *
  * legal/site is not tracked; it is rebuilt before every deploy, so
  * everything the page needs is copied in here. `--preview` also writes
@@ -232,32 +232,6 @@ function pop(c, i) {
   }
   const face = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3H5a2 2 0 0 0-2 2v2M17 3h2a2 2 0 0 1 2 2v2M7 21H5a2 2 0 0 1-2-2v-2M17 21h2a2 2 0 0 0 2-2v-2M9 9v1M15 9v1M12 9v4h-1M9 16c1.6 1.2 4.4 1.2 6 0"/></svg>';
   return `<div class="pop-row"><span class="pop-face">${face}</span><span class="pop-lock"><b>${escape(p.lockTitle)}</b><span>${escape(p.lockBody)}</span></span></div>`;
-}
-
-function bento(c) {
-  const b = c.bento;
-  const search = `<div class="f-search"><span class="f-field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>${escape(b.search.query)}</span>
-    <div class="f-result"><small>${escape(b.search.date)}</small><p>${escape(b.search.before)}<mark>${escape(b.search.query)}</mark>${escape(b.search.after)}</p><span>${PLAY}${escape(b.search.plays)}</span></div></div>`;
-  const voiceBars = [10, 18, 26, 14, 30, 22, 12, 28, 20, 16, 24, 32, 18, 10, 26, 22, 14, 30, 20, 12].map((h, i) => `<i style="height:${h}px"${i < 9 ? ' class="on"' : ''}></i>`).join('');
-  const voice = `<div class="f-voice"><div class="f-voice-top"><small>${escape(b.voice.kicker)}</small><span class="paid">${escape(b.paid)}</span></div><p>${escape(b.voice.days)}</p>
-    <div class="f-voice-play"><span>${PLAY}</span><span class="f-voice-bars">${voiceBars}</span></div><div class="f-seg"><span class="on">${escape(b.voice.glimpse)}</span><span>${escape(b.voice.whole)}</span></div></div>`;
-  const anywhere = `<div class="f-any"><span class="f-tile">${MIC}<small>${escape(b.anywhere.tile)}</small></span><span class="f-ways">${b.anywhere.ways.map((w) => `<span>${escape(w)}</span>`).join('')}</span></div>`;
-  const affirm = `<div class="f-affirm" aria-hidden="true">${['a1', 'a2', 'a3', 'a4', 'a5'].map((k) => `<i class="${k}"></i>`).join('')}</div>`;
-  const dots = [0, 1, 2, 3, 4]
-    .map((i) => {
-      const angle = -Math.PI / 2 + (i * 2 * Math.PI) / 5;
-      return `<i${i < 2 ? ' class="on"' : ''} style="left:${(41 + 38 * Math.cos(angle)).toFixed(1)}px;top:${(41 + 38 * Math.sin(angle)).toFixed(1)}px"></i>`;
-    })
-    .join('');
-  const ground = `<div class="f-ground"><span class="f-ring">${dots}</span><span><b>${escape(b.ground.step)}</b><span>${escape(b.ground.hint)}</span><small>${escape(b.ground.count)}</small></span></div>`;
-  const card = (kind, item, fragment) => `<li class="f ${kind}"><h3>${escape(item.title)}</h3><p>${escape(item.body)}</p>${fragment}</li>`;
-  return `<ul class="bento-grid">
-      ${card('f-wide', b.search, search)}
-      ${card('f-narrow', b.voice, voice)}
-      ${card('f-third', b.anywhere, anywhere)}
-      ${card('f-third', b.affirm, affirm)}
-      ${card('f-third', b.ground, ground)}
-    </ul>`;
 }
 
 // ---------------------------------------------------------------- styles
@@ -544,55 +518,6 @@ html:not(.js) .pops,html:not(.js) .prog{display:none}
 html:not(.js) .demo .a-scr[data-scene="home"]{opacity:1;visibility:visible;transform:none}
 @media (prefers-reduced-motion: reduce){.js .st,.js .pop,.js .st.past,.js .pop.on,.a-scr,.a-scr.rise{transform:none!important;transition:opacity .2s linear,visibility 0s .2s}.js .st.on,.js .pop.on,.a-scr.on{transition:opacity .2s linear}.a-rec .ring,.a-bars i,.caret,.a-proc-title i{animation:none}.a-tap.go{animation:none}.prog a,.prog a i,.a-chip,.a-mrow,.a-switch,.a-switch>i:first-child,.a-track span,.a-cal .today b{transition:none}}
 
-/* also in Vidlun */
-.bento{padding-block:clamp(96px,10vw,150px) 0}
-.bento h2,.faq-sec h2{font-size:clamp(28px,3vw,44px);letter-spacing:-.03em}
-.bento-grid{list-style:none;margin:44px 0 0;padding:0;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:24px}
-.f{border-radius:26px;background:var(--paper);border:1px solid var(--line);padding:28px;display:flex;flex-direction:column;gap:8px;overflow:hidden;transition:transform .18s var(--ease)}
-.f:hover{transform:translateY(-3px)}
-.f h3{font-size:21px;line-height:1.25;letter-spacing:-.02em}
-.f>p{font-size:16px;line-height:1.5;color:var(--ink-soft);margin-bottom:14px}
-.f-wide{grid-column:span 7}.f-narrow{grid-column:span 5}.f-third{grid-column:span 4}
-.f svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.f-search{display:flex;flex-direction:column;gap:12px;margin-top:auto}
-.f-field{display:flex;align-items:center;gap:10px;height:46px;border-radius:999px;background:var(--line-soft);padding:0 16px;font-size:15px}
-.f-field svg{width:16px;height:16px;color:var(--ink-soft)}
-.f-result{border-radius:18px;border:1px solid var(--line);background:var(--canvas);padding:14px 16px;display:flex;flex-direction:column;gap:8px}
-.f-result small{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-faint)}
-.f-result p{font-size:15px;line-height:23px}
-.f-result mark{background:var(--lime);color:#16181D;border-radius:4px;padding:0 3px}
-.f-result>span{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-soft)}
-.f-result>span svg{width:12px;height:12px;fill:currentColor;stroke:none}
-.f-voice{border-radius:20px;background:var(--panel);color:var(--on-panel);padding:18px;display:flex;flex-direction:column;gap:14px;margin-top:auto}
-.f-voice-top{display:flex;align-items:center;justify-content:space-between}
-.f-voice small{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--on-panel-soft)}
-.paid{font-size:12px;color:#16181D;background:var(--lime);border-radius:999px;padding:2px 9px}
-.f-voice p{font-size:15px;line-height:22px}
-.f-voice-play{display:flex;align-items:center;gap:12px}
-.f-voice-play>span:first-child{width:40px;height:40px;border-radius:20px;background:var(--on-panel);color:var(--panel);display:flex;align-items:center;justify-content:center;flex:none}
-.f-voice-play svg{width:14px;height:14px;fill:currentColor;stroke:none}
-.f-voice-bars{flex:1;display:flex;align-items:center;gap:3px;height:32px}
-.f-voice-bars i{flex:1;border-radius:2px;background:var(--on-panel-line)}.f-voice-bars i.on{background:var(--bar2)}
-.f-seg{display:flex;gap:4px;padding:4px;border-radius:999px;background:var(--on-panel-line)}
-.f-seg span{flex:1;text-align:center;padding:7px 0;border-radius:999px;font-size:13px;color:var(--on-panel-soft)}
-.f-seg span.on{background:var(--on-panel);color:var(--panel)}
-.f-any{display:flex;align-items:center;gap:16px;margin-top:auto}
-.f-tile{width:112px;height:112px;border-radius:26px;background:var(--rec);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;box-shadow:0 12px 24px -12px rgba(22,24,29,.5)}
-.f-tile .a-mic{width:26px;height:31px;stroke:#FBF7F0;stroke-width:2.6}
-.f-tile small{font-size:12px;color:rgba(251,247,240,.75)}
-.f-ways{display:flex;flex-direction:column;gap:8px}
-.f-ways span{border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px;background:var(--canvas)}
-.f-affirm{display:flex;gap:10px;margin-top:auto}
-.f-affirm i{width:48px;height:48px;border-radius:50%;box-shadow:0 6px 14px -8px rgba(22,24,29,.35)}
-.f-affirm .a1{background:var(--a1)}.f-affirm .a2{background:var(--a2);border-radius:42% 58% 55% 45%/50% 45% 55% 50%}.f-affirm .a3{background:var(--a3)}.f-affirm .a4{background:var(--a4);border-radius:40% 60% 60% 40%/60% 40% 60% 40%}.f-affirm .a5{background:var(--a5)}
-.f-ground{display:flex;align-items:center;gap:18px;margin-top:auto}
-.f-ring{position:relative;width:100px;height:100px;flex:none}
-.f-ring i{position:absolute;width:18px;height:18px;border-radius:50%;border:2px solid var(--m5)}
-.f-ring i.on{background:var(--m5)}
-.f-ground>span:last-child{display:flex;flex-direction:column;gap:4px;font-size:14px;line-height:20px;color:var(--ink-soft)}
-.f-ground b{font:500 17px Unbounded,sans-serif;color:var(--ink)}
-.f-ground small{font-size:13px;color:var(--ink-faint)}
-
 /* privacy */
 .panel{position:relative;isolation:isolate;overflow:hidden;background:var(--panel);color:var(--on-panel);border-radius:30px;padding:clamp(28px,5vw,64px);margin-top:clamp(96px,10vw,150px)}
 .panel::before{content:"";position:absolute;right:-12%;bottom:-45%;width:min(62%,560px);aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,var(--panel-glow),transparent);pointer-events:none;z-index:-1}
@@ -603,6 +528,7 @@ html:not(.js) .demo .a-scr[data-scene="home"]{opacity:1;visibility:visible;trans
 .facts p{font-family:Unbounded,"IBM Plex Sans",sans-serif;font-weight:500;font-size:clamp(17px,1.5vw,20px);line-height:1.45;letter-spacing:-.01em}
 
 /* questions */
+.faq-sec h2{font-size:clamp(28px,3vw,44px);letter-spacing:-.03em}
 .faq-sec{padding-block:clamp(96px,10vw,150px) 0}
 .faq-sec h2{grid-column:1/5}
 .faq{grid-column:5/13;border-top:1px solid var(--line)}
@@ -637,7 +563,6 @@ footer .made{margin-right:auto;order:-1}
 .js .stage{grid-template-rows:1fr 1fr}
 .pops{min-height:150px}
 .prog{display:none}
-.f-wide,.f-narrow{grid-column:span 6}.f-third{grid-column:span 6}.f-third:last-child{grid-column:span 12}
 .faq-sec h2,.faq{grid-column:1/13}.faq{margin-top:24px}
 .facts{grid-template-columns:1fr}
 }
@@ -671,7 +596,6 @@ footer .made{margin-right:auto;order:-1}
 .prog a{width:28px;height:28px;justify-content:center;gap:0}
 .prog a span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 html:not(.js) .demo-text{border:0;box-shadow:none;background:none;padding:0}
-.bento-grid{display:flex;flex-direction:column;gap:16px}
 .end-card{grid-template-columns:1fr}
 .end-store .qr{display:none}
 .end-store .badge{flex:1;justify-content:center}
@@ -832,11 +756,6 @@ function page(lang) {
         </nav>
       </div>
     </div>
-  </section>
-
-  <section class="bento" id="features">
-    <h2>${escape(c.bento.title)}</h2>
-    ${bento(c)}
   </section>
 
   <section class="panel" id="privacy">

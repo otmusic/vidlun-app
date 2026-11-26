@@ -175,48 +175,6 @@
       "restoreAction": "Відновити",
       "icloud": "Якщо на iPhone увімкнено резервне копіювання iCloud, записи й аудіо також потрапляють у копію телефона."
     },
-    "bento": {
-      "title": "Ще у Vidlun",
-      "paid": "З підпискою",
-      "search": {
-        "title": "Пошук по сказаному",
-        "body": "Введи слово — і запис відкриється з місця, де воно звучить.",
-        "query": "прогулянка",
-        "date": "16 жовтня · 21:14",
-        "before": "…Увечері ",
-        "after": " в парку, і стало спокійніше…",
-        "plays": "Грає з місця, де звучить «прогулянка»"
-      },
-      "voice": {
-        "title": "Місяць голосом",
-        "body": "Послухай свій місяць: по 10 секунд із кожного запису або цілком.",
-        "kicker": "Місяць голосом",
-        "days": "Твій голос день за днем, з 1 по 31 жовтня",
-        "glimpse": "По 10 секунд",
-        "whole": "Цілком"
-      },
-      "anywhere": {
-        "title": "Запис звідусіль",
-        "body": "Починай одразу з віджета, Siri чи кнопки дії — навіть коли щоденник закрито.",
-        "tile": "Записати",
-        "ways": [
-          "Віджет",
-          "Siri",
-          "Кнопка дії"
-        ]
-      },
-      "affirm": {
-        "title": "Афірмації",
-        "body": "Обери одну з п’яти — у кожній тепле слово для тебе. Нагадування зранку."
-      },
-      "ground": {
-        "title": "Хвилина для себе",
-        "body": "Коротка вправа, щоб заспокоїтися. Нічого не записується.",
-        "step": "Озирнися навколо.",
-        "hint": "Знайди 5 речей, які бачиш.",
-        "count": "2 з 5"
-      }
-    },
     "privacy": {
       "title": "Твій щоденник — лише твій",
       "points": [
@@ -435,48 +393,6 @@
       "restoreHint": "Open your backup file, and your entries will come back to the journal.",
       "restoreAction": "Restore",
       "icloud": "If iCloud Backup is on for this iPhone, your entries and audio are in the phone’s backup too."
-    },
-    "bento": {
-      "title": "Also in Vidlun",
-      "paid": "Subscription",
-      "search": {
-        "title": "Search what you said",
-        "body": "Type a word, and the entry opens right where you say it.",
-        "query": "walk",
-        "date": "October 16 · 9:14 PM",
-        "before": "…A ",
-        "after": " in the park in the evening, and things got calmer…",
-        "plays": "Plays from where you say “walk”"
-      },
-      "voice": {
-        "title": "Month in your voice",
-        "body": "Hear your month: 10 seconds of each entry, or each one in full.",
-        "kicker": "Month in your voice",
-        "days": "Your voice day by day, October 1 to 31",
-        "glimpse": "10 seconds each",
-        "whole": "In full"
-      },
-      "anywhere": {
-        "title": "Record from anywhere",
-        "body": "Start right from a widget, Siri, or the Action Button — even when the journal is locked.",
-        "tile": "Record",
-        "ways": [
-          "Widget",
-          "Siri",
-          "Action Button"
-        ]
-      },
-      "affirm": {
-        "title": "Affirmations",
-        "body": "Pick one of five — each holds a kind word for you. A reminder comes in the morning."
-      },
-      "ground": {
-        "title": "A minute for yourself",
-        "body": "A short exercise to settle down. Nothing is recorded.",
-        "step": "Look around.",
-        "hint": "Find 5 things you can see.",
-        "count": "2 of 5"
-      }
     },
     "privacy": {
       "title": "Your journal is yours alone",
