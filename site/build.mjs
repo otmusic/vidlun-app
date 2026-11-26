@@ -8,8 +8,7 @@
  *
  * The page follows the landing brief agreed on 2026-11-26 (design canvas,
  * page "landing"): hero, the evening it is for, a scroll demo in which a
- * pinned phone plays the app's own flow, privacy, questions and a closing
- * call. The phone's screens are the app's interface drawn in HTML at
+ * pinned phone plays the app's own flow, questions and a closing call. The phone's screens are the app's interface drawn in HTML at
  * 390 × 844 and scaled, not screenshots: they follow the theme, translate
  * with the page and weigh nothing.
  *
@@ -78,13 +77,6 @@ const THEME_ICONS = {
   light: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg>',
   dark: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></svg>',
 };
-
-/** The three privacy facts' icons: no account, audio on the phone, text with a lock. */
-const FACTS = [
-  '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7M3 3l18 18"/></svg>',
-  '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.6"/><path d="M9 11.5v1M11 9v6M13 10.5v3M15 8v8"/></svg>',
-  '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 11h9M4 16h6"/><rect x="14" y="14" width="7" height="6" rx="1.4"/><path d="M15.8 14v-1.6a1.7 1.7 0 0 1 3.4 0V14"/></svg>',
-];
 
 // ---------------------------------------------------------------- the app's own interface, for the phone
 
@@ -518,15 +510,6 @@ html:not(.js) .pops,html:not(.js) .prog{display:none}
 html:not(.js) .demo .a-scr[data-scene="home"]{opacity:1;visibility:visible;transform:none}
 @media (prefers-reduced-motion: reduce){.js .st,.js .pop,.js .st.past,.js .pop.on,.a-scr,.a-scr.rise{transform:none!important;transition:opacity .2s linear,visibility 0s .2s}.js .st.on,.js .pop.on,.a-scr.on{transition:opacity .2s linear}.a-rec .ring,.a-bars i,.caret,.a-proc-title i{animation:none}.a-tap.go{animation:none}.prog a,.prog a i,.a-chip,.a-mrow,.a-switch,.a-switch>i:first-child,.a-track span,.a-cal .today b{transition:none}}
 
-/* privacy */
-.panel{position:relative;isolation:isolate;overflow:hidden;background:var(--panel);color:var(--on-panel);border-radius:30px;padding:clamp(28px,5vw,64px);margin-top:clamp(96px,10vw,150px)}
-.panel::before{content:"";position:absolute;right:-12%;bottom:-45%;width:min(62%,560px);aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,var(--panel-glow),transparent);pointer-events:none;z-index:-1}
-.panel h2{color:var(--on-panel);font-size:clamp(28px,3.6vw,48px);letter-spacing:-.03em}
-.facts{list-style:none;margin:clamp(28px,4vw,44px) 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:28px clamp(20px,3vw,40px)}
-.facts li{border-top:1px solid var(--on-panel-line);padding-top:22px;min-width:0}
-.facts svg{width:30px;height:30px;fill:none;stroke:var(--lime);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;margin-bottom:18px}
-.facts p{font-family:Unbounded,"IBM Plex Sans",sans-serif;font-weight:500;font-size:clamp(17px,1.5vw,20px);line-height:1.45;letter-spacing:-.01em}
-
 /* questions */
 .faq-sec h2{font-size:clamp(28px,3vw,44px);letter-spacing:-.03em}
 .faq-sec{padding-block:clamp(96px,10vw,150px) 0}
@@ -564,7 +547,6 @@ footer .made{margin-right:auto;order:-1}
 .pops{min-height:150px}
 .prog{display:none}
 .faq-sec h2,.faq{grid-column:1/13}.faq{margin-top:24px}
-.facts{grid-template-columns:1fr}
 }
 
 /* phones: one column, the demo's phone over a card of its step, the store button at the bottom */
@@ -756,13 +738,6 @@ function page(lang) {
         </nav>
       </div>
     </div>
-  </section>
-
-  <section class="panel" id="privacy">
-    <h2>${escape(c.privacy.title)}</h2>
-    <ul class="facts">
-      ${c.privacy.points.map((text, i) => `<li>${FACTS[i]}<p>${escape(text)}</p></li>`).join('\n      ')}
-    </ul>
   </section>
 
   <section class="faq-sec g" id="faq">

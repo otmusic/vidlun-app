@@ -175,14 +175,6 @@
       "restoreAction": "Відновити",
       "icloud": "Якщо на iPhone увімкнено резервне копіювання iCloud, записи й аудіо також потрапляють у копію телефона."
     },
-    "privacy": {
-      "title": "Твій щоденник — лише твій",
-      "points": [
-        "Без акаунта й реєстрації. Без реклами й аналітики.",
-        "Голос і записи — тільки на твоєму телефоні. На наших серверах їх немає.",
-        "Для підказки емоцій Claude від Anthropic отримує текст запису й кілька слів про те, як звучав голос, — без самого запису й без імені. Ми їх не зберігаємо."
-      ]
-    },
     "faq": {
       "title": "Питання",
       "items": [
@@ -393,14 +385,6 @@
       "restoreHint": "Open your backup file, and your entries will come back to the journal.",
       "restoreAction": "Restore",
       "icloud": "If iCloud Backup is on for this iPhone, your entries and audio are in the phone’s backup too."
-    },
-    "privacy": {
-      "title": "Your journal is yours alone",
-      "points": [
-        "No account, no sign-up. No ads, no analytics.",
-        "Your voice and entries live only on your phone, not on our servers.",
-        "To suggest emotions, Claude by Anthropic gets the text of an entry and a few words on how your voice sounded — never the recording, never your name. We don’t keep them."
-      ]
     },
     "faq": {
       "title": "Questions",

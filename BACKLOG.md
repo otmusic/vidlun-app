@@ -1804,12 +1804,13 @@ landing brief (one page, 60–90 seconds of scrolling, a pinned phone with the
 app's real screens changing on scroll), picked hero B and step B on the
 design canvas (page "landing") and asked for it in `site/`.
 
-- **Six sections.** The hero ("Скажи, як минув день", the App Store QR,
-  the badge, three facts; no rating, there is only one so far), the evening it is
-  for, the demo, privacy, six questions as an accordion (prices moved here
-  from their own section), and a closing card. A sixth, "Ще у Vidlun" (five
-  feature cards with fragments of the app), was taken out the same day at
-  the owner's word.
+- **Five sections.** The hero ("Скажи, як минув день", the App Store QR,
+  the badge, three facts; no rating, there is only one so far), the evening
+  it is for, the demo, six questions as an accordion (prices moved here from
+  their own section), and a closing card. Two more were taken out the same
+  day at the owner's word: "Ще у Vidlun" (five feature cards with fragments
+  of the app) and the privacy panel "Твій щоденник — лише твій". What goes
+  to Claude is still said in the question "Хто бачить мої записи?".
 - **The demo.** The phone is pinned and the scroll walks the app's flow in
   five steps: home, recording, choosing the feelings with a word of one's
   own, the mood and "saved", the month, Face ID. The script only reads the
