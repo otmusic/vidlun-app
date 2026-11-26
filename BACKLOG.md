@@ -1811,6 +1811,11 @@ design canvas (page "landing") and asked for it in `site/`.
   day at the owner's word: "Ще у Vidlun" (five feature cards with fragments
   of the app) and the privacy panel "Твій щоденник — лише твій". What goes
   to Claude is still said in the question "Хто бачить мої записи?".
+  Also by the owner's word that day: the card beside the feelings step
+  ("Своє слово", the phone already shows the word being typed) and the
+  closing card's line "Безкоштовно, без акаунта. Для iPhone." went, and
+  "Як це працює" became the demo's own heading above it instead of a small
+  label inside the pinned stage.
 - **The demo.** The phone is pinned and the scroll walks the app's flow in
   five steps: home, recording, choosing the feelings with a word of one's
   own, the mood and "saved", the month, Face ID. The script only reads the

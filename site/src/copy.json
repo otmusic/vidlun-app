@@ -85,8 +85,6 @@
         "heardKicker": "Розпізнано на iPhone",
         "heardText": "«День на роботі був довгий, багато дзвінків…»",
         "heardNote": "0:24 · без інтернету",
-        "ownKicker": "Своє слово",
-        "ownNote": "Vidlun його не пропонував — його дописано.",
         "monthKicker": "Твої емоції · жовтень",
         "lockTitle": "Щоденник закрито",
         "lockBody": "Відкривається через Face ID"
@@ -206,8 +204,7 @@
     },
     "end": {
       "title": "Скажи, як минув день",
-      "mark": "як минув день",
-      "sub": "Безкоштовно, без акаунта. Для iPhone."
+      "mark": "як минув день"
     }
   },
   "en": {
@@ -296,8 +293,6 @@
         "heardKicker": "Recognized on iPhone",
         "heardText": "“Long day at work, lots of calls…”",
         "heardNote": "0:24 · offline",
-        "ownKicker": "Your own word",
-        "ownNote": "Vidlun didn’t suggest it — it was added.",
         "monthKicker": "Your emotions · October",
         "lockTitle": "Journal locked",
         "lockBody": "Opens with Face ID"
@@ -417,8 +412,7 @@
     },
     "end": {
       "title": "Say how your day went",
-      "mark": "your day",
-      "sub": "Free, no account. For iPhone."
+      "mark": "your day"
     }
   }
 }

@@ -207,6 +207,11 @@ function badge(c) {
   return `<a class="badge" href="${APP_STORE}" aria-label="${escape(c.badge)}">${BADGE}</a>`;
 }
 
+/**
+ * The card that comes out of the phone beside step `i`, or null for a step
+ * that has none. The feelings step has none: the phone already shows the
+ * word being typed in.
+ */
 function pop(c, i) {
   const p = c.demo.pops;
   const a = c.app;
@@ -217,7 +222,7 @@ function pop(c, i) {
     return `<small class="pop-kick">${escape(p.heardKicker)}</small><b class="quote">${escape(p.heardText)}</b><span class="pop-live">${escape(p.heardNote)}</span>`;
   }
   if (i === 2) {
-    return `<small class="pop-kick">${escape(p.ownKicker)}</small><span class="pop-chip">${escape(a.own)}</span><span>${escape(p.ownNote)}</span>`;
+    return null;
   }
   if (i === 3) {
     return `<small class="pop-kick">${escape(p.monthKicker)}</small><div class="pop-count"><span>${escape(a.monthEmotions[0])}</span><b>7<em>+1</em></b></div><span class="pop-track"><span></span></span>`;
@@ -456,6 +461,7 @@ p{margin:0}
 .problem .lede{font-size:clamp(18px,1.7vw,24px);max-width:34em}
 
 /* the demo */
+.how>h2{font-size:clamp(34px,4.2vw,60px);letter-spacing:-.035em;line-height:1.08;margin-bottom:18px}
 .demo{position:relative}
 .stage{align-items:center}
 .demo-text{grid-column:1/5;display:flex;flex-direction:column;gap:22px}
@@ -479,7 +485,6 @@ p{margin:0}
 .pop-app .a-mark circle{display:none}
 .pop-live{display:flex;align-items:center;gap:8px;font-size:13px}
 .pop-live::before{content:"";width:8px;height:8px;border-radius:4px;background:var(--m5)}
-.pop-chip{align-self:flex-start;border:1.5px solid var(--chip);border-radius:999px;padding:7px 12px;background:color-mix(in srgb,var(--chip) 14%,transparent);color:var(--chip);font-weight:500;font-size:16px;line-height:21px}
 .pop-count{display:flex;align-items:baseline;justify-content:space-between;font-size:16px;color:var(--ink)}
 .pop-count b{font:500 26px Unbounded,sans-serif}
 .pop-count em{font:400 13px "IBM Plex Sans",sans-serif;vertical-align:4px;margin-left:6px;background:var(--lime);color:#16181D;border-radius:999px;padding:1px 7px}
@@ -526,7 +531,6 @@ html:not(.js) .demo .a-scr[data-scene="home"]{opacity:1;visibility:visible;trans
 .end{padding-block:clamp(96px,10vw,150px) clamp(64px,8vw,120px)}
 .end-card{border-radius:30px;background:var(--paper);border:1px solid var(--line);padding:clamp(28px,5vw,72px) clamp(22px,4.5vw,64px);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:32px 48px;align-items:center}
 .end h2{font-size:clamp(34px,4vw,56px);letter-spacing:-.03em}
-.end-card p{margin-top:18px;color:var(--ink-soft)}
 .end-store{display:flex;align-items:center;gap:22px}
 footer{display:flex;flex-wrap:wrap;gap:10px 28px;padding-block:0 56px;font-size:15px;color:var(--ink-faint)}
 footer a{color:var(--ink-soft);text-decoration:none}
@@ -565,7 +569,6 @@ footer .made{margin-right:auto;order:-1}
 .js .demo{height:calc(5 * 88svh)}
 .js .stage{display:flex;flex-direction:column;align-items:stretch;gap:10px;padding:10px 0 84px}
 .demo-text{order:3;flex:1;min-height:0;border-radius:24px;background:var(--paper);border:1px solid var(--line);box-shadow:0 18px 40px -24px rgba(22,24,29,.4);padding:16px 18px}
-.demo-text .eyebrow{display:none}
 .texts{min-height:0;height:100%}
 .st{gap:6px}.st .k{font-size:12px}.st h3{font-size:23px}.st p{font-size:16px;line-height:1.5}
 .demo-phone{order:2;display:flex;justify-content:center}
@@ -643,7 +646,7 @@ set('day',t>=S.month[0]+500,function(v){month.classList.toggle('has-day',v)});
 set('plus',t>=S.month[0]+1000,function(v){month.classList.toggle('plus',v)});
 set('lock',t>=TAPS.lock+150,function(v){me.classList.toggle('locked',v)});
 set('step',i,function(v){texts.forEach(function(e,k){e.classList.toggle('on',k===v);e.classList.toggle('past',k<v)});
-pops.forEach(function(e,k){e.classList.toggle('on',k===v)});
+pops.forEach(function(e){e.classList.toggle('on',+e.dataset.step===v)});
 marks.forEach(function(e,k){e.classList.toggle('on',k===v);e.classList.toggle('done',k<v)});
 if(count)count.textContent='0'+(v+1)});
 }
@@ -721,23 +724,29 @@ function page(lang) {
     </div>
   </section>
 
-  <section class="demo" id="how">
+  <section class="how" aria-labelledby="how-title">
+  <h2 id="how-title">${escape(c.demo.kicker)}</h2>
+  <div class="demo" id="how">
     <div class="stage g">
       <div class="demo-text">
-        <p class="eyebrow">${escape(c.demo.kicker)}</p>
         <div class="texts">
           ${steps.map((step, i) => `<article class="st${i === 0 ? ' on' : ''}"><p class="k">${escape(step.kicker)}</p><h3>${escape(step.title)}</h3><p>${escape(step.body)}</p></article>`).join('\n          ')}
         </div>
       </div>
       <div class="demo-phone glow"><div class="tilt">${phone(c.demo.alt, liveScreens(c.app))}</div></div>
       <div class="demo-aside">
-        <div class="pops" aria-hidden="true">${steps.map((_, i) => `<div class="pop${i === 0 ? ' on' : ''}">${pop(c, i)}</div>`).join('')}</div>
+        <div class="pops" aria-hidden="true">${steps
+          .map((_, i) => [i, pop(c, i)])
+          .filter(([, card]) => card !== null)
+          .map(([i, card]) => `<div class="pop${i === 0 ? ' on' : ''}" data-step="${i}">${card}</div>`)
+          .join('')}</div>
         <nav class="prog" aria-label="${escape(c.demo.kicker)}">
           <p class="count"><b>01</b> <span>/ 05</span></p>
           <ol>${steps.map((step, i) => `<li${i === 0 ? ' class="on"' : ''}><a href="#how"><i></i><span>${escape(step.label)}</span></a></li>`).join('')}</ol>
         </nav>
       </div>
     </div>
+  </div>
   </section>
 
   <section class="faq-sec g" id="faq">
@@ -749,7 +758,7 @@ function page(lang) {
 
   <section class="end">
     <div class="end-card">
-      <div><h2>${headline(c.end.title, c.end.mark)}</h2><p>${escape(c.end.sub)}</p></div>
+      <h2>${headline(c.end.title, c.end.mark)}</h2>
       <div class="end-store">${qr}${badge(c)}</div>
     </div>
   </section>
