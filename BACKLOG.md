@@ -1799,6 +1799,42 @@ as a whole no longer fades. Reduced motion turns all of it off.
 - **Deployed the same day.** The terms and privacy pages went out with it
   and finally say month; the repo had said so since e0b6395.
 
+**2026-11-26: the landing rebuilt as a scroll demo.** The owner brought a
+landing brief (one page, 60–90 seconds of scrolling, a pinned phone with the
+app's real screens changing on scroll), picked hero B and step B on the
+design canvas (page "landing") and asked for it in `site/`.
+
+- **Seven sections.** The hero ("Скажи, як минув день", the App Store QR,
+  the badge, three facts; no rating, there is only one so far), the evening it is
+  for, the demo, five feature cards with fragments of the app, privacy, six
+  questions as an accordion (prices moved here from their own section),
+  and a closing card.
+- **The demo.** The phone is pinned and the scroll walks the app's flow in
+  five steps: home, recording, choosing the feelings with a word of one's
+  own, the mood and "saved", the month, Face ID. The script only reads the
+  scroll and never takes it over, and the step list jumps to a step.
+- **The phone's screens are HTML**, the app's interface at 390 × 844 drawn
+  from the app's own strings and tokens, not screenshots. So they follow
+  the theme and the language and weigh nothing. `site/shots` stays for the
+  JSON-LD screenshots list.
+- **Phones.** The phone sits above a card with the step's text, and a
+  sticky "Завантажити в App Store" appears after the hero, with no QR. The
+  phone is sized from the stage's own height (100svh) and the tallest step,
+  not the window, because Safari's folding bars grow the window and pushed
+  the text out of its card.
+- **Without JavaScript** the steps are a list. **Reduce Motion** switches
+  the screens without movement.
+- **Apple's own badge.** It was downloaded from
+  toolbox.marketingtools.apple.com and is kept unedited in
+  `site/src/app-store-badge.svg`. Apple has no Ukrainian badge, so both
+  pages carry the English one. The Apple logo appears nowhere else.
+- **The QR** (`site/src/app-store-qr.svg`) was encoded once and checked by
+  decoding it with Core Image.
+- **The share images** are drawn from the page itself: `site/tools/og.py`
+  runs `site/build.mjs --og` and renders the hero's headline beside the
+  same home screen.
+- **Deployed the same day** at the owner's word.
+
 ---
 
 ## 3ψψψ++++++++++++++++++++++++++++++++++++++++++. The review's memory, privacy and battery fixes — 2026-11-26

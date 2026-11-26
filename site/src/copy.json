@@ -6,173 +6,11 @@
     "otherHref": "/en",
     "otherLabel": "English",
     "title": "Vidlun — голосовий щоденник емоцій для iPhone",
-    "description": "Розкажи вголос, як минув день. Vidlun перетворить голос на текст просто на телефоні й підкаже, що ти відчуваєш. Без акаунта. Українська та англійська.",
-    "nav": {
-      "how": "Як це працює",
-      "features": "Що вміє",
-      "privacy": "Приватність",
-      "price": "Ціна",
-      "faq": "Питання"
-    },
     "theme": {
       "label": "Тема",
       "system": "Як у системі",
       "light": "Світла",
       "dark": "Темна"
-    },
-    "hero": {
-      "title": "Розкажи, як минув день. Vidlun підкаже, що ти відчуваєш.",
-      "cta": "Завантажити в App Store",
-      "secondary": "Як це працює",
-      "mark": "як минув день",
-      "alt": "Головний екран Vidlun: тиждень, кнопка запису і запис місяць тому"
-    },
-    "how": {
-      "title": "Як це працює",
-      "lead": "Чотири простих кроки.",
-      "steps": [
-        {
-          "n": "1",
-          "title": "Натисни й говори",
-          "body": "Говори як зазвичай, з паузами — Vidlun не перебиває. Текст з’являється одразу, а голос лишається на телефоні.",
-          "shot": "recording",
-          "alt": "Екран запису: таймер і хвиля голосу"
-        },
-        {
-          "n": "2",
-          "title": "Назви, що відчуваєш",
-          "body": "Vidlun покаже кілька емоцій, схожих на сказане. Обери свої або впиши власне слово. Тут же — настрій і теми.",
-          "shot": "turn-picker",
-          "alt": "Картка запису: найближчі емоції, вибрана емоція і настрій"
-        },
-        {
-          "n": "3",
-          "title": "Повертайся до записів",
-          "body": "Кожен запис можна відкрити: твої слова, твій голос, настрій і емоції. Переслухай або видали, коли захочеш.",
-          "shot": "detail",
-          "alt": "Сторінка запису: слова, голос, настрій, емоції й теми"
-        },
-        {
-          "n": "4",
-          "title": "Дивись, як змінюються дні",
-          "body": "Настрій по днях, теми, що повторюються, і емоції, які ти називаєш найчастіше. З підпискою Vidlun раз на місяць пише, що помітив у твоїх записах.",
-          "shot": "week",
-          "alt": "Тиждень: настрій по днях, помічений патерн і теми"
-        }
-      ]
-    },
-    "features": {
-      "title": "Що вміє Vidlun",
-      "paidLabel": "У підписці",
-      "items": [
-        {
-          "title": "Підказує, що ти відчуваєш",
-          "body": "Vidlun аналізує твою розповідь і пропонує емоції, які найкраще підходять до твого стану. Якщо потрібного слова немає — впиши своє.",
-          "art": "suggest",
-          "chips": [
-            [
-              "Втома",
-              "cool"
-            ],
-            [
-              "Задоволення",
-              "calm"
-            ]
-          ],
-          "own": "+ своє слово"
-        },
-        {
-          "title": "Показує, що на тебе впливає",
-          "body": "Vidlun помічає, про що були твої найкращі й найважчі дні і які емоції найчастіше з’являються поруч із певними темами. Так легше зрозуміти, що впливає на твій стан.",
-          "art": "bars",
-          "paid": true
-        },
-        {
-          "title": "Підсумок місяця",
-          "body": "Раз на місяць Vidlun перечитує твої записи й пише короткий підсумок: яким був місяць, що повторювалось і що змінилось.",
-          "art": "month",
-          "paid": true
-        },
-        {
-          "title": "Афірмації",
-          "body": "Обери одну з п’яти карток — у кожній тепле слово для тебе. Можна отримувати щодня, щотижня або раз на місяць, нагадування приходить зранку.",
-          "art": "cards"
-        },
-        {
-          "title": "Хвилина для себе",
-          "body": "Коротка вправа, щоб заспокоїтися: озирнись, прислухайся, відчуй. Нічого не записується.",
-          "art": "ring"
-        },
-        {
-          "title": "Голос лишається на телефоні",
-          "body": "Аудіо й текст зберігаються лише на пристрої, доки ти їх не видалиш.",
-          "art": "wave"
-        }
-      ]
-    },
-    "privacy": {
-      "title": "Приватність",
-      "points": [
-        "Без акаунта й реєстрації. Без реклами й аналітики.",
-        "Голос і записи — тільки на твоєму телефоні. На наших серверах їх немає.",
-        "Для підказки емоцій Claude від Anthropic отримує текст запису й кілька слів про те, як звучав голос, — без самого запису й без імені. Ми їх не зберігаємо."
-      ]
-    },
-    "price": {
-      "title": "Що безкоштовно, а що ні",
-      "free": {
-        "title": "Безкоштовно назавжди",
-        "items": [
-          "2 записи на день, до хвилини кожен",
-          "Підказки емоцій, настрій і теми",
-          "Щоденник: останній запис і фільтр за емоціями",
-          "Настрій по днях і твої емоції",
-          "Афірмація раз на місяць",
-          "Вправа, щоб заспокоїтися",
-          "Резервна копія"
-        ]
-      },
-      "paid": {
-        "title": "Підписка",
-        "items": [
-          "Раз на місяць Vidlun пише, що помітив у твоїх записах",
-          "Теми й закономірності тижня",
-          "Скільки завгодно записів, до п’яти хвилин кожен",
-          "Усі записи в щоденнику",
-          "Афірмація щодня чи щотижня"
-        ],
-        "plan": {
-          "name": "Підписка на місяць",
-          "price": "$4.99",
-          "period": "на місяць"
-        },
-        "note": "Перші 3 дні безкоштовно для нових підписників. Ціна в українському App Store. Підписка продовжується щомісяця сама; скасувати можна будь-коли в налаштуваннях App Store."
-      }
-    },
-    "faq": {
-      "title": "Питання",
-      "items": [
-        {
-          "q": "Чи потрібен інтернет?",
-          "a": "Щоб записати голос — ні. Щоб Vidlun підказав емоції — так. Без інтернету запис збережеться, а підказка з’явиться пізніше."
-        },
-        {
-          "q": "Хто бачить мої записи?",
-          "a": "Записи лежать тільки на твоєму телефоні. Щоб підказати емоції, Claude від Anthropic отримує текст запису й кілька слів про те, як звучав голос порівняно зі звичним, — без самого запису й без імені. Ми цього не зберігаємо, і моделі на цьому не вчаться."
-        },
-        {
-          "q": "Це терапія?",
-          "a": "Ні. Vidlun — це щоденник. Він допомагає назвати свої емоції, але не дає порад і не ставить діагнозів."
-        },
-        {
-          "q": "Де зберігаються записи?",
-          "a": "На твоєму телефоні. Резервна копія — це файл разом з аудіо, який ти зберігаєш де зручно."
-        },
-        {
-          "q": "Є версія для Android?",
-          "a": "Поки що тільки iPhone."
-        }
-      ]
     },
     "footer": {
       "terms": "Умови",
@@ -180,98 +18,247 @@
       "support": "Підтримка",
       "made": "Vidlun, 2026"
     },
-    "words": [
-      [
-        "Спокій",
-        "calm"
-      ],
-      [
-        "Вдячність",
-        "calm"
-      ],
-      [
-        "Гордість",
-        "warm"
-      ],
-      [
-        "Тривога",
-        "cool"
-      ],
-      [
-        "Радість",
-        "warm"
-      ],
-      [
-        "Натхнення",
-        "calm"
-      ],
-      [
-        "Стрес",
-        "cool"
-      ],
-      [
-        "Задоволення",
-        "calm"
-      ],
-      [
-        "Самотність",
-        "cool"
-      ],
-      [
-        "Грайливість",
-        "warm"
-      ],
-      [
-        "Фрустрація",
-        "low"
-      ],
-      [
-        "Оптимізм",
-        "warm"
-      ],
-      [
-        "Нудьга",
-        "cool"
-      ],
-      [
-        "Захоплення",
-        "calm"
-      ],
-      [
-        "Вигорання",
-        "low"
-      ],
-      [
-        "Надія",
-        "violet"
-      ],
-      [
-        "Хвилювання",
-        "cool"
-      ],
-      [
-        "Втома",
-        "cool"
-      ],
-      [
-        "Здивування",
-        "calm"
-      ],
-      [
-        "Перевантаження",
-        "cool"
-      ],
-      [
-        "Піднесення",
-        "warm"
-      ],
-      [
-        "Розчарування",
-        "low"
-      ]
-    ],
     "keywords": "голосовий щоденник, щоденник емоцій, щоденник настрою, трекер настрою, аудіощоденник, застосунок для iPhone, розпізнавання української мови, емоції, самопізнання, ментальне здоров’я, Vidlun",
-    "ogAlt": "Vidlun: розкажи, як минув день, і Vidlun підкаже, що ти відчуваєш"
+    "description": "Скажи, як минув день. Vidlun перетворить голос на текст просто на iPhone, а емоції обереш ти. Без акаунта. Українська та англійська.",
+    "ogAlt": "«Скажи, як минув день» поруч із головним екраном Vidlun і кнопкою запису",
+    "skip": "До змісту",
+    "download": "Завантажити",
+    "badge": "Завантажити в App Store",
+    "hero": {
+      "title": "Скажи, як минув день",
+      "mark": "як минув день",
+      "sub": "Натисни й говори. Vidlun перетворить голос на текст просто на iPhone, а емоції обереш ти.",
+      "qr": "Наведи камеру — відкриється App Store",
+      "facts": [
+        "Без акаунта",
+        "Голос лишається на телефоні",
+        "Українська й англійська"
+      ],
+      "alt": "Головний екран Vidlun: «Як ти сьогодні?» і кнопка запису"
+    },
+    "problem": {
+      "kicker": "Знайомо?",
+      "title": "Вечір, день був довгий, а сил писати немає.",
+      "body": "Скажи хвилину вголос — Vidlun збереже твої слова, а з часом покаже, що повторюється."
+    },
+    "demo": {
+      "kicker": "Як це працює",
+      "alt": "Застосунок Vidlun, крок за кроком",
+      "of": "з",
+      "steps": [
+        {
+          "kicker": "01 · Почни",
+          "label": "Почни",
+          "title": "Одна кнопка, без анкет",
+          "body": "Відкрий Vidlun і натисни. Нічого не треба заповнювати — просто розкажи, як ти."
+        },
+        {
+          "kicker": "02 · Говори",
+          "label": "Говори",
+          "title": "Говори як є, з паузами",
+          "body": "Голос стає текстом просто на iPhone. Пауза — коли треба подумати."
+        },
+        {
+          "kicker": "03 · Почуття",
+          "label": "Почуття",
+          "title": "Емоції обираєш ти",
+          "body": "Vidlun підкаже слова, близькі до сказаного. Залиш свої або допиши власне."
+        },
+        {
+          "kicker": "04 · Місяць",
+          "label": "Місяць",
+          "title": "Бачиш, що повторюється",
+          "body": "Настрій по днях і твої емоції за місяць. З підпискою Vidlun раз на місяць пише, що помітив."
+        },
+        {
+          "kicker": "05 · Лише твоє",
+          "label": "Лише твоє",
+          "title": "Щоденник лише для тебе",
+          "body": "Face ID на щоденник і резервна копія одним файлом. Записи живуть на твоєму телефоні."
+        }
+      ],
+      "pops": {
+        "remindTime": "VIDLUN · 21:00",
+        "remindTitle": "Як ти сьогодні?",
+        "remindBody": "Скажи, як минув день.",
+        "remindNote": "Нагадування — коли зручно тобі",
+        "heardKicker": "Розпізнано на iPhone",
+        "heardText": "«День на роботі був довгий, багато дзвінків…»",
+        "heardNote": "0:24 · без інтернету",
+        "ownKicker": "Своє слово",
+        "ownNote": "Vidlun його не пропонував — його дописано.",
+        "monthKicker": "Твої емоції · жовтень",
+        "lockTitle": "Щоденник закрито",
+        "lockBody": "Відкривається через Face ID"
+      }
+    },
+    "app": {
+      "date": "П’ятниця, 16 жовтня",
+      "days": [
+        "сб",
+        "нд",
+        "пн",
+        "вт",
+        "ср",
+        "чт",
+        "пт"
+      ],
+      "yesterday": "Розповісти про вчора",
+      "week": "Підсумок тижня ›",
+      "prompt": "Як ти сьогодні?",
+      "recordHint": "Натисни, щоб розповісти",
+      "listening": "Записую",
+      "recHint": "Не поспішай. Можеш робити паузи.",
+      "leave": "Вийти",
+      "pause": "Пауза",
+      "done": "Готово",
+      "thinking": "Читаю твій запис",
+      "thinkingHint": "Розпізнаю твої слова та шукаю в них ключові емоції. Це займе кілька секунд.",
+      "newEntry": "Новий запис · 9:41",
+      "words": "Твої слова",
+      "transcript": "«День на роботі був довгий, багато дзвінків. Увечері прогулянка в парку, і стало спокійніше. Завтра знову зустрічі, але вже не так страшно.»",
+      "topics": "Теми",
+      "topicList": [
+        "робота",
+        "прогулянка"
+      ],
+      "chooseEmotion": "Обери емоцію",
+      "question": "Що ти зараз відчуваєш?",
+      "emotions": [
+        "Втома",
+        "Спокій",
+        "Стрес",
+        "Вдячність",
+        "Задоволення",
+        "Сонливість",
+        "Тривога"
+      ],
+      "own": "Надія",
+      "addEmotion": "+ Додати емоцію",
+      "together": "Обрати разом",
+      "chooseMood": "Обери настрій",
+      "moodTitle": "Який зараз настрій?",
+      "moods": [
+        "Високий",
+        "Добрий",
+        "Рівний",
+        "Низький",
+        "Дуже низький"
+      ],
+      "save": "Зберегти",
+      "saved": "Збережено",
+      "month": "Жовтень",
+      "moodByDay": "настрій по днях",
+      "weekHeads": [
+        "пн",
+        "вт",
+        "ср",
+        "чт",
+        "пт",
+        "сб",
+        "нд"
+      ],
+      "yourEmotions": "Твої емоції",
+      "monthEmotions": [
+        "Спокій",
+        "Втома",
+        "Надія"
+      ],
+      "me": "Я",
+      "lockOff": "Безпечний вхід",
+      "lockOn": "Щоденник відкривається через Face ID",
+      "backup": "Резервна копія",
+      "backupLast": "Остання копія: сьогодні.",
+      "backupAction": "Зберегти",
+      "restore": "Відновити з копії",
+      "restoreHint": "Відкрий файл резервної копії — і записи повернуться у щоденник.",
+      "restoreAction": "Відновити",
+      "icloud": "Якщо на iPhone увімкнено резервне копіювання iCloud, записи й аудіо також потрапляють у копію телефона."
+    },
+    "bento": {
+      "title": "Ще у Vidlun",
+      "paid": "З підпискою",
+      "search": {
+        "title": "Пошук по сказаному",
+        "body": "Введи слово — і запис відкриється з місця, де воно звучить.",
+        "query": "прогулянка",
+        "date": "16 жовтня · 21:14",
+        "before": "…Увечері ",
+        "after": " в парку, і стало спокійніше…",
+        "plays": "Грає з місця, де звучить «прогулянка»"
+      },
+      "voice": {
+        "title": "Місяць голосом",
+        "body": "Послухай свій місяць: по 10 секунд із кожного запису або цілком.",
+        "kicker": "Місяць голосом",
+        "days": "Твій голос день за днем, з 1 по 31 жовтня",
+        "glimpse": "По 10 секунд",
+        "whole": "Цілком"
+      },
+      "anywhere": {
+        "title": "Запис звідусіль",
+        "body": "Починай одразу з віджета, Siri чи кнопки дії — навіть коли щоденник закрито.",
+        "tile": "Записати",
+        "ways": [
+          "Віджет",
+          "Siri",
+          "Кнопка дії"
+        ]
+      },
+      "affirm": {
+        "title": "Афірмації",
+        "body": "Обери одну з п’яти — у кожній тепле слово для тебе. Нагадування зранку."
+      },
+      "ground": {
+        "title": "Хвилина для себе",
+        "body": "Коротка вправа, щоб заспокоїтися. Нічого не записується.",
+        "step": "Озирнися навколо.",
+        "hint": "Знайди 5 речей, які бачиш.",
+        "count": "2 з 5"
+      }
+    },
+    "privacy": {
+      "title": "Твій щоденник — лише твій",
+      "points": [
+        "Без акаунта й реєстрації. Без реклами й аналітики.",
+        "Голос і записи — тільки на твоєму телефоні. На наших серверах їх немає.",
+        "Для підказки емоцій Claude від Anthropic отримує текст запису й кілька слів про те, як звучав голос, — без самого запису й без імені. Ми їх не зберігаємо."
+      ]
+    },
+    "faq": {
+      "title": "Питання",
+      "items": [
+        {
+          "q": "Скільки це коштує?",
+          "a": "Два записи на день, до хвилини кожен, — безкоштовно. Підписка ($4.99 на місяць в українському App Store) знімає обмеження, відкриває всі записи, підсумок місяця й «Місяць голосом». Перші 3 дні — безкоштовно для нових підписників; скасувати можна будь-коли в налаштуваннях App Store."
+        },
+        {
+          "q": "Хто бачить мої записи?",
+          "a": "Записи лежать тільки на твоєму телефоні. Щоб підказати емоції, Claude від Anthropic отримує текст запису й кілька слів про те, як звучав голос порівняно зі звичним, — без самого запису й без імені. Ми цього не зберігаємо, і моделі на цьому не вчаться."
+        },
+        {
+          "q": "Чи потрібен інтернет?",
+          "a": "Щоб записати голос — ні. Щоб Vidlun підказав емоції — так. Без інтернету запис збережеться, а підказка з’явиться пізніше."
+        },
+        {
+          "q": "Є версія для Android?",
+          "a": "Поки що тільки iPhone."
+        },
+        {
+          "q": "Які мови?",
+          "a": "Українська та англійська — і в застосунку, і в розпізнаванні голосу."
+        },
+        {
+          "q": "Це терапія?",
+          "a": "Ні. Vidlun — це щоденник. Він допомагає назвати свої емоції, але не дає порад і не ставить діагнозів."
+        }
+      ]
+    },
+    "end": {
+      "title": "Скажи, як минув день",
+      "mark": "як минув день",
+      "sub": "Безкоштовно, без акаунта. Для iPhone."
+    }
   },
   "en": {
     "lang": "en",
@@ -280,173 +267,11 @@
     "otherHref": "/",
     "otherLabel": "Українська",
     "title": "Vidlun — a voice emotion journal for iPhone",
-    "description": "Say out loud how your day went. Vidlun turns your voice into text right on your phone and suggests what you might be feeling. No account. Ukrainian and English.",
-    "nav": {
-      "how": "How it works",
-      "features": "Features",
-      "privacy": "Privacy",
-      "price": "Price",
-      "faq": "FAQ"
-    },
     "theme": {
       "label": "Theme",
       "system": "System",
       "light": "Light",
       "dark": "Dark"
-    },
-    "hero": {
-      "title": "Say how your day went. Vidlun helps you name the feeling.",
-      "cta": "Download on the App Store",
-      "secondary": "How it works",
-      "mark": "how your day went",
-      "alt": "Vidlun’s home screen: the week, the record button and an entry from a month ago"
-    },
-    "how": {
-      "title": "How it works",
-      "lead": "Four simple steps.",
-      "steps": [
-        {
-          "n": "1",
-          "title": "Tap and talk",
-          "body": "Talk the way you normally would, pauses and all — Vidlun won’t cut you off. The text shows up right away, and your voice stays on your phone.",
-          "shot": "recording",
-          "alt": "Recording screen with the timer and the voice wave"
-        },
-        {
-          "n": "2",
-          "title": "Name what you feel",
-          "body": "Vidlun shows a few emotions close to what you said. Pick yours or type your own word. Your mood and topics are right there too.",
-          "shot": "turn-picker",
-          "alt": "The entry card: the closest emotions, the one chosen and the mood"
-        },
-        {
-          "n": "3",
-          "title": "Come back anytime",
-          "body": "Open any entry to see your words, hear your voice, and check the mood and emotions. Replay it or delete it whenever you like.",
-          "shot": "detail",
-          "alt": "An entry page: the words, the recording, mood, emotions and topics"
-        },
-        {
-          "n": "4",
-          "title": "See how your days add up",
-          "body": "Mood by day, topics that keep coming up, and the emotions you name most. With a subscription, Vidlun writes once a month about what it noticed in your entries.",
-          "shot": "week",
-          "alt": "The week: mood by day, a noticed pattern and topics"
-        }
-      ]
-    },
-    "features": {
-      "title": "What Vidlun does",
-      "paidLabel": "Subscription",
-      "items": [
-        {
-          "title": "Suggests what you feel",
-          "body": "Vidlun looks at what you said and suggests the emotions that fit your state best. Don’t see the right word? Type your own.",
-          "art": "suggest",
-          "chips": [
-            [
-              "Tired",
-              "cool"
-            ],
-            [
-              "Content",
-              "calm"
-            ]
-          ],
-          "own": "+ your own"
-        },
-        {
-          "title": "Shows what affects you",
-          "body": "Vidlun notices what your best and hardest days were about, and which emotions tend to come up with certain topics. It makes it easier to see what affects how you feel.",
-          "art": "bars",
-          "paid": true
-        },
-        {
-          "title": "Your month in review",
-          "body": "Once a month, Vidlun reads back through your entries and writes a short recap: how the month went, what kept coming up, and what changed.",
-          "art": "month",
-          "paid": true
-        },
-        {
-          "title": "Affirmations",
-          "body": "Pick one of five cards — each has a kind word for you. Get one daily, weekly, or monthly, with a reminder in the morning.",
-          "art": "cards"
-        },
-        {
-          "title": "A minute for yourself",
-          "body": "A short exercise to help you calm down: look around, listen, notice. Nothing is recorded.",
-          "art": "ring"
-        },
-        {
-          "title": "Your voice stays on your phone",
-          "body": "Audio and text are kept only on your device until you delete them.",
-          "art": "wave"
-        }
-      ]
-    },
-    "privacy": {
-      "title": "Privacy",
-      "points": [
-        "No account, no sign-up. No ads, no analytics.",
-        "Your voice and entries live only on your phone, not on our servers.",
-        "To suggest emotions, Claude by Anthropic gets the text of an entry and a few words on how your voice sounded — never the recording, never your name. We don’t keep them."
-      ]
-    },
-    "price": {
-      "title": "What’s free and what’s not",
-      "free": {
-        "title": "Free forever",
-        "items": [
-          "Two entries a day, up to a minute each",
-          "Emotion suggestions, mood and topics",
-          "Journal: the latest entry and an emotion filter",
-          "Mood by day and your emotions",
-          "One affirmation a month",
-          "A calming exercise",
-          "Backup"
-        ]
-      },
-      "paid": {
-        "title": "Subscription",
-        "items": [
-          "Once a month, Vidlun writes about what it noticed in your entries",
-          "The week’s topics and patterns",
-          "As many entries as you like, up to five minutes each",
-          "Every entry in your journal",
-          "Affirmations daily or weekly"
-        ],
-        "plan": {
-          "name": "Monthly",
-          "price": "$3.99",
-          "period": "per month"
-        },
-        "note": "First 3 days free for new subscribers. US price; the App Store shows the price for your country. Renews every month until you cancel — cancel anytime in your App Store settings."
-      }
-    },
-    "faq": {
-      "title": "FAQ",
-      "items": [
-        {
-          "q": "Do I need the internet?",
-          "a": "Not to record. Yes, for Vidlun to suggest emotions. Offline, your entry is saved and the suggestions show up later."
-        },
-        {
-          "q": "Who sees my entries?",
-          "a": "Your entries live only on your phone. To suggest emotions, Claude by Anthropic gets the text of an entry and a few words on how your voice sounded compared with usual — never the recording, never your name. We don’t keep any of it, and it isn’t used to train AI models."
-        },
-        {
-          "q": "Is this therapy?",
-          "a": "No. Vidlun is a journal. It helps you name your emotions, but it doesn’t give advice or diagnoses."
-        },
-        {
-          "q": "Where are my entries stored?",
-          "a": "On your phone. A backup is one file, audio included, that you keep wherever you like."
-        },
-        {
-          "q": "Is there an Android version?",
-          "a": "Not yet — iPhone only for now."
-        }
-      ]
     },
     "footer": {
       "terms": "Terms",
@@ -454,97 +279,246 @@
       "support": "Support",
       "made": "Vidlun, 2026"
     },
-    "words": [
-      [
-        "Calm",
-        "calm"
-      ],
-      [
-        "Grateful",
-        "calm"
-      ],
-      [
-        "Proud",
-        "warm"
-      ],
-      [
-        "Anxious",
-        "cool"
-      ],
-      [
-        "Happy",
-        "warm"
-      ],
-      [
-        "Inspired",
-        "calm"
-      ],
-      [
-        "Stressed",
-        "cool"
-      ],
-      [
-        "Content",
-        "calm"
-      ],
-      [
-        "Lonely",
-        "cool"
-      ],
-      [
-        "Playful",
-        "warm"
-      ],
-      [
-        "Frustrated",
-        "low"
-      ],
-      [
-        "Optimistic",
-        "warm"
-      ],
-      [
-        "Bored",
-        "cool"
-      ],
-      [
-        "Amazed",
-        "calm"
-      ],
-      [
-        "Burned out",
-        "low"
-      ],
-      [
-        "Hopeful",
-        "violet"
-      ],
-      [
-        "Worried",
-        "cool"
-      ],
-      [
-        "Tired",
-        "cool"
-      ],
-      [
-        "Surprised",
-        "calm"
-      ],
-      [
-        "Overwhelmed",
-        "cool"
-      ],
-      [
-        "Excited",
-        "warm"
-      ],
-      [
-        "Disappointed",
-        "low"
-      ]
-    ],
     "keywords": "voice journal, emotion journal, mood journal, mood tracker, audio diary, iPhone app, on-device speech recognition, Ukrainian, feelings, mental wellbeing, Vidlun",
-    "ogAlt": "Vidlun: say how your day went, and Vidlun helps you name the feeling"
+    "description": "Say how your day went. Vidlun turns your voice into text right on your iPhone, and you choose the emotions. No account. Ukrainian and English.",
+    "ogAlt": "“Say how your day went” beside Vidlun’s home screen and its record button",
+    "skip": "Skip to content",
+    "download": "Download",
+    "badge": "Download on the App Store",
+    "hero": {
+      "title": "Say how your day went",
+      "mark": "your day",
+      "sub": "Tap and talk. Vidlun turns your voice into text right on your iPhone, and you choose the emotions.",
+      "qr": "Point your camera here to open the App Store",
+      "facts": [
+        "No account",
+        "Your voice stays on your phone",
+        "Ukrainian and English"
+      ],
+      "alt": "Vidlun’s home screen: “How are you today?” and the record button"
+    },
+    "problem": {
+      "kicker": "Sound familiar?",
+      "title": "It’s evening, the day was long, and you’re too tired to write.",
+      "body": "Talk for a minute instead. Vidlun keeps your words and, over time, shows you what keeps coming back."
+    },
+    "demo": {
+      "kicker": "How it works",
+      "alt": "The Vidlun app, step by step",
+      "of": "of",
+      "steps": [
+        {
+          "kicker": "01 · Start",
+          "label": "Start",
+          "title": "One button, no forms",
+          "body": "Open Vidlun and tap. There’s nothing to fill in — just say how you are."
+        },
+        {
+          "kicker": "02 · Talk",
+          "label": "Talk",
+          "title": "Talk as you are, pauses and all",
+          "body": "Your voice becomes text right on your iPhone. Pause whenever you need to think."
+        },
+        {
+          "kicker": "03 · Feelings",
+          "label": "Feelings",
+          "title": "You choose the emotions",
+          "body": "Vidlun suggests words close to what you said. Keep yours or add your own."
+        },
+        {
+          "kicker": "04 · Month",
+          "label": "Month",
+          "title": "See what keeps coming back",
+          "body": "Your mood by day and your emotions for the month. With a subscription, Vidlun writes once a month about what it noticed."
+        },
+        {
+          "kicker": "05 · Just yours",
+          "label": "Just yours",
+          "title": "A journal just for you",
+          "body": "Face ID on your journal and a backup in one file. Your entries live on your phone."
+        }
+      ],
+      "pops": {
+        "remindTime": "VIDLUN · 9:00 PM",
+        "remindTitle": "How are you today?",
+        "remindBody": "Share how your day went.",
+        "remindNote": "Reminders at a time that suits you",
+        "heardKicker": "Recognized on iPhone",
+        "heardText": "“Long day at work, lots of calls…”",
+        "heardNote": "0:24 · offline",
+        "ownKicker": "Your own word",
+        "ownNote": "Vidlun didn’t suggest it — it was added.",
+        "monthKicker": "Your emotions · October",
+        "lockTitle": "Journal locked",
+        "lockBody": "Opens with Face ID"
+      }
+    },
+    "app": {
+      "date": "Friday, October 16",
+      "days": [
+        "Sat",
+        "Sun",
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "yesterday": "Talk about yesterday",
+      "week": "Week summary ›",
+      "prompt": "How are you today?",
+      "recordHint": "Tap to talk",
+      "listening": "Recording",
+      "recHint": "Take your time. It’s okay to pause.",
+      "leave": "Leave",
+      "pause": "Pause",
+      "done": "Done",
+      "thinking": "Reading your entry",
+      "thinkingHint": "Recognizing your words and looking for the key emotions. This takes a few seconds.",
+      "newEntry": "New entry · 9:41",
+      "words": "Your words",
+      "transcript": "“Long day at work, lots of calls. A walk in the park in the evening, and things got calmer. More meetings tomorrow, but it’s not so scary anymore.”",
+      "topics": "Topics",
+      "topicList": [
+        "work",
+        "walk"
+      ],
+      "chooseEmotion": "Choose an emotion",
+      "question": "What are you feeling right now?",
+      "emotions": [
+        "Tired",
+        "Calm",
+        "Stressed",
+        "Grateful",
+        "Content",
+        "Sleepy",
+        "Anxious"
+      ],
+      "own": "Hopeful",
+      "addEmotion": "+ Add an emotion",
+      "together": "Choose together",
+      "chooseMood": "Choose a mood",
+      "moodTitle": "What’s your mood right now?",
+      "moods": [
+        "High",
+        "Good",
+        "Steady",
+        "Low",
+        "Very low"
+      ],
+      "save": "Save",
+      "saved": "Saved",
+      "month": "October",
+      "moodByDay": "mood by day",
+      "weekHeads": [
+        "M",
+        "T",
+        "W",
+        "T",
+        "F",
+        "S",
+        "S"
+      ],
+      "yourEmotions": "Your emotions",
+      "monthEmotions": [
+        "Calm",
+        "Tired",
+        "Hopeful"
+      ],
+      "me": "Me",
+      "lockOff": "Secure access",
+      "lockOn": "The journal opens with Face ID",
+      "backup": "Backup",
+      "backupLast": "Last backup: today.",
+      "backupAction": "Back up",
+      "restore": "Restore from backup",
+      "restoreHint": "Open your backup file, and your entries will come back to the journal.",
+      "restoreAction": "Restore",
+      "icloud": "If iCloud Backup is on for this iPhone, your entries and audio are in the phone’s backup too."
+    },
+    "bento": {
+      "title": "Also in Vidlun",
+      "paid": "Subscription",
+      "search": {
+        "title": "Search what you said",
+        "body": "Type a word, and the entry opens right where you say it.",
+        "query": "walk",
+        "date": "October 16 · 9:14 PM",
+        "before": "…A ",
+        "after": " in the park in the evening, and things got calmer…",
+        "plays": "Plays from where you say “walk”"
+      },
+      "voice": {
+        "title": "Month in your voice",
+        "body": "Hear your month: 10 seconds of each entry, or each one in full.",
+        "kicker": "Month in your voice",
+        "days": "Your voice day by day, October 1 to 31",
+        "glimpse": "10 seconds each",
+        "whole": "In full"
+      },
+      "anywhere": {
+        "title": "Record from anywhere",
+        "body": "Start right from a widget, Siri, or the Action Button — even when the journal is locked.",
+        "tile": "Record",
+        "ways": [
+          "Widget",
+          "Siri",
+          "Action Button"
+        ]
+      },
+      "affirm": {
+        "title": "Affirmations",
+        "body": "Pick one of five — each holds a kind word for you. A reminder comes in the morning."
+      },
+      "ground": {
+        "title": "A minute for yourself",
+        "body": "A short exercise to settle down. Nothing is recorded.",
+        "step": "Look around.",
+        "hint": "Find 5 things you can see.",
+        "count": "2 of 5"
+      }
+    },
+    "privacy": {
+      "title": "Your journal is yours alone",
+      "points": [
+        "No account, no sign-up. No ads, no analytics.",
+        "Your voice and entries live only on your phone, not on our servers.",
+        "To suggest emotions, Claude by Anthropic gets the text of an entry and a few words on how your voice sounded — never the recording, never your name. We don’t keep them."
+      ]
+    },
+    "faq": {
+      "title": "Questions",
+      "items": [
+        {
+          "q": "How much does it cost?",
+          "a": "Two entries a day, up to a minute each, are free. The subscription ($3.99 a month in the US App Store; the store shows the price for your country) removes the limits and opens every entry, the monthly summary, and Month in your voice. The first 3 days are free for new subscribers; cancel anytime in your App Store settings."
+        },
+        {
+          "q": "Who sees my entries?",
+          "a": "Your entries live only on your phone. To suggest emotions, Claude by Anthropic gets the text of an entry and a few words on how your voice sounded compared with usual — never the recording, never your name. We don’t keep any of it, and it isn’t used to train AI models."
+        },
+        {
+          "q": "Do I need the internet?",
+          "a": "Not to record. Yes, for Vidlun to suggest emotions. Offline, your entry is saved and the suggestions show up later."
+        },
+        {
+          "q": "Is there an Android version?",
+          "a": "Not yet — iPhone only for now."
+        },
+        {
+          "q": "Which languages?",
+          "a": "Ukrainian and English — in the app and in voice recognition."
+        },
+        {
+          "q": "Is this therapy?",
+          "a": "No. Vidlun is a journal. It helps you name your emotions, but it doesn’t give advice or diagnoses."
+        }
+      ]
+    },
+    "end": {
+      "title": "Say how your day went",
+      "mark": "your day",
+      "sub": "Free, no account. For iPhone."
+    }
   }
 }
