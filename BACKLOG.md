@@ -1849,7 +1849,14 @@ design canvas (page "landing") and asked for it in `site/`.
   shortened to 40 % of the others (the tap on the record button comes after
   about 60 px, the recording after about 130 px instead of 330), and the
   closing card went altogether, so the page ends with the questions: the
-  header's download button and the phone's store bar stay to the end.
+  header's download button and the phone's store bar stay to the end. The
+  demo's home screen was then redrawn from the real app with a journal
+  behind it (2026-11-27, the owner's word "add test data"): the week painted
+  by mood (the month calendar's own days, today still empty), the waiting
+  affirmation in the corner, "Спробуй текстом", a month-ago echo and the
+  last entry under the tab bar, and no rings round the record button. The
+  share image still shows the old home; it is rendered from these pages by
+  site/tools/og.py only when asked.
 - **The phone's screens are HTML**, the app's interface at 390 × 844 drawn
   from the app's own strings and tokens, not screenshots. So they follow
   the theme and the language and weigh nothing. `site/shots` stays for the
