@@ -36,11 +36,6 @@
       ],
       "alt": "Головний екран Vidlun: «Як ти сьогодні?» і кнопка запису"
     },
-    "problem": {
-      "kicker": "Знайомо?",
-      "title": "Вечір, день був довгий, а сил писати немає.",
-      "body": "Скажи хвилину вголос — Vidlun збереже твої слова, а з часом покаже, що повторюється."
-    },
     "demo": {
       "kicker": "Як це працює",
       "alt": "Застосунок Vidlun, крок за кроком",
@@ -71,10 +66,10 @@
           "body": "Настрій по днях і твої емоції за місяць. З підпискою Vidlun раз на місяць пише, що помітив."
         },
         {
-          "kicker": "05 · Лише твоє",
-          "label": "Лише твоє",
-          "title": "Щоденник лише для тебе",
-          "body": "Face ID на щоденник і резервна копія одним файлом. Записи живуть на твоєму телефоні."
+          "kicker": "05 · Афірмація",
+          "label": "Афірмація",
+          "title": "Тепле слово вранці",
+          "body": "Обери одну з п’яти фігурок — усередині афірмація для тебе. Щомісяця, а з підпискою — щодня."
         }
       ],
       "pops": {
@@ -86,8 +81,9 @@
         "heardText": "«День на роботі був довгий, багато дзвінків…»",
         "heardNote": "0:24 · без інтернету",
         "monthKicker": "Твої емоції · жовтень",
-        "lockTitle": "Щоденник закрито",
-        "lockBody": "Відкривається через Face ID"
+        "affirmTime": "VIDLUN · 10:00",
+        "affirmTitle": "На тебе чекає афірмація",
+        "affirmBody": "Обери одну з п’яти й подивись, що всередині."
       }
     },
     "app": {
@@ -162,24 +158,15 @@
         "Втома",
         "Надія"
       ],
-      "me": "Я",
-      "lockOff": "Безпечний вхід",
-      "lockOn": "Щоденник відкривається через Face ID",
-      "backup": "Резервна копія",
-      "backupLast": "Остання копія: сьогодні.",
-      "backupAction": "Зберегти",
-      "restore": "Відновити з копії",
-      "restoreHint": "Відкрий файл резервної копії — і записи повернуться у щоденник.",
-      "restoreAction": "Відновити",
-      "icloud": "Якщо на iPhone увімкнено резервне копіювання iCloud, записи й аудіо також потрапляють у копію телефона."
+      "affirmKicker": "Афірмація",
+      "affirmTitle": "Вибери афірмацію",
+      "affirmHint": "У кожній — тепле слово для тебе.",
+      "affirmCaption": "Твоя афірмація на сьогодні",
+      "affirmText": "Я слухаю своє тіло — воно знає, що мені потрібно."
     },
     "faq": {
       "title": "Питання",
       "items": [
-        {
-          "q": "Скільки це коштує?",
-          "a": "Два записи на день, до хвилини кожен, — безкоштовно. Підписка ($4.99 на місяць в українському App Store) знімає обмеження, відкриває всі записи, підсумок місяця й «Місяць голосом». Перші 3 дні — безкоштовно для нових підписників; скасувати можна будь-коли в налаштуваннях App Store."
-        },
         {
           "q": "Хто бачить мої записи?",
           "a": "Записи лежать тільки на твоєму телефоні. Щоб підказати емоції, Claude від Anthropic отримує текст запису й кілька слів про те, як звучав голос порівняно зі звичним, — без самого запису й без імені. Ми цього не зберігаємо, і моделі на цьому не вчаться."
@@ -244,11 +231,6 @@
       ],
       "alt": "Vidlun’s home screen: “How are you today?” and the record button"
     },
-    "problem": {
-      "kicker": "Sound familiar?",
-      "title": "It’s evening, the day was long, and you’re too tired to write.",
-      "body": "Talk for a minute instead. Vidlun keeps your words and, over time, shows you what keeps coming back."
-    },
     "demo": {
       "kicker": "How it works",
       "alt": "The Vidlun app, step by step",
@@ -279,10 +261,10 @@
           "body": "Your mood by day and your emotions for the month. With a subscription, Vidlun writes once a month about what it noticed."
         },
         {
-          "kicker": "05 · Just yours",
-          "label": "Just yours",
-          "title": "A journal just for you",
-          "body": "Face ID on your journal and a backup in one file. Your entries live on your phone."
+          "kicker": "05 · Affirmation",
+          "label": "Affirmation",
+          "title": "A kind word in the morning",
+          "body": "Pick one of five shapes — inside is an affirmation for you. Monthly, or daily with a subscription."
         }
       ],
       "pops": {
@@ -294,8 +276,9 @@
         "heardText": "“Long day at work, lots of calls…”",
         "heardNote": "0:24 · offline",
         "monthKicker": "Your emotions · October",
-        "lockTitle": "Journal locked",
-        "lockBody": "Opens with Face ID"
+        "affirmTime": "VIDLUN · 10:00 AM",
+        "affirmTitle": "An affirmation is waiting",
+        "affirmBody": "Pick one of five and see what’s inside."
       }
     },
     "app": {
@@ -370,24 +353,15 @@
         "Tired",
         "Hopeful"
       ],
-      "me": "Me",
-      "lockOff": "Secure access",
-      "lockOn": "The journal opens with Face ID",
-      "backup": "Backup",
-      "backupLast": "Last backup: today.",
-      "backupAction": "Back up",
-      "restore": "Restore from backup",
-      "restoreHint": "Open your backup file, and your entries will come back to the journal.",
-      "restoreAction": "Restore",
-      "icloud": "If iCloud Backup is on for this iPhone, your entries and audio are in the phone’s backup too."
+      "affirmKicker": "Affirmation",
+      "affirmTitle": "Pick an affirmation",
+      "affirmHint": "Each holds a kind word for you.",
+      "affirmCaption": "Your affirmation for today",
+      "affirmText": "I am allowed to feel good."
     },
     "faq": {
       "title": "Questions",
       "items": [
-        {
-          "q": "How much does it cost?",
-          "a": "Two entries a day, up to a minute each, are free. The subscription ($3.99 a month in the US App Store; the store shows the price for your country) removes the limits and opens every entry, the monthly summary, and Month in your voice. The first 3 days are free for new subscribers; cancel anytime in your App Store settings."
-        },
         {
           "q": "Who sees my entries?",
           "a": "Your entries live only on your phone. To suggest emotions, Claude by Anthropic gets the text of an entry and a few words on how your voice sounded compared with usual — never the recording, never your name. We don’t keep any of it, and it isn’t used to train AI models."

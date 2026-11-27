@@ -1815,11 +1815,20 @@ design canvas (page "landing") and asked for it in `site/`.
   ("Своє слово", the phone already shows the word being typed) and the
   closing card's line "Безкоштовно, без акаунта. Для iPhone." went, and
   "Як це працює" became the demo's own heading above it instead of a small
-  label inside the pinned stage.
+  label inside the pinned stage. On 2026-11-27 the evening it is for
+  ("Знайомо?") went as well, by the owner's word, so the demo follows the
+  hero directly, and so did the question "Скільки це коштує?": the page
+  names no price now, only that the month's summary and daily
+  affirmations come with the subscription.
 - **The demo.** The phone is pinned and the scroll walks the app's flow in
   five steps: home, recording, choosing the feelings with a word of one's
-  own, the mood and "saved", the month, Face ID. The script only reads the
-  scroll and never takes it over, and the step list jumps to a step.
+  own, the mood and "saved", the month, and the affirmation. The script
+  only reads the scroll and never takes it over, and the step list jumps to
+  a step. The fifth step was Face ID and the backup ("Щоденник лише для
+  тебе") until 2026-11-27, when the owner asked for the affirmation
+  instead: the five shapes drawn as `AffirmationCharm.tsx` draws them, in a
+  fixed layout, the flower picked and its colour growing to the whole
+  screen with the words on it, and the morning notification beside it.
 - **The phone's screens are HTML**, the app's interface at 390 × 844 drawn
   from the app's own strings and tokens, not screenshots. So they follow
   the theme and the language and weigh nothing. `site/shots` stays for the
