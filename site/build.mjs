@@ -7,8 +7,9 @@
  * demo as the page scrolls.
  *
  * The page follows the landing brief agreed on 2026-11-26 (design canvas,
- * page "landing"): hero, a scroll demo in which a pinned phone plays the
- * app's own flow, questions and a closing call. The phone's screens are the app's interface drawn in HTML at
+ * page "landing"): a hero whose words stay while its pinned phone plays the
+ * app's own flow as the page scrolls, questions and a closing call. The
+ * phone's screens are the app's interface drawn in HTML at
  * 390 × 844 and scaled, not screenshots: they follow the theme, translate
  * with the page and weigh nothing.
  *
@@ -105,7 +106,7 @@ function cardHead(a, step) {
 
 function homeScreen(a, live) {
   const strip = a.days.map((day) => `<div>${escape(day)}<b></b></div>`).join('');
-  return `<div class="a-scr a-home${live ? '' : ' on'}"${live ? ' data-scene="home"' : ''}>
+  return `<div class="a-scr a-home on"${live ? ' data-scene="home"' : ''}>
   <div class="a-date">${escape(a.date)}</div>
   <div class="a-strip">${strip}</div>
   <div class="a-links"><span>${escape(a.yesterday)}</span><span>${escape(a.week)}</span></div>
@@ -325,7 +326,7 @@ p{margin:0}
 .screen{position:relative;width:calc(390px * var(--s));height:calc(844px * var(--s));border-radius:calc(62px * var(--s));overflow:hidden;isolation:isolate;transform:translateZ(0);background:var(--canvas)}
 .app{position:absolute;left:0;top:0;width:390px;height:844px;transform:scale(var(--s));transform-origin:0 0;font-family:"IBM Plex Sans",-apple-system,sans-serif;font-size:15px;line-height:1.4;color:var(--ink);text-align:left}
 .glow{position:relative;display:flex;justify-content:center;align-items:center}
-.glow::before{content:"";position:absolute;width:560px;height:560px;max-width:120vw;border-radius:50%;background:radial-gradient(closest-side,var(--glow),transparent 72%);z-index:-1}
+.glow::before{content:"";position:absolute;width:min(560px,100vw);height:min(560px,100vw);border-radius:50%;background:radial-gradient(closest-side,var(--glow),transparent 72%);z-index:-1}
 
 /* the app's screens */
 .app svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -500,53 +501,32 @@ p{margin:0}
 .a-affirm.bloomed .af-bloom{transform:none;opacity:1;transition:transform .56s cubic-bezier(.65,0,.35,1)}
 .a-affirm.bloomed .af-words{opacity:1;transform:none;transition:opacity .38s .56s cubic-bezier(.2,.7,.3,1),transform .38s .56s cubic-bezier(.2,.7,.3,1)}
 
-/* hero */
-.hero{min-height:calc(100svh - var(--head));padding-block:32px;align-items:center}
-.hero-text{grid-column:1/5;display:flex;flex-direction:column;gap:24px}
+/* the hero: its words and the store stay put while its phone plays the app; the steps run under the phone */
 .hero h1{font-size:clamp(34px,3.2vw,46px);letter-spacing:-.03em}
-.hero-phone{grid-column:5/9}
-.hero-store{grid-column:10/13;display:flex;flex-direction:column;align-items:flex-start;gap:20px}
+.stage{min-height:calc(100svh - var(--head));grid-template-rows:minmax(0,1fr) auto;row-gap:18px;padding-block:24px;align-items:center}
+.hero-text{grid-column:1/5;grid-row:1;display:flex;flex-direction:column;gap:24px}
+.demo-phone{grid-column:5/9;grid-row:1}
+.hero-store{grid-column:10/13;grid-row:1;display:flex;flex-direction:column;align-items:flex-start;gap:20px}
 .hero-store hr{align-self:stretch;border:0;border-top:1px solid var(--line);margin:0}
 .qr-block{display:flex;flex-direction:column;gap:10px}
 .hero-text,.hero-store{animation:rise .6s var(--ease) both}.hero-store{animation-delay:.1s}
-.hero-phone{animation:rise .8s .12s var(--ease) both}
+.demo-phone{animation:rise .8s .12s var(--ease) both}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}}
-@media (prefers-reduced-motion: reduce){.hero-text,.hero-store,.hero-phone,.hl::before{animation:none}}
-
-/* the demo */
-.how{padding-top:clamp(96px,11vw,160px)}
-.how>h2{font-size:clamp(34px,4.2vw,60px);letter-spacing:-.035em;line-height:1.08;margin-bottom:18px}
-.demo{position:relative}
-.stage{align-items:center}
-.demo-text{grid-column:1/5;display:flex;flex-direction:column;gap:22px}
-.texts{position:relative;min-height:250px}
-.st{display:flex;flex-direction:column;gap:18px}
-.st .k{font-size:14px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft)}
-.st h3{font-size:clamp(28px,2.6vw,38px);letter-spacing:-.03em;line-height:1.12}
-.st p{color:var(--ink-soft);max-width:26em}
-.demo-phone{grid-column:5/9}
-.tilt{transform-origin:50% 80%;will-change:transform}
-.demo-aside{grid-column:9/13;display:flex;flex-direction:column;align-items:flex-start;gap:44px;padding-left:32px}
-.prog .count{font:500 15px Unbounded,sans-serif;font-variant-numeric:tabular-nums;margin-bottom:8px}
-.prog .count span{color:var(--ink-faint)}
-.prog ol{position:relative;list-style:none;margin:0;padding:0}
-.prog ol::before{content:"";position:absolute;left:5px;top:16px;bottom:16px;width:2px;background:var(--line)}
-.prog a{position:relative;display:flex;align-items:center;gap:12px;height:34px;text-decoration:none;font-size:14px;color:var(--ink-faint);transition:color .3s}
-.prog a i{width:8px;height:8px;margin-left:2px;border-radius:50%;background:var(--line);transition:all .3s var(--ease)}
-.prog li.done a i{background:var(--ink)}
+.prog{grid-column:4/10;grid-row:2;justify-self:center;width:100%;max-width:500px}
+.prog ol{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));list-style:none;margin:0;padding:0}
+.prog ol::before,.prog ol::after{content:"";position:absolute;left:10%;top:7px;height:2px;background:var(--line)}
+.prog ol::before{right:10%}
+.prog ol::after{width:calc(var(--at,0) * 20%);background:var(--ink);transition:width .4s var(--ease)}
+.prog a{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;padding-top:2px;text-decoration:none;font-size:14px;line-height:18px;color:var(--ink-faint);transition:color .3s}
+.prog a i{position:relative;width:12px;height:12px;border-radius:50%;background:var(--canvas);border:2px solid var(--line);transition:background .3s,border-color .3s,box-shadow .3s}
+.prog li.done a i{background:var(--ink);border-color:var(--ink)}
 .prog li.on a{color:var(--ink);font-weight:600}
-.prog li.on a i{width:12px;height:12px;margin-left:0;background:var(--ink);box-shadow:0 0 0 4px var(--lime)}
+.prog li.on a i{background:var(--ink);border-color:var(--ink);box-shadow:0 0 0 4px var(--lime)}
 .js .demo{height:calc(5 * 100svh)}
 .js .stage{position:sticky;top:var(--head);height:calc(100svh - var(--head))}
-.js .st{position:absolute;left:0;top:0;opacity:0;visibility:hidden;transform:translateY(24px);transition:opacity .5s var(--ease),transform .5s var(--ease),visibility 0s .5s}
-.js .st{right:0}
-.js .st.past{transform:translateY(-24px)}
-.js .st.on{opacity:1;visibility:visible;transform:none;transition:opacity .5s var(--ease),transform .5s var(--ease)}
-html:not(.js) .demo{padding-block:48px}
-html:not(.js) .st{margin-bottom:36px}
 html:not(.js) .prog{display:none}
-html:not(.js) .demo .a-scr[data-scene="home"]{opacity:1;visibility:visible;transform:none}
-@media (prefers-reduced-motion: reduce){.js .st,.js .st.past,.a-scr,.a-scr.rise{transform:none!important;transition:opacity .2s linear,visibility 0s .2s}.js .st.on,.a-scr.on{transition:opacity .2s linear}.a-rec .ring,.a-bars i,.caret,.a-proc-title i,.ch,.ch-rise,.ch-shadow{animation:none}.a-tap.go{animation:none}.prog a,.prog a i,.a-chip,.a-chip svg,.a-mrow,.a-track span,.a-cal .today b,.ch,.ch-body,.af-bloom,.af-words{transition:none!important}}
+@media (max-height:640px),(max-width:1079px) and (max-height:899px){.qr-block{display:none}}
+@media (prefers-reduced-motion: reduce){.hero-text,.hero-store,.demo-phone,.hl::before{animation:none}.a-scr,.a-scr.rise{transform:none!important;transition:opacity .2s linear,visibility 0s .2s}.a-scr.on{transition:opacity .2s linear}.a-rec .ring,.a-bars i,.caret,.a-proc-title i,.ch,.ch-rise,.ch-shadow{animation:none}.a-tap.go{animation:none}.prog a,.prog a i,.prog ol::after,.a-chip,.a-chip svg,.a-mrow,.a-track span,.a-cal .today b,.ch,.ch-body,.af-bloom,.af-words{transition:none!important}}
 
 /* questions */
 .faq-sec h2{font-size:clamp(28px,3vw,44px);letter-spacing:-.03em}
@@ -571,52 +551,45 @@ footer a:hover{color:var(--ink)}
 footer .made{margin-right:auto;order:-1}
 .bar{position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:30;display:none;align-items:center;justify-content:center;gap:10px;height:54px;border-radius:999px;background:var(--ink);color:var(--canvas);font-weight:500;font-size:17px;text-decoration:none;box-shadow:0 12px 30px -10px rgba(22,24,29,.45);transform:translateY(140%);transition:transform .3s var(--ease)}
 
-/* 1079 and narrower: the store moves under the words, the demo's step list under its text */
+/* 1079 and narrower: the store moves under the words, the steps stay under the phone */
 @media (max-width:1079px){
-.hero{grid-template-rows:auto auto;row-gap:28px}
-.hero-text{grid-column:1/7;align-self:end}
-.hero-store{grid-column:1/7;grid-row:2;align-self:start}
-.hero-phone{grid-column:7/13;grid-row:1/3}
-.demo-text{grid-column:1/7;align-self:end}
-.demo-aside{grid-column:1/7;grid-row:2;align-self:start;padding-left:0;gap:20px}
-.demo-phone{grid-column:7/13;grid-row:1/3}
-.js .stage{grid-template-rows:1fr 1fr}
+.stage{grid-template-rows:minmax(0,1fr) auto auto minmax(0,1fr) auto}
+.hero-text{grid-column:1/7;grid-row:2}
+.hero-store{grid-column:1/7;grid-row:3;margin-top:12px}
+.demo-phone{grid-column:7/13;grid-row:1/5}
+.prog{grid-column:7/13;grid-row:5}
+.demo-phone.glow::before{width:min(560px,52vw);height:min(560px,52vw)}
 .faq-sec h2,.faq{grid-column:1/13}.faq{margin-top:24px}
 }
 
-/* phones: one column, the demo's phone over a card of its step, the store button at the bottom */
+/* phones: one column, the words over the phone and the steps under it; the store button waits at the bottom */
 @media (max-width:760px){
 .g{display:block}
-.hero-text,.hero-store,.demo-text,.demo-aside,.demo-phone{align-self:stretch}
-.hero{min-height:0;padding-block:20px 0;display:flex;flex-direction:column;gap:22px;overflow:hidden}
-.hero h1{font-size:clamp(34px,10vw,42px)}
-.hero-store{gap:16px}.hero-store .badge{align-self:stretch;justify-content:center}
+.hero h1{font-size:clamp(30px,8.6vw,38px)}
+.hero .lede{font-size:16px;line-height:1.45}
+.hero-text{gap:10px}
+.hero-store{gap:16px;margin-top:22px}.hero-store .badge{align-self:stretch;justify-content:center}
 .qr-block,.hero-store hr{display:none}
 .minifacts{flex-direction:row;flex-wrap:wrap;gap:8px 16px}
-.hero-store{order:2}
-.hero-phone{order:3;margin-bottom:-170px}
-.hero-phone .phone{--s:.62}
-.how{padding-top:96px}
+.stage{padding-block:20px}
+.demo-phone{margin-top:22px}
 .js .demo{height:calc(5 * 88svh)}
-.js .stage{display:flex;flex-direction:column;align-items:stretch;gap:10px;padding:10px 0 84px}
-.demo-text{order:3;flex:1;min-height:0;border-radius:24px;background:var(--paper);border:1px solid var(--line);box-shadow:0 18px 40px -24px rgba(22,24,29,.4);padding:16px 18px}
-.texts{min-height:0;height:100%}
-.st{gap:6px}.st .k{font-size:12px}.st h3{font-size:23px}.st p{font-size:16px;line-height:1.5}
-.demo-phone{order:2;display:flex;justify-content:center}
-.demo-aside{order:1;padding:0;gap:0;display:block}
-.prog{display:block}
-.prog .count{display:none}
-.prog ol{display:flex;justify-content:center;gap:4px}
-.prog ol::before{display:none}
-.prog a{width:28px;height:28px;justify-content:center;gap:0}
-.prog a span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-html:not(.js) .demo-text{border:0;box-shadow:none;background:none;padding:0}
+.js .stage{display:flex;flex-direction:column;align-items:stretch;gap:14px;padding:14px 0 84px}
+.js .demo-phone{flex:1;min-height:0;margin:0}
+.js .hero-store{display:none}
+.prog{max-width:none}
+.prog a{font-size:12px;line-height:16px;gap:8px}
 .end-card{grid-template-columns:1fr}
 .end-store .qr{display:none}
 .end-store .badge{flex:1;justify-content:center}
 .bar{display:flex}
 .past-hero:not(.at-end) .bar{transform:none}
 footer{padding-bottom:96px}
+}
+@media (max-width:760px) and (max-height:620px){
+.hero h1{font-size:28px}
+.hero .lede{font-size:15px;line-height:1.4}
+.js .stage{gap:10px;padding-bottom:76px}
 }
 `;
 
@@ -632,23 +605,27 @@ apply(stored());
 })();`;
 
 /**
- * The demo, walked by the scroll and never driving it: the stage is pinned,
- * and where the page is decides which screen the phone shows and how far
- * along it is. Each of the five steps owns an equal stretch of the section,
- * and inside it a stretch of the app's own timeline (milliseconds of a
- * twenty-five-second walk through the flow), so a tap or a typed letter
- * lands at the same place every time.
+ * The hero's phone, walked by the scroll and never driving it: the stage is
+ * pinned, its words and the store stay as they are, and where the page is
+ * decides which screen the phone shows and how far along it is. Each of the
+ * five steps owns an equal stretch of the section, and inside it a stretch
+ * of the app's own timeline (milliseconds of a twenty-five-second walk
+ * through the flow), so a tap or a typed letter lands at the same place
+ * every time. The top of the page is the start of the walk: the home screen.
  *
- * The phone is sized from the stage's own height, not the window's: on a
- * phone the browser's bars fold away as the page scrolls, which grows the
- * window but not the stage (100svh), and a phone sized from the window
- * pushed the step's text out of its card. On a phone the card also keeps
- * room for the tallest of the five steps, so no step overflows it.
+ * The phone is sized from what the stage leaves it, not from the window's
+ * height: on a phone the browser's bars fold away as the page scrolls, which
+ * grows the window but not the stage (100svh), and there the words above
+ * the phone and the steps under it keep their room.
+ *
+ * The header's download button and, on a phone, the store bar at the bottom
+ * show while the hero's own App Store badge is out of sight; on a phone that
+ * badge is not drawn at all, so the bar is there from the start.
  */
 const DEMO_SCRIPT = `
 (function(){var d=document.documentElement,demo=document.querySelector('.demo');if(!demo)return;
-var stage=demo.querySelector('.stage'),app=demo.querySelector('.app'),tilt=demo.querySelector('.tilt');
-var texts=demo.querySelectorAll('.st'),marks=demo.querySelectorAll('.prog li'),count=demo.querySelector('.count b');
+var stage=demo.querySelector('.stage'),app=demo.querySelector('.app'),words=demo.querySelector('.hero-text'),prog=demo.querySelector('.prog');
+var marks=prog.querySelectorAll('li');
 var R=[[0,1900],[2300,8900],[8900,20200],[20200,22600],[22600,25000]];
 var S={home:[0,2300],rec:[2300,7600],proc:[7600,8900],words:[8900,11400],feel:[11400,16800],mood:[16800,19000],saved:[19000,20200],month:[20200,22600],affirm:[22600,1e9]};
 var TAPS={rec:1500,done:7050,next1:10850,tired:12300,calm:13100,add:13900,next2:16150,good:17600,save:18450,pick:23600};
@@ -675,33 +652,24 @@ set('mood',t>=TAPS.good+120?1:2,function(v){rows.forEach(function(r,k){r.classLi
 set('day',t>=S.month[0]+500,function(v){month.classList.toggle('has-day',v)});
 set('plus',t>=S.month[0]+1000,function(v){month.classList.toggle('plus',v)});
 set('bloom',t>=TAPS.pick+150,function(v){affirm.classList.toggle('bloomed',v)});
-set('step',i,function(v){texts.forEach(function(e,k){e.classList.toggle('on',k===v);e.classList.toggle('past',k<v)});
-marks.forEach(function(e,k){e.classList.toggle('on',k===v);e.classList.toggle('done',k<v)});
-if(count)count.textContent='0'+(v+1)});
+set('step',i,function(v){marks.forEach(function(e,k){e.classList.toggle('on',k===v);e.classList.toggle('done',k<v)});prog.style.setProperty('--at',v)});
 }
 function top(){return parseFloat(getComputedStyle(stage).top)||0}
 function frame(){var r=demo.getBoundingClientRect(),h=top(),total=demo.offsetHeight-stage.offsetHeight;
 var p=Math.max(0,Math.min(1,(h-r.top)/total)),i=Math.min(4,Math.floor(p*5)),f=p*5-i;
-render(r.top>h?0:R[i][0]+f*(R[i][1]-R[i][0]),i);
-if(!still.matches){var e=Math.max(0,Math.min(1,(innerHeight-r.top)/(innerHeight-h)));
-tilt.style.transform='translateY('+Math.round((1-e)*90)+'px) rotate('+(-5*Math.sin(Math.PI*e)).toFixed(2)+'deg)'}else{tilt.style.transform=''}}
-function size(){var H=stage.clientHeight,wide=innerWidth>760,s;
-if(wide){s=Math.max(.5,Math.min(.78,(H-64)/864))}else{
-var c=getComputedStyle(stage),cc=getComputedStyle(demo.querySelector('.demo-text')),tall=0;
-texts.forEach(function(e){tall=Math.max(tall,e.offsetHeight)});
-var room=H-parseFloat(c.paddingTop)-parseFloat(c.paddingBottom)-2*(parseFloat(c.rowGap)||0)-demo.querySelector('.demo-aside').offsetHeight
--tall-parseFloat(cc.paddingTop)-parseFloat(cc.paddingBottom)-2-20;
-s=Math.max(.36,Math.min(.56,room/844))}
-demo.querySelector('.phone').style.setProperty('--s',s.toFixed(3));
-var hero=document.querySelector('.hero-phone .phone');if(hero)hero.style.setProperty('--s',wide?s.toFixed(3):'');}
+render(r.top>h?0:R[i][0]+f*(R[i][1]-R[i][0]),i)}
+function size(){var c=getComputedStyle(stage),wide=innerWidth>760,gap=parseFloat(c.rowGap)||0;
+var room=stage.clientHeight-parseFloat(c.paddingTop)-parseFloat(c.paddingBottom)-prog.offsetHeight-gap-(wide?0:words.offsetHeight+gap);
+var s=wide?Math.max(.42,Math.min(.78,(room-24)/844)):Math.max(.2,Math.min(.56,(room-12)/844));
+demo.querySelector('.phone').style.setProperty('--s',s.toFixed(3))}
 var busy=false;
 addEventListener('scroll',function(){if(!busy){busy=true;requestAnimationFrame(function(){busy=false;frame()})}},{passive:true});
 addEventListener('resize',function(){size();frame()});
 marks.forEach(function(e,k){e.querySelector('a').addEventListener('click',function(ev){ev.preventDefault();
 var r=demo.getBoundingClientRect(),total=demo.offsetHeight-stage.offsetHeight;
 window.scrollTo({top:scrollY+r.top-top()+Math.ceil(k/5*total)+2,behavior:still.matches?'auto':'smooth'})})});
-var hero=document.querySelector('.hero'),end=document.querySelector('.end');
-if('IntersectionObserver' in window){new IntersectionObserver(function(en){d.classList.toggle('past-hero',!en[0].isIntersecting)},{rootMargin:'-80px 0px 0px 0px'}).observe(hero);
+var badge=demo.querySelector('.hero-store .badge'),end=document.querySelector('.end');
+if('IntersectionObserver' in window){new IntersectionObserver(function(en){d.classList.toggle('past-hero',!en[0].isIntersecting)},{rootMargin:'-80px 0px 0px 0px'}).observe(badge);
 new IntersectionObserver(function(en){d.classList.toggle('at-end',en[0].isIntersecting)}).observe(end)}
 size();frame();
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){size();frame()});
@@ -731,38 +699,23 @@ function page(lang) {
   </div>
 </div></header>
 <main id="main" class="wrap">
-  <section class="hero g">
-    <div class="hero-text">
-      <h1>${headline(c.hero.title, c.hero.mark)}</h1>
-      <p class="lede">${escape(c.hero.sub)}</p>
-    </div>
-    <div class="hero-phone glow">${phone(c.hero.alt, homeScreen(c.app, false))}</div>
-    <div class="hero-store">
-      <div class="qr-block">${qr}<p class="qr-hint">${escape(c.hero.qr)}</p></div>
-      ${badge(c)}
-      <hr>
-      <ul class="minifacts">${c.hero.facts.map((fact) => `<li>${escape(fact)}</li>`).join('')}</ul>
-    </div>
-  </section>
-
-  <section class="how" aria-labelledby="how-title">
-  <h2 id="how-title">${escape(c.demo.kicker)}</h2>
-  <div class="demo" id="how">
+  <section class="hero demo" id="how">
     <div class="stage g">
-      <div class="demo-text">
-        <div class="texts">
-          ${steps.map((step, i) => `<article class="st${i === 0 ? ' on' : ''}"><p class="k">${escape(step.kicker)}</p><h3>${escape(step.title)}</h3><p>${escape(step.body)}</p></article>`).join('\n          ')}
-        </div>
+      <div class="hero-text">
+        <h1>${headline(c.hero.title, c.hero.mark)}</h1>
+        <p class="lede">${escape(c.hero.sub)}</p>
       </div>
-      <div class="demo-phone glow"><div class="tilt">${phone(c.demo.alt, liveScreens(c.app))}</div></div>
-      <div class="demo-aside">
-        <nav class="prog" aria-label="${escape(c.demo.kicker)}">
-          <p class="count"><b>01</b> <span>/ 05</span></p>
-          <ol>${steps.map((step, i) => `<li${i === 0 ? ' class="on"' : ''}><a href="#how"><i></i><span>${escape(step.label)}</span></a></li>`).join('')}</ol>
-        </nav>
+      <div class="demo-phone glow">${phone(c.demo.alt, liveScreens(c.app))}</div>
+      <div class="hero-store">
+        <div class="qr-block">${qr}<p class="qr-hint">${escape(c.hero.qr)}</p></div>
+        ${badge(c)}
+        <hr>
+        <ul class="minifacts">${c.hero.facts.map((fact) => `<li>${escape(fact)}</li>`).join('')}</ul>
       </div>
+      <nav class="prog" aria-label="${escape(c.demo.label)}">
+        <ol>${steps.map((step, i) => `<li${i === 0 ? ' class="on"' : ''}><a href="#how"><i></i><span>${escape(step)}</span></a></li>`).join('')}</ol>
+      </nav>
     </div>
-  </div>
   </section>
 
   <section class="faq-sec g" id="faq">

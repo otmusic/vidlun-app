@@ -1833,7 +1833,14 @@ design canvas (page "landing") and asked for it in `site/`.
   iPhone", the month's count, the morning notification) went too, by the
   owner's word: beside the phone there is only the step list, which now
   also shows under the text between 761 and 1079 px, where the cards had
-  its place.
+  its place. Later that day the owner asked for the demo to play in the
+  hero itself: the hero is now the pinned stage, its words ("Скажи, як
+  минув день" and the line under it), the QR, the badge and the facts stay
+  as they are while the phone walks the five steps, and the steps run as a
+  row of points under the phone. The demo's own heading and the five step
+  texts went with that; only the step names are left. On a phone the words
+  sit over the phone, the badge is not drawn in the stage and the store bar
+  shows from the start; the QR hides where the window is too short for it.
 - **The phone's screens are HTML**, the app's interface at 390 × 844 drawn
   from the app's own strings and tokens, not screenshots. So they follow
   the theme and the language and weigh nothing. `site/shots` stays for the

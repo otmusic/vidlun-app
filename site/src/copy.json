@@ -37,40 +37,14 @@
       "alt": "Головний екран Vidlun: «Як ти сьогодні?» і кнопка запису"
     },
     "demo": {
-      "kicker": "Як це працює",
+      "label": "Як це працює",
       "alt": "Застосунок Vidlun, крок за кроком",
-      "of": "з",
       "steps": [
-        {
-          "kicker": "01 · Почни",
-          "label": "Почни",
-          "title": "Одна кнопка, без анкет",
-          "body": "Відкрий Vidlun і натисни. Нічого не треба заповнювати — просто розкажи, як ти."
-        },
-        {
-          "kicker": "02 · Говори",
-          "label": "Говори",
-          "title": "Говори як є, з паузами",
-          "body": "Голос стає текстом просто на iPhone. Пауза — коли треба подумати."
-        },
-        {
-          "kicker": "03 · Почуття",
-          "label": "Почуття",
-          "title": "Емоції обираєш ти",
-          "body": "Vidlun підкаже слова, близькі до сказаного. Залиш свої або допиши власне."
-        },
-        {
-          "kicker": "04 · Місяць",
-          "label": "Місяць",
-          "title": "Бачиш, що повторюється",
-          "body": "Настрій по днях і твої емоції за місяць. З підпискою Vidlun раз на місяць пише, що помітив."
-        },
-        {
-          "kicker": "05 · Афірмація",
-          "label": "Афірмація",
-          "title": "Тепле слово вранці",
-          "body": "Обери одну з п’яти фігурок — усередині афірмація для тебе. Щомісяця, а з підпискою — щодня."
-        }
+        "Почни",
+        "Говори",
+        "Почуття",
+        "Місяць",
+        "Афірмація"
       ]
     },
     "app": {
@@ -219,40 +193,14 @@
       "alt": "Vidlun’s home screen: “How are you today?” and the record button"
     },
     "demo": {
-      "kicker": "How it works",
+      "label": "How it works",
       "alt": "The Vidlun app, step by step",
-      "of": "of",
       "steps": [
-        {
-          "kicker": "01 · Start",
-          "label": "Start",
-          "title": "One button, no forms",
-          "body": "Open Vidlun and tap. There’s nothing to fill in — just say how you are."
-        },
-        {
-          "kicker": "02 · Talk",
-          "label": "Talk",
-          "title": "Talk as you are, pauses and all",
-          "body": "Your voice becomes text right on your iPhone. Pause whenever you need to think."
-        },
-        {
-          "kicker": "03 · Feelings",
-          "label": "Feelings",
-          "title": "You choose the emotions",
-          "body": "Vidlun suggests words close to what you said. Keep yours or add your own."
-        },
-        {
-          "kicker": "04 · Month",
-          "label": "Month",
-          "title": "See what keeps coming back",
-          "body": "Your mood by day and your emotions for the month. With a subscription, Vidlun writes once a month about what it noticed."
-        },
-        {
-          "kicker": "05 · Affirmation",
-          "label": "Affirmation",
-          "title": "A kind word in the morning",
-          "body": "Pick one of five shapes — inside is an affirmation for you. Monthly, or daily with a subscription."
-        }
+        "Start",
+        "Talk",
+        "Feelings",
+        "Month",
+        "Affirmation"
       ]
     },
     "app": {
