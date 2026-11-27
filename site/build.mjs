@@ -441,10 +441,15 @@ p{margin:0}
 .a-cta>span{position:relative;display:block;width:100%;padding:17px 20px;border-radius:999px;background:var(--ink);color:var(--canvas);font-weight:500;font-size:16px;line-height:21px;text-align:center;transition:opacity .25s}
 .a-cta>span.dim{opacity:.4}
 .a-chips{display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px}
-.a-chip{position:relative;display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--chip);border-radius:999px;padding:6px 12px;font-size:14px;line-height:21px;color:var(--chip);transition:background .25s,padding .25s}
-.a-chip svg{display:none;width:12px;height:12px}
-.a-chip.on{background:color-mix(in srgb,var(--chip) 14%,transparent);padding:6px 7px 6px 12px}
-.a-chip.on svg{display:block}
+/*
+ * A word keeps its width when it is picked: the mark that takes it off grows
+ * into the room its side padding gives up (14px either way), so the words
+ * after it stay where they are instead of jumping along the row.
+ */
+.a-chip{position:relative;display:inline-flex;align-items:center;border:1.5px solid var(--chip);border-radius:999px;padding:6px 15px;font-size:14px;line-height:21px;color:var(--chip);transition:background .25s,padding .25s var(--ease)}
+.app .a-chip svg{flex:none;width:0;height:10px;margin-left:0;opacity:0;stroke-width:2.8;transition:width .25s var(--ease),margin .25s var(--ease),opacity .2s}
+.a-chip.on{background:color-mix(in srgb,var(--chip) 14%,transparent);padding:6px 7px 6px 9px}
+.app .a-chip.on svg{width:10px;margin-left:4px;opacity:1}
 .a-own{display:contents}
 .a-own>span{display:none}
 .a-own[data-state="add"] .a-add,.a-own[data-state="typing"] .typing,.a-own[data-state="done"] .a-chip.on{display:inline-flex}
@@ -583,7 +588,7 @@ html:not(.js) .demo{padding-block:48px}
 html:not(.js) .st{margin-bottom:36px}
 html:not(.js) .pops,html:not(.js) .prog{display:none}
 html:not(.js) .demo .a-scr[data-scene="home"]{opacity:1;visibility:visible;transform:none}
-@media (prefers-reduced-motion: reduce){.js .st,.js .pop,.js .st.past,.js .pop.on,.a-scr,.a-scr.rise{transform:none!important;transition:opacity .2s linear,visibility 0s .2s}.js .st.on,.js .pop.on,.a-scr.on{transition:opacity .2s linear}.a-rec .ring,.a-bars i,.caret,.a-proc-title i,.ch,.ch-rise,.ch-shadow{animation:none}.a-tap.go{animation:none}.prog a,.prog a i,.a-chip,.a-mrow,.a-track span,.a-cal .today b,.ch,.ch-body,.af-bloom,.af-words{transition:none!important}}
+@media (prefers-reduced-motion: reduce){.js .st,.js .pop,.js .st.past,.js .pop.on,.a-scr,.a-scr.rise{transform:none!important;transition:opacity .2s linear,visibility 0s .2s}.js .st.on,.js .pop.on,.a-scr.on{transition:opacity .2s linear}.a-rec .ring,.a-bars i,.caret,.a-proc-title i,.ch,.ch-rise,.ch-shadow{animation:none}.a-tap.go{animation:none}.prog a,.prog a i,.a-chip,.a-chip svg,.a-mrow,.a-track span,.a-cal .today b,.ch,.ch-body,.af-bloom,.af-words{transition:none!important}}
 
 /* questions */
 .faq-sec h2{font-size:clamp(28px,3vw,44px);letter-spacing:-.03em}
