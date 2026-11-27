@@ -1841,6 +1841,11 @@ design canvas (page "landing") and asked for it in `site/`.
   texts went with that; only the step names are left. On a phone the words
   sit over the phone, the badge is not drawn in the stage and the store bar
   shows from the start; the QR hides where the window is too short for it.
+  The closing card's heading (the same "Скажи, як минув день") went too, by
+  the owner's word, so the phrase is said once, at the top; the card keeps
+  the QR and the badge. Also by the owner's word: the rings round the record button no
+  longer pulse (they stand still, as on the share image), and a step takes
+  40 % of a screen to scroll instead of about 80 %.
 - **The phone's screens are HTML**, the app's interface at 390 × 844 drawn
   from the app's own strings and tokens, not screenshots. So they follow
   the theme and the language and weigh nothing. `site/shots` stays for the

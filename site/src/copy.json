@@ -149,10 +149,6 @@
           "a": "Ні. Vidlun — це щоденник. Він допомагає назвати свої емоції, але не дає порад і не ставить діагнозів."
         }
       ]
-    },
-    "end": {
-      "title": "Скажи, як минув день",
-      "mark": "як минув день"
     }
   },
   "en": {
@@ -305,10 +301,6 @@
           "a": "No. Vidlun is a journal. It helps you name your emotions, but it doesn’t give advice or diagnoses."
         }
       ]
-    },
-    "end": {
-      "title": "Say how your day went",
-      "mark": "your day"
     }
   }
 }

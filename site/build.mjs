@@ -352,9 +352,8 @@ p{margin:0}
 .a-links{display:flex;justify-content:space-between;margin-top:12px;font-size:14px;line-height:21px;color:var(--ink-soft)}
 .a-h1{margin-top:20px;font:500 31px/36px Unbounded,sans-serif;letter-spacing:-.9px}
 .a-rec{position:relative;width:196px;height:196px;margin:12px auto 0;display:flex;align-items:center;justify-content:center}
-.a-rec .ring{position:absolute;inset:22px;border-radius:50%;border:1.5px solid var(--ink);opacity:0;animation:a-ring 3.4s cubic-bezier(.2,.6,.3,1) infinite}
-.a-rec .ring+.ring{animation-delay:1.7s}
-@keyframes a-ring{from{transform:scale(1);opacity:.5}to{transform:scale(1.55);opacity:0}}
+.a-rec .ring{position:absolute;inset:22px;border-radius:50%;border:1.5px solid var(--ink);opacity:.3;transform:scale(1.18)}
+.a-rec .ring+.ring{opacity:.13;transform:scale(1.42)}
 .a-btn{position:relative;width:152px;height:152px;border-radius:76px;background:var(--rec);box-shadow:0 14px 28px rgba(22,24,29,.22);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;overflow:hidden}
 .a-gloss{position:absolute;left:18px;top:14px;width:80px;height:44px;border-radius:40px;background:rgba(255,255,255,.07);transform:rotate(-14deg)}
 .app .a-mic{width:34px;height:41px;stroke:#FBF7F0;stroke-width:2.6}
@@ -522,11 +521,11 @@ p{margin:0}
 .prog li.done a i{background:var(--ink);border-color:var(--ink)}
 .prog li.on a{color:var(--ink);font-weight:600}
 .prog li.on a i{background:var(--ink);border-color:var(--ink);box-shadow:0 0 0 4px var(--lime)}
-.js .demo{height:calc(5 * 100svh)}
+.js .demo{height:calc(100svh - var(--head) + 5 * 40svh)}
 .js .stage{position:sticky;top:var(--head);height:calc(100svh - var(--head))}
 html:not(.js) .prog{display:none}
 @media (max-height:640px),(max-width:1079px) and (max-height:899px){.qr-block{display:none}}
-@media (prefers-reduced-motion: reduce){.hero-text,.hero-store,.demo-phone,.hl::before{animation:none}.a-scr,.a-scr.rise{transform:none!important;transition:opacity .2s linear,visibility 0s .2s}.a-scr.on{transition:opacity .2s linear}.a-rec .ring,.a-bars i,.caret,.a-proc-title i,.ch,.ch-rise,.ch-shadow{animation:none}.a-tap.go{animation:none}.prog a,.prog a i,.prog ol::after,.a-chip,.a-chip svg,.a-mrow,.a-track span,.a-cal .today b,.ch,.ch-body,.af-bloom,.af-words{transition:none!important}}
+@media (prefers-reduced-motion: reduce){.hero-text,.hero-store,.demo-phone,.hl::before{animation:none}.a-scr,.a-scr.rise{transform:none!important;transition:opacity .2s linear,visibility 0s .2s}.a-scr.on{transition:opacity .2s linear}.a-bars i,.caret,.a-proc-title i,.ch,.ch-rise,.ch-shadow{animation:none}.a-tap.go{animation:none}.prog a,.prog a i,.prog ol::after,.a-chip,.a-chip svg,.a-mrow,.a-track span,.a-cal .today b,.ch,.ch-body,.af-bloom,.af-words{transition:none!important}}
 
 /* questions */
 .faq-sec h2{font-size:clamp(28px,3vw,44px);letter-spacing:-.03em}
@@ -542,8 +541,7 @@ html:not(.js) .prog{display:none}
 
 /* the closing call */
 .end{padding-block:clamp(96px,10vw,150px) clamp(64px,8vw,120px)}
-.end-card{border-radius:30px;background:var(--paper);border:1px solid var(--line);padding:clamp(28px,5vw,72px) clamp(22px,4.5vw,64px);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:32px 48px;align-items:center}
-.end h2{font-size:clamp(34px,4vw,56px);letter-spacing:-.03em}
+.end-card{border-radius:30px;background:var(--paper);border:1px solid var(--line);padding:clamp(28px,5vw,72px) clamp(22px,4.5vw,64px);display:flex;justify-content:center}
 .end-store{display:flex;align-items:center;gap:22px}
 footer{display:flex;flex-wrap:wrap;gap:10px 28px;padding-block:0 56px;font-size:15px;color:var(--ink-faint)}
 footer a{color:var(--ink-soft);text-decoration:none}
@@ -573,13 +571,12 @@ footer .made{margin-right:auto;order:-1}
 .minifacts{flex-direction:row;flex-wrap:wrap;gap:8px 16px}
 .stage{padding-block:20px}
 .demo-phone{margin-top:22px}
-.js .demo{height:calc(5 * 88svh)}
 .js .stage{display:flex;flex-direction:column;align-items:stretch;gap:14px;padding:14px 0 84px}
 .js .demo-phone{flex:1;min-height:0;margin:0}
 .js .hero-store{display:none}
 .prog{max-width:none}
 .prog a{font-size:12px;line-height:16px;gap:8px}
-.end-card{grid-template-columns:1fr}
+.end-store{flex:1}
 .end-store .qr{display:none}
 .end-store .badge{flex:1;justify-content:center}
 .bar{display:flex}
@@ -727,7 +724,6 @@ function page(lang) {
 
   <section class="end">
     <div class="end-card">
-      <h2>${headline(c.end.title, c.end.mark)}</h2>
       <div class="end-store">${qr}${badge(c)}</div>
     </div>
   </section>
@@ -830,8 +826,6 @@ body.og{margin:0;padding:0;background:radial-gradient(circle at 6% 18%,rgba(215,
 .og-phone{position:absolute;left:806px;top:50px;transform:rotate(-4deg);transform-origin:50% 0}
 .og-phone .phone{--s:.76}
 .og-phone.glow::before{width:640px;height:640px}
-.og .a-rec .ring{opacity:.3;transform:scale(1.18)}
-.og .a-rec .ring+.ring{opacity:.13;transform:scale(1.42)}
 `;
 
 /**
