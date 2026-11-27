@@ -8,7 +8,7 @@
  *
  * The page follows the landing brief agreed on 2026-11-26 (design canvas,
  * page "landing"): a hero whose words stay while its pinned phone plays the
- * app's own flow as the page scrolls, questions and a closing call. The
+ * app's own flow as the page scrolls, and questions. The
  * phone's screens are the app's interface drawn in HTML at
  * 390 × 844 and scaled, not screenshots: they follow the theme, translate
  * with the page and weigh nothing.
@@ -521,7 +521,7 @@ p{margin:0}
 .prog li.done a i{background:var(--ink);border-color:var(--ink)}
 .prog li.on a{color:var(--ink);font-weight:600}
 .prog li.on a i{background:var(--ink);border-color:var(--ink);box-shadow:0 0 0 4px var(--lime)}
-.js .demo{height:calc(100svh - var(--head) + 5 * 40svh)}
+.js .demo{height:calc(100svh - var(--head) + 4.4 * 40svh)}
 .js .stage{position:sticky;top:var(--head);height:calc(100svh - var(--head))}
 html:not(.js) .prog{display:none}
 @media (max-height:640px),(max-width:1079px) and (max-height:899px){.qr-block{display:none}}
@@ -529,7 +529,7 @@ html:not(.js) .prog{display:none}
 
 /* questions */
 .faq-sec h2{font-size:clamp(28px,3vw,44px);letter-spacing:-.03em}
-.faq-sec{padding-block:clamp(96px,10vw,150px) 0}
+.faq-sec{padding-block:clamp(96px,10vw,150px) clamp(64px,8vw,120px)}
 .faq-sec h2{grid-column:1/5}
 .faq{grid-column:5/13;border-top:1px solid var(--line)}
 .faq details{border-bottom:1px solid var(--line)}
@@ -539,10 +539,6 @@ html:not(.js) .prog{display:none}
 .faq details[open] summary::after{transform:rotate(45deg)}
 .faq details p{padding-bottom:22px;color:var(--ink-soft);max-width:46em}
 
-/* the closing call */
-.end{padding-block:clamp(96px,10vw,150px) clamp(64px,8vw,120px)}
-.end-card{border-radius:30px;background:var(--paper);border:1px solid var(--line);padding:clamp(28px,5vw,72px) clamp(22px,4.5vw,64px);display:flex;justify-content:center}
-.end-store{display:flex;align-items:center;gap:22px}
 footer{display:flex;flex-wrap:wrap;gap:10px 28px;padding-block:0 56px;font-size:15px;color:var(--ink-faint)}
 footer a{color:var(--ink-soft);text-decoration:none}
 footer a:hover{color:var(--ink)}
@@ -576,11 +572,8 @@ footer .made{margin-right:auto;order:-1}
 .js .hero-store{display:none}
 .prog{max-width:none}
 .prog a{font-size:12px;line-height:16px;gap:8px}
-.end-store{flex:1}
-.end-store .qr{display:none}
-.end-store .badge{flex:1;justify-content:center}
 .bar{display:flex}
-.past-hero:not(.at-end) .bar{transform:none}
+.past-hero .bar{transform:none}
 footer{padding-bottom:96px}
 }
 @media (max-width:760px) and (max-height:620px){
@@ -605,10 +598,12 @@ apply(stored());
  * The hero's phone, walked by the scroll and never driving it: the stage is
  * pinned, its words and the store stay as they are, and where the page is
  * decides which screen the phone shows and how far along it is. Each of the
- * five steps owns an equal stretch of the section, and inside it a stretch
- * of the app's own timeline (milliseconds of a twenty-five-second walk
- * through the flow), so a tap or a typed letter lands at the same place
- * every time. The top of the page is the start of the walk: the home screen.
+ * five steps owns a stretch of the section (W, in 40svh units; the first is
+ * short, so the first tap comes as soon as the page moves, and .js .demo's
+ * height holds their sum), and inside it a stretch of the app's own timeline
+ * (milliseconds of a twenty-five-second walk through the flow), so a tap or
+ * a typed letter lands at the same place every time. The top of the page is
+ * the start of the walk: the home screen.
  *
  * The phone is sized from what the stage leaves it, not from the window's
  * height: on a phone the browser's bars fold away as the page scrolls, which
@@ -616,14 +611,16 @@ apply(stored());
  * the phone and the steps under it keep their room.
  *
  * The header's download button and, on a phone, the store bar at the bottom
- * show while the hero's own App Store badge is out of sight; on a phone that
- * badge is not drawn at all, so the bar is there from the start.
+ * show while the hero's own App Store badge is out of sight, to the end of
+ * the page; on a phone that badge is not drawn at all, so the bar is there
+ * from the start.
  */
 const DEMO_SCRIPT = `
 (function(){var d=document.documentElement,demo=document.querySelector('.demo');if(!demo)return;
 var stage=demo.querySelector('.stage'),app=demo.querySelector('.app'),words=demo.querySelector('.hero-text'),prog=demo.querySelector('.prog');
 var marks=prog.querySelectorAll('li');
-var R=[[0,1900],[2300,8900],[8900,20200],[20200,22600],[22600,25000]];
+var W=[.4,1,1,1,1],C=[0];W.forEach(function(w,k){C.push(C[k]+w)});var sum=C[5];
+var R=[[700,1900],[2300,8900],[8900,20200],[20200,22600],[22600,25000]];
 var S={home:[0,2300],rec:[2300,7600],proc:[7600,8900],words:[8900,11400],feel:[11400,16800],mood:[16800,19000],saved:[19000,20200],month:[20200,22600],affirm:[22600,1e9]};
 var TAPS={rec:1500,done:7050,next1:10850,tired:12300,calm:13100,add:13900,next2:16150,good:17600,save:18450,pick:23600};
 var scenes={},taps={};
@@ -653,7 +650,7 @@ set('step',i,function(v){marks.forEach(function(e,k){e.classList.toggle('on',k==
 }
 function top(){return parseFloat(getComputedStyle(stage).top)||0}
 function frame(){var r=demo.getBoundingClientRect(),h=top(),total=demo.offsetHeight-stage.offsetHeight;
-var p=Math.max(0,Math.min(1,(h-r.top)/total)),i=Math.min(4,Math.floor(p*5)),f=p*5-i;
+var u=Math.max(0,Math.min(1,(h-r.top)/total))*sum,i=0;while(i<4&&u>=C[i+1])i++;var f=Math.min(1,(u-C[i])/W[i]);
 render(r.top>h?0:R[i][0]+f*(R[i][1]-R[i][0]),i)}
 function size(){var c=getComputedStyle(stage),wide=innerWidth>760,gap=parseFloat(c.rowGap)||0;
 var room=stage.clientHeight-parseFloat(c.paddingTop)-parseFloat(c.paddingBottom)-prog.offsetHeight-gap-(wide?0:words.offsetHeight+gap);
@@ -664,10 +661,9 @@ addEventListener('scroll',function(){if(!busy){busy=true;requestAnimationFrame(f
 addEventListener('resize',function(){size();frame()});
 marks.forEach(function(e,k){e.querySelector('a').addEventListener('click',function(ev){ev.preventDefault();
 var r=demo.getBoundingClientRect(),total=demo.offsetHeight-stage.offsetHeight;
-window.scrollTo({top:scrollY+r.top-top()+Math.ceil(k/5*total)+2,behavior:still.matches?'auto':'smooth'})})});
-var badge=demo.querySelector('.hero-store .badge'),end=document.querySelector('.end');
-if('IntersectionObserver' in window){new IntersectionObserver(function(en){d.classList.toggle('past-hero',!en[0].isIntersecting)},{rootMargin:'-80px 0px 0px 0px'}).observe(badge);
-new IntersectionObserver(function(en){d.classList.toggle('at-end',en[0].isIntersecting)}).observe(end)}
+window.scrollTo({top:scrollY+r.top-top()+Math.ceil(C[k]/sum*total)+2,behavior:still.matches?'auto':'smooth'})})});
+var badge=demo.querySelector('.hero-store .badge');
+if('IntersectionObserver' in window){new IntersectionObserver(function(en){d.classList.toggle('past-hero',!en[0].isIntersecting)},{rootMargin:'-80px 0px 0px 0px'}).observe(badge)}
 size();frame();
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){size();frame()});
 })();`;
@@ -719,12 +715,6 @@ function page(lang) {
     <h2>${escape(c.faq.title)}</h2>
     <div class="faq">
       ${c.faq.items.map((item, i) => `<details${i === 0 ? ' open' : ''}><summary>${escape(item.q)}</summary><p>${escape(item.a)}</p></details>`).join('\n      ')}
-    </div>
-  </section>
-
-  <section class="end">
-    <div class="end-card">
-      <div class="end-store">${qr}${badge(c)}</div>
     </div>
   </section>
 </main>

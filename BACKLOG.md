@@ -1845,7 +1845,11 @@ design canvas (page "landing") and asked for it in `site/`.
   the owner's word, so the phrase is said once, at the top; the card keeps
   the QR and the badge. Also by the owner's word: the rings round the record button no
   longer pulse (they stand still, as on the share image), and a step takes
-  40 % of a screen to scroll instead of about 80 %.
+  40 % of a screen to scroll instead of about 80 %. Then the first step was
+  shortened to 40 % of the others (the tap on the record button comes after
+  about 60 px, the recording after about 130 px instead of 330), and the
+  closing card went altogether, so the page ends with the questions: the
+  header's download button and the phone's store bar stay to the end.
 - **The phone's screens are HTML**, the app's interface at 390 × 844 drawn
   from the app's own strings and tokens, not screenshots. So they follow
   the theme and the language and weigh nothing. `site/shots` stays for the
