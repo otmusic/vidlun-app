@@ -270,30 +270,6 @@ function badge(c) {
   return `<a class="badge" href="${APP_STORE}" aria-label="${escape(c.badge)}">${BADGE}</a>`;
 }
 
-/**
- * The card that comes out of the phone beside step `i`, or null for a step
- * that has none. The feelings step has none: the phone already shows the
- * word being typed in. The affirmation's is the morning notification it
- * arrives with, the twin of the evening reminder beside the first step.
- */
-function pop(c, i) {
-  const p = c.demo.pops;
-  const a = c.app;
-  if (i === 0) {
-    return `<div class="pop-row"><span class="pop-app">${MARK}</span><span class="pop-kick">${escape(p.remindTime)}</span></div><b>${escape(p.remindTitle)}</b><span>${escape(p.remindBody)}</span><small>${escape(p.remindNote)}</small>`;
-  }
-  if (i === 1) {
-    return `<small class="pop-kick">${escape(p.heardKicker)}</small><b class="quote">${escape(p.heardText)}</b><span class="pop-live">${escape(p.heardNote)}</span>`;
-  }
-  if (i === 2) {
-    return null;
-  }
-  if (i === 3) {
-    return `<small class="pop-kick">${escape(p.monthKicker)}</small><div class="pop-count"><span>${escape(a.monthEmotions[0])}</span><b>7<em>+1</em></b></div><span class="pop-track"><span></span></span>`;
-  }
-  return `<div class="pop-row"><span class="pop-app">${MARK}</span><span class="pop-kick">${escape(p.affirmTime)}</span></div><b>${escape(p.affirmTitle)}</b><span>${escape(p.affirmBody)}</span>`;
-}
-
 // ---------------------------------------------------------------- styles
 
 const CSS = `
@@ -551,22 +527,6 @@ p{margin:0}
 .demo-phone{grid-column:5/9}
 .tilt{transform-origin:50% 80%;will-change:transform}
 .demo-aside{grid-column:9/13;display:flex;flex-direction:column;align-items:flex-start;gap:44px;padding-left:32px}
-.pops{position:relative;min-height:200px;width:100%}
-.pop{width:250px;border-radius:22px;background:var(--paper);border:1px solid var(--line);box-shadow:var(--card-shadow);padding:16px 18px;display:flex;flex-direction:column;gap:10px;font-size:14px;line-height:20px;color:var(--ink-soft)}
-.pop b{font-size:15px;color:var(--ink)}
-.pop b.quote{font-weight:400;line-height:23px}
-.pop small{font-size:12px;line-height:16px;color:var(--ink-faint)}
-.pop-kick{font-size:12px;line-height:16px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-faint)}
-.pop-row{display:flex;align-items:center;gap:10px}
-.pop-app{width:30px;height:30px;border-radius:8px;background:var(--panel);display:flex;align-items:center;justify-content:center}
-.pop-app .a-mark{width:18px;height:10px;fill:none;stroke:#D7F26B;stroke-width:4;stroke-linecap:round}
-.pop-app .a-mark circle{display:none}
-.pop-live{display:flex;align-items:center;gap:8px;font-size:13px}
-.pop-live::before{content:"";width:8px;height:8px;border-radius:4px;background:var(--m5)}
-.pop-count{display:flex;align-items:baseline;justify-content:space-between;font-size:16px;color:var(--ink)}
-.pop-count b{font:500 26px Unbounded,sans-serif}
-.pop-count em{font:400 13px "IBM Plex Sans",sans-serif;vertical-align:4px;margin-left:6px;background:var(--lime);color:#16181D;border-radius:999px;padding:1px 7px}
-.pop-track{display:block;height:8px;border-radius:4px;background:var(--line);overflow:hidden}.pop-track span{display:block;height:100%;width:100%;background:var(--chip)}
 .prog .count{font:500 15px Unbounded,sans-serif;font-variant-numeric:tabular-nums;margin-bottom:8px}
 .prog .count span{color:var(--ink-faint)}
 .prog ol{position:relative;list-style:none;margin:0;padding:0}
@@ -578,17 +538,15 @@ p{margin:0}
 .prog li.on a i{width:12px;height:12px;margin-left:0;background:var(--ink);box-shadow:0 0 0 4px var(--lime)}
 .js .demo{height:calc(5 * 100svh)}
 .js .stage{position:sticky;top:var(--head);height:calc(100svh - var(--head))}
-.js .st,.js .pop{position:absolute;left:0;top:0;opacity:0;visibility:hidden;transform:translateY(24px);transition:opacity .5s var(--ease),transform .5s var(--ease),visibility 0s .5s}
+.js .st{position:absolute;left:0;top:0;opacity:0;visibility:hidden;transform:translateY(24px);transition:opacity .5s var(--ease),transform .5s var(--ease),visibility 0s .5s}
 .js .st{right:0}
 .js .st.past{transform:translateY(-24px)}
 .js .st.on{opacity:1;visibility:visible;transform:none;transition:opacity .5s var(--ease),transform .5s var(--ease)}
-.js .pop{transform:translateX(-70px) scale(1);transform-origin:left center}
-.js .pop.on{opacity:1;visibility:visible;transform:translateX(0) scale(1.1);transition:opacity .5s var(--ease),transform .5s var(--ease)}
 html:not(.js) .demo{padding-block:48px}
 html:not(.js) .st{margin-bottom:36px}
-html:not(.js) .pops,html:not(.js) .prog{display:none}
+html:not(.js) .prog{display:none}
 html:not(.js) .demo .a-scr[data-scene="home"]{opacity:1;visibility:visible;transform:none}
-@media (prefers-reduced-motion: reduce){.js .st,.js .pop,.js .st.past,.js .pop.on,.a-scr,.a-scr.rise{transform:none!important;transition:opacity .2s linear,visibility 0s .2s}.js .st.on,.js .pop.on,.a-scr.on{transition:opacity .2s linear}.a-rec .ring,.a-bars i,.caret,.a-proc-title i,.ch,.ch-rise,.ch-shadow{animation:none}.a-tap.go{animation:none}.prog a,.prog a i,.a-chip,.a-chip svg,.a-mrow,.a-track span,.a-cal .today b,.ch,.ch-body,.af-bloom,.af-words{transition:none!important}}
+@media (prefers-reduced-motion: reduce){.js .st,.js .st.past,.a-scr,.a-scr.rise{transform:none!important;transition:opacity .2s linear,visibility 0s .2s}.js .st.on,.a-scr.on{transition:opacity .2s linear}.a-rec .ring,.a-bars i,.caret,.a-proc-title i,.ch,.ch-rise,.ch-shadow{animation:none}.a-tap.go{animation:none}.prog a,.prog a i,.a-chip,.a-chip svg,.a-mrow,.a-track span,.a-cal .today b,.ch,.ch-body,.af-bloom,.af-words{transition:none!important}}
 
 /* questions */
 .faq-sec h2{font-size:clamp(28px,3vw,44px);letter-spacing:-.03em}
@@ -613,7 +571,7 @@ footer a:hover{color:var(--ink)}
 footer .made{margin-right:auto;order:-1}
 .bar{position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:30;display:none;align-items:center;justify-content:center;gap:10px;height:54px;border-radius:999px;background:var(--ink);color:var(--canvas);font-weight:500;font-size:17px;text-decoration:none;box-shadow:0 12px 30px -10px rgba(22,24,29,.45);transform:translateY(140%);transition:transform .3s var(--ease)}
 
-/* 1079 and narrower: the store moves under the words, the demo's aside under its text */
+/* 1079 and narrower: the store moves under the words, the demo's step list under its text */
 @media (max-width:1079px){
 .hero{grid-template-rows:auto auto;row-gap:28px}
 .hero-text{grid-column:1/7;align-self:end}
@@ -623,8 +581,6 @@ footer .made{margin-right:auto;order:-1}
 .demo-aside{grid-column:1/7;grid-row:2;align-self:start;padding-left:0;gap:20px}
 .demo-phone{grid-column:7/13;grid-row:1/3}
 .js .stage{grid-template-rows:1fr 1fr}
-.pops{min-height:150px}
-.prog{display:none}
 .faq-sec h2,.faq{grid-column:1/13}.faq{margin-top:24px}
 }
 
@@ -648,7 +604,6 @@ footer .made{margin-right:auto;order:-1}
 .st{gap:6px}.st .k{font-size:12px}.st h3{font-size:23px}.st p{font-size:16px;line-height:1.5}
 .demo-phone{order:2;display:flex;justify-content:center}
 .demo-aside{order:1;padding:0;gap:0;display:block}
-.pops{display:none}
 .prog{display:block}
 .prog .count{display:none}
 .prog ol{display:flex;justify-content:center;gap:4px}
@@ -693,7 +648,7 @@ apply(stored());
 const DEMO_SCRIPT = `
 (function(){var d=document.documentElement,demo=document.querySelector('.demo');if(!demo)return;
 var stage=demo.querySelector('.stage'),app=demo.querySelector('.app'),tilt=demo.querySelector('.tilt');
-var texts=demo.querySelectorAll('.st'),pops=demo.querySelectorAll('.pop'),marks=demo.querySelectorAll('.prog li'),count=demo.querySelector('.count b');
+var texts=demo.querySelectorAll('.st'),marks=demo.querySelectorAll('.prog li'),count=demo.querySelector('.count b');
 var R=[[0,1900],[2300,8900],[8900,20200],[20200,22600],[22600,25000]];
 var S={home:[0,2300],rec:[2300,7600],proc:[7600,8900],words:[8900,11400],feel:[11400,16800],mood:[16800,19000],saved:[19000,20200],month:[20200,22600],affirm:[22600,1e9]};
 var TAPS={rec:1500,done:7050,next1:10850,tired:12300,calm:13100,add:13900,next2:16150,good:17600,save:18450,pick:23600};
@@ -721,7 +676,6 @@ set('day',t>=S.month[0]+500,function(v){month.classList.toggle('has-day',v)});
 set('plus',t>=S.month[0]+1000,function(v){month.classList.toggle('plus',v)});
 set('bloom',t>=TAPS.pick+150,function(v){affirm.classList.toggle('bloomed',v)});
 set('step',i,function(v){texts.forEach(function(e,k){e.classList.toggle('on',k===v);e.classList.toggle('past',k<v)});
-pops.forEach(function(e){e.classList.toggle('on',+e.dataset.step===v)});
 marks.forEach(function(e,k){e.classList.toggle('on',k===v);e.classList.toggle('done',k<v)});
 if(count)count.textContent='0'+(v+1)});
 }
@@ -802,11 +756,6 @@ function page(lang) {
       </div>
       <div class="demo-phone glow"><div class="tilt">${phone(c.demo.alt, liveScreens(c.app))}</div></div>
       <div class="demo-aside">
-        <div class="pops" aria-hidden="true">${steps
-          .map((_, i) => [i, pop(c, i)])
-          .filter(([, card]) => card !== null)
-          .map(([i, card]) => `<div class="pop${i === 0 ? ' on' : ''}" data-step="${i}">${card}</div>`)
-          .join('')}</div>
         <nav class="prog" aria-label="${escape(c.demo.kicker)}">
           <p class="count"><b>01</b> <span>/ 05</span></p>
           <ol>${steps.map((step, i) => `<li${i === 0 ? ' class="on"' : ''}><a href="#how"><i></i><span>${escape(step.label)}</span></a></li>`).join('')}</ol>

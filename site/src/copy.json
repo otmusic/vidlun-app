@@ -71,20 +71,7 @@
           "title": "Тепле слово вранці",
           "body": "Обери одну з п’яти фігурок — усередині афірмація для тебе. Щомісяця, а з підпискою — щодня."
         }
-      ],
-      "pops": {
-        "remindTime": "VIDLUN · 21:00",
-        "remindTitle": "Як ти сьогодні?",
-        "remindBody": "Скажи, як минув день.",
-        "remindNote": "Нагадування — коли зручно тобі",
-        "heardKicker": "Розпізнано на iPhone",
-        "heardText": "«День на роботі був довгий, багато дзвінків…»",
-        "heardNote": "0:24 · без інтернету",
-        "monthKicker": "Твої емоції · жовтень",
-        "affirmTime": "VIDLUN · 10:00",
-        "affirmTitle": "На тебе чекає афірмація",
-        "affirmBody": "Обери одну з п’яти й подивись, що всередині."
-      }
+      ]
     },
     "app": {
       "date": "П’ятниця, 16 жовтня",
@@ -266,20 +253,7 @@
           "title": "A kind word in the morning",
           "body": "Pick one of five shapes — inside is an affirmation for you. Monthly, or daily with a subscription."
         }
-      ],
-      "pops": {
-        "remindTime": "VIDLUN · 9:00 PM",
-        "remindTitle": "How are you today?",
-        "remindBody": "Share how your day went.",
-        "remindNote": "Reminders at a time that suits you",
-        "heardKicker": "Recognized on iPhone",
-        "heardText": "“Long day at work, lots of calls…”",
-        "heardNote": "0:24 · offline",
-        "monthKicker": "Your emotions · October",
-        "affirmTime": "VIDLUN · 10:00 AM",
-        "affirmTitle": "An affirmation is waiting",
-        "affirmBody": "Pick one of five and see what’s inside."
-      }
+      ]
     },
     "app": {
       "date": "Friday, October 16",

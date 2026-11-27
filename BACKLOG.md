@@ -1828,7 +1828,12 @@ design canvas (page "landing") and asked for it in `site/`.
   тебе") until 2026-11-27, when the owner asked for the affirmation
   instead: the five shapes drawn as `AffirmationCharm.tsx` draws them, in a
   fixed layout, the flower picked and its colour growing to the whole
-  screen with the words on it, and the morning notification beside it.
+  screen with the words on it. The same day the cards that came out of
+  the phone beside the steps (the evening reminder, "Розпізнано на
+  iPhone", the month's count, the morning notification) went too, by the
+  owner's word: beside the phone there is only the step list, which now
+  also shows under the text between 761 and 1079 px, where the cards had
+  its place.
 - **The phone's screens are HTML**, the app's interface at 390 × 844 drawn
   from the app's own strings and tokens, not screenshots. So they follow
   the theme and the language and weigh nothing. `site/shots` stays for the
