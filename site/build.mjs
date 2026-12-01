@@ -48,18 +48,17 @@ const APP_STORE = 'https://apps.apple.com/app/id6806530807';
 const preview = process.argv.includes('--preview');
 
 /**
- * A short fingerprint of a folder's files, put on their URLs. The images are
- * cached for a week under names that never change, so without it a returning
- * visitor would see last week's images beside this week's copy.
+ * A short fingerprint of one image, put on its URL. The images are cached for
+ * a week under names that never change, so without it a returning visitor
+ * would see last week's image beside this week's copy. Each image carries its
+ * own, so a cache that caught one of them mid-deploy (2026-12-01: the English
+ * one, held under the new URL with its old bytes) is left behind by the next
+ * change to that image alone.
  */
-function fingerprint(folder) {
-  const hash = createHash('sha1');
-  for (const file of readdirSync(join(ROOT, 'site', folder)).sort()) {
-    hash.update(file).update(readFileSync(join(ROOT, 'site', folder, file)));
-  }
-  return hash.digest('hex').slice(0, 8);
+function fingerprint(file) {
+  return createHash('sha1').update(readFileSync(join(ROOT, 'site', file))).digest('hex').slice(0, 8);
 }
-const OG_VERSION = fingerprint('og');
+const ogUrl = (lang) => `${SITE}/og/og-${lang}.jpg?v=${fingerprint(`og/og-${lang}.jpg`)}`;
 
 const escape = (text) =>
   String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -768,7 +767,7 @@ function page(lang) {
     installUrl: APP_STORE,
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
     inLanguage: [lang === 'en' ? 'en' : 'uk'],
-    image: `${SITE}/og/og-${lang}.jpg?v=${OG_VERSION}`,
+    image: ogUrl(lang),
     screenshot: ['home', 'recording', 'turn-picker', 'detail', 'week'].map((name) => `${SITE}/shots/${lang}-${name}-light-640.jpg`),
     author: { '@type': 'Organization', name: 'Vidlun', url: SITE },
   });
@@ -791,7 +790,7 @@ function page(lang) {
 <meta property="og:title" content="${escape(c.title)}">
 <meta property="og:description" content="${escape(c.description)}">
 <meta property="og:url" content="${canonical}">
-<meta property="og:image" content="${SITE}/og/og-${lang}.jpg?v=${OG_VERSION}">
+<meta property="og:image" content="${ogUrl(lang)}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="${escape(c.ogAlt)}">
@@ -800,7 +799,7 @@ function page(lang) {
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${escape(c.title)}">
 <meta name="twitter:description" content="${escape(c.description)}">
-<meta name="twitter:image" content="${SITE}/og/og-${lang}.jpg?v=${OG_VERSION}">
+<meta name="twitter:image" content="${ogUrl(lang)}">
 <meta name="keywords" content="${escape(c.keywords)}">
 <meta name="author" content="Vidlun">
 <meta name="robots" content="index, follow">
