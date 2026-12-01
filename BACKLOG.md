@@ -1856,7 +1856,14 @@ design canvas (page "landing") and asked for it in `site/`.
   affirmation in the corner, "Спробуй текстом", a month-ago echo and the
   last entry under the tab bar, and no rings round the record button. The
   share image still shows the old home; it is rendered from these pages by
-  site/tools/og.py only when asked.
+  site/tools/og.py only when asked. On 2026-12-01 the owner sent the page's words back
+  edited in a Word file (the export of every text on vidlun.app): 53 strings
+  changed in site/src/copy.json, the hero now says "Розкажи, як минув день",
+  the steps read "Почни · Говори · Обери емоції · Підсумок місяця ·
+  Афірмації", the questions were rewritten in both languages and the footer
+  names the documents in full. The legal pages and the phone's own screens
+  were not touched. The share images were rendered again for the new
+  headline, and the step row grew to 660 px so the longer names keep apart.
 - **The phone's screens are HTML**, the app's interface at 390 × 844 drawn
   from the app's own strings and tokens, not screenshots. So they follow
   the theme and the language and weigh nothing. `site/shots` stays for the

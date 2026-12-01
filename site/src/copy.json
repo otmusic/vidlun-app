@@ -5,46 +5,46 @@
     "otherLang": "en",
     "otherHref": "/en",
     "otherLabel": "English",
-    "title": "Vidlun — голосовий щоденник емоцій для iPhone",
+    "title": "Vidlun — голосовий щоденник емоцій",
     "theme": {
-      "label": "Тема",
-      "system": "Як у системі",
+      "label": "Тема оформлення",
+      "system": "Системна",
       "light": "Світла",
       "dark": "Темна"
     },
     "footer": {
-      "terms": "Умови",
-      "privacy": "Приватність",
+      "terms": "Умови використання",
+      "privacy": "Політика конфіденційності",
       "support": "Підтримка",
-      "made": "Vidlun, 2026"
+      "made": "Vidlun © 2026"
     },
     "keywords": "голосовий щоденник, щоденник емоцій, щоденник настрою, трекер настрою, аудіощоденник, застосунок для iPhone, розпізнавання української мови, емоції, самопізнання, ментальне здоров’я, Vidlun",
-    "description": "Скажи, як минув день. Vidlun перетворить голос на текст просто на iPhone, а емоції обереш ти. Без акаунта. Українська та англійська.",
-    "ogAlt": "«Скажи, як минув день» поруч із головним екраном Vidlun і кнопкою запису",
-    "skip": "До змісту",
-    "download": "Завантажити",
+    "description": "Розкажи, як минув твій день. Vidlun перетворить твої слова на текст прямо на iPhone, допоможе помітити емоції, а обирати їх будеш ти. Користуйся без реєстрації, українською або англійською.",
+    "ogAlt": "Головний екран Vidlun із кнопкою голосового запису та написом «Розкажи, як минув день».",
+    "skip": "До основного вмісту",
+    "download": "Завантажити додаток",
     "badge": "Завантажити в App Store",
     "hero": {
-      "title": "Скажи, як минув день",
+      "title": "Розкажи, як минув день",
       "mark": "як минув день",
-      "sub": "Натисни й говори. Vidlun перетворить голос на текст просто на iPhone, а емоції обереш ти.",
-      "qr": "Наведи камеру — відкриється App Store",
+      "sub": "Просто натисни й говори. Vidlun перетворить твої слова на текст прямо на iPhone, а емоції обереш ти.",
+      "qr": "Наведи камеру, щоб відкрити App Store",
       "facts": [
-        "Без акаунта",
-        "Голос лишається на телефоні",
-        "Українська й англійська"
+        "Без реєстрації",
+        "Аудіозаписи залишаються на телефоні",
+        "Українська та англійська мови"
       ],
       "alt": "Головний екран Vidlun: «Як ти сьогодні?» і кнопка запису"
     },
     "demo": {
       "label": "Як це працює",
-      "alt": "Застосунок Vidlun, крок за кроком",
+      "alt": "Демонстрація застосунку Vidlun",
       "steps": [
         "Почни",
         "Говори",
-        "Почуття",
-        "Місяць",
-        "Афірмація"
+        "Обери емоції",
+        "Підсумок місяця",
+        "Афірмації"
       ]
     },
     "app": {
@@ -133,27 +133,27 @@
       "affirmText": "Я слухаю своє тіло — воно знає, що мені потрібно."
     },
     "faq": {
-      "title": "Питання",
+      "title": "Поширені запитання",
       "items": [
         {
-          "q": "Хто бачить мої записи?",
-          "a": "Записи лежать тільки на твоєму телефоні. Щоб підказати емоції, Claude від Anthropic отримує текст запису й кілька слів про те, як звучав голос порівняно зі звичним, — без самого запису й без імені. Ми цього не зберігаємо, і моделі на цьому не вчаться."
+          "q": "Хто може бачити мої записи?",
+          "a": "Твої записи зберігаються тільки на телефоні. Щоб запропонувати емоції, Vidlun надсилає Claude від Anthropic текст запису та кілька слів про те, як звучав твій голос порівняно зі звичним. Сам аудіозапис і твоє ім’я не надсилаються. Ми не зберігаємо ці дані, і їх не використовують для навчання моделей."
         },
         {
           "q": "Чи потрібен інтернет?",
-          "a": "Щоб записати голос — ні. Щоб Vidlun підказав емоції — так. Без інтернету запис збережеться, а підказка з’явиться пізніше."
+          "a": "Щоб записати голос, інтернет не потрібен. Але він знадобиться, щоб Vidlun запропонував емоції. Якщо ти офлайн, запис усе одно збережеться, а підказки з’являться, щойно відновиться з’єднання."
         },
         {
-          "q": "Є версія для Android?",
-          "a": "Поки що тільки iPhone."
+          "q": "Чи є версія для Android?",
+          "a": "Поки що Vidlun доступний тільки для iPhone."
         },
         {
-          "q": "Які мови?",
-          "a": "Українська та англійська — і в застосунку, і в розпізнаванні голосу."
+          "q": "Якими мовами можна користуватися?",
+          "a": "Українською та англійською. Обидві мови доступні і в застосунку, і для розпізнавання голосу."
         },
         {
-          "q": "Це терапія?",
-          "a": "Ні. Vidlun — це щоденник. Він допомагає назвати свої емоції, але не дає порад і не ставить діагнозів."
+          "q": "Vidlun — це терапія?",
+          "a": "Ні. Vidlun — це щоденник для саморефлексії. Він допомагає помічати й називати свої емоції, але не дає порад і не ставить діагнозів."
         }
       ]
     }
@@ -164,7 +164,7 @@
     "otherLang": "uk",
     "otherHref": "/",
     "otherLabel": "Українська",
-    "title": "Vidlun — a voice emotion journal for iPhone",
+    "title": "Vidlun — a voice emotion journal",
     "theme": {
       "label": "Theme",
       "system": "System",
@@ -172,26 +172,26 @@
       "dark": "Dark"
     },
     "footer": {
-      "terms": "Terms",
-      "privacy": "Privacy",
+      "terms": "Terms of Use",
+      "privacy": "Privacy Policy",
       "support": "Support",
-      "made": "Vidlun, 2026"
+      "made": "Vidlun © 2026"
     },
     "keywords": "voice journal, emotion journal, mood journal, mood tracker, audio diary, iPhone app, on-device speech recognition, Ukrainian, feelings, mental wellbeing, Vidlun",
     "description": "Say how your day went. Vidlun turns your voice into text right on your iPhone, and you choose the emotions. No account. Ukrainian and English.",
     "ogAlt": "“Say how your day went” beside Vidlun’s home screen and its record button",
     "skip": "Skip to content",
-    "download": "Download",
+    "download": "Download the app",
     "badge": "Download on the App Store",
     "hero": {
       "title": "Say how your day went",
       "mark": "your day",
       "sub": "Tap and talk. Vidlun turns your voice into text right on your iPhone, and you choose the emotions.",
-      "qr": "Point your camera here to open the App Store",
+      "qr": "Scan with your camera to open the App Store",
       "facts": [
-        "No account",
-        "Your voice stays on your phone",
-        "Ukrainian and English"
+        "No sign-up needed",
+        "Your audio stays on your phone",
+        "Available in Ukrainian and English"
       ],
       "alt": "Vidlun’s home screen: “How are you today?” and the record button"
     },
@@ -201,9 +201,9 @@
       "steps": [
         "Start",
         "Talk",
-        "Feelings",
-        "Month",
-        "Affirmation"
+        "Choose emotions",
+        "Monthly summary",
+        "Affirmations"
       ]
     },
     "app": {
@@ -292,27 +292,27 @@
       "affirmText": "I am allowed to feel good."
     },
     "faq": {
-      "title": "Questions",
+      "title": "Frequently asked questions",
       "items": [
         {
-          "q": "Who sees my entries?",
-          "a": "Your entries live only on your phone. To suggest emotions, Claude by Anthropic gets the text of an entry and a few words on how your voice sounded compared with usual — never the recording, never your name. We don’t keep any of it, and it isn’t used to train AI models."
+          "q": "Who can see my entries?",
+          "a": "Your entries are stored only on your phone. To suggest emotions, Vidlun sends Claude, an AI model by Anthropic, the text of your entry and a few words about how your voice sounded compared with usual. Your audio recording and name are never sent. We don’t store this information, and it isn’t used to train AI models."
         },
         {
-          "q": "Do I need the internet?",
-          "a": "Not to record. Yes, for Vidlun to suggest emotions. Offline, your entry is saved and the suggestions show up later."
+          "q": "Do I need an internet connection?",
+          "a": "You don’t need an internet connection to record your voice. But Vidlun needs one to suggest emotions. If you’re offline, your entry will still be saved, and the suggestions will appear once you’re back online."
         },
         {
-          "q": "Is there an Android version?",
-          "a": "Not yet — iPhone only for now."
+          "q": "Is Vidlun available for Android?",
+          "a": "Not yet. Vidlun is currently available for iPhone only."
         },
         {
-          "q": "Which languages?",
-          "a": "Ukrainian and English — in the app and in voice recognition."
+          "q": "Which languages does Vidlun support?",
+          "a": "Ukrainian and English. Both languages are supported in the app and for voice recognition."
         },
         {
-          "q": "Is this therapy?",
-          "a": "No. Vidlun is a journal. It helps you name your emotions, but it doesn’t give advice or diagnoses."
+          "q": "Is Vidlun a therapy app?",
+          "a": "No. Vidlun is a journal for self-reflection. It helps you notice and name your emotions, but it doesn’t give advice or make diagnoses."
         }
       ]
     }

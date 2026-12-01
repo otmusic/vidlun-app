@@ -303,7 +303,7 @@ h1,h2,h3{font-family:Unbounded,"IBM Plex Sans",-apple-system,sans-serif;font-wei
 p{margin:0}
 .wrap{max-width:1280px;margin-inline:auto}
 .g{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px}
-.lede{color:var(--ink-soft);font-size:clamp(17px,1.4vw,20px);line-height:1.5}
+.lede{color:var(--ink-soft);font-size:clamp(17px,1.4vw,20px);line-height:1.5;text-wrap:pretty}
 .hl{background:none;color:inherit;position:relative;white-space:nowrap;z-index:0}
 .hl::before{content:"";position:absolute;left:-.06em;right:-.06em;top:.84em;height:.24em;background:var(--lime);border-radius:.12em;transform:rotate(-1deg);z-index:-1;transform-origin:left;animation:mark .7s .4s var(--ease) both}
 @keyframes mark{from{transform:scaleX(0) rotate(-1deg)}to{transform:scaleX(1) rotate(-1deg)}}
@@ -538,12 +538,12 @@ p{margin:0}
 .hero-text,.hero-store{animation:rise .6s var(--ease) both}.hero-store{animation-delay:.1s}
 .demo-phone{animation:rise .8s .12s var(--ease) both}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}}
-.prog{grid-column:4/10;grid-row:2;justify-self:center;width:100%;max-width:500px}
+.prog{grid-column:4/10;grid-row:2;justify-self:center;width:100%;max-width:660px}
 .prog ol{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));list-style:none;margin:0;padding:0}
 .prog ol::before,.prog ol::after{content:"";position:absolute;left:10%;top:7px;height:2px;background:var(--line)}
 .prog ol::before{right:10%}
 .prog ol::after{width:calc(var(--at,0) * 20%);background:var(--ink);transition:width .4s var(--ease)}
-.prog a{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;padding-top:2px;text-decoration:none;font-size:14px;line-height:18px;color:var(--ink-faint);transition:color .3s}
+.prog a{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;padding:2px 3px 0;text-align:center;text-wrap:balance;text-decoration:none;font-size:14px;line-height:18px;color:var(--ink-faint);transition:color .3s}
 .prog a i{position:relative;width:12px;height:12px;border-radius:50%;background:var(--canvas);border:2px solid var(--line);transition:background .3s,border-color .3s,box-shadow .3s}
 .prog li.done a i{background:var(--ink);border-color:var(--ink)}
 .prog li.on a{color:var(--ink);font-weight:600}
@@ -837,7 +837,7 @@ body.og{margin:0;padding:0;background:radial-gradient(circle at 6% 18%,rgba(215,
 .og-text{position:absolute;left:72px;top:58px;bottom:58px;width:660px;display:flex;flex-direction:column}
 .og-brand{font:500 34px/1 Unbounded,sans-serif;letter-spacing:-.03em}
 .og h1{margin-top:auto;font-size:68px;line-height:1.08;letter-spacing:-.035em}
-.og-sub{margin-top:24px;max-width:590px;font-size:25px;line-height:1.45;color:var(--ink-soft)}
+.og-sub{margin-top:24px;max-width:590px;font-size:25px;line-height:1.45;color:var(--ink-soft);text-wrap:pretty}
 .og-foot{margin-top:auto;display:flex;align-items:center;gap:24px;font-size:22px;color:var(--ink-faint)}
 .og-foot svg{height:54px;width:auto;fill:#000}
 .og-phone{position:absolute;left:806px;top:50px;transform:rotate(-4deg);transform-origin:50% 0}
