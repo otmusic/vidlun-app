@@ -8,148 +8,113 @@
 
 ## The short version
 
-- **Audio never leaves your phone.** Speech recognition runs entirely on the
-  device, with a model built into the app.
-- Only the **text** of a transcript leaves — so a language model can name the
-  feelings and write the monthly piece. And what you write to us yourself in
-  the feedback form — but only when you tap "Send".
-- **No accounts, no sign-up, no analytics, no trackers, no advertising.**
-- We have no server that stores your entries. We physically cannot read them.
+- **Your audio stays on your phone.** Speech recognition runs entirely on your device using a model built into the app.
+- To suggest emotions and create your monthly summary, Vidlun sends the text of your entry and, for voice entries, a short text description of how your voice sounded compared with your usual voice. Your audio recording and numerical voice measurements are never sent. Any feedback you choose to send us is shared only when you tap “Send”.
+- **No account or sign-up required.** Vidlun has no advertising, ad trackers, or analytics.
+- We do not store your journal entries on our servers or have direct access to them.
 
-## 1. What is kept on your phone
+## 1. What is stored on your phone
 
-| Data | Where | How long |
+| Data | Where it is stored | How long it is kept |
 |---|---|---|
-| Voice recordings | the app's documents folder | until you delete the entry or turn "Save audio" off, which deletes them at once |
-| Measurements of the voice in a recording — pitch, loudness, pauses, pace — taken on the phone; numbers, not sound | local storage | until you delete the entry or turn "Save audio" off |
-| Transcript, emotions, mood, topics, time | the app's local storage | until you delete it |
-| Revision log: what the app proposed and what you changed | local storage | until you delete it |
-| Settings | local storage | while the app is installed |
-| The saved monthly piece (and weekly ones from earlier versions) | local storage | until you delete it |
+| Audio recordings | In the app's documents folder | Until you delete the entry or turn off “Save audio”. If you turn it off, saved audio recordings are deleted immediately. |
+| Voice measurements, such as pitch, loudness, pauses and speaking pace | In the app's local storage | Until you delete the entry or turn off “Save audio”. These are numerical measurements, not audio recordings. |
+| Entry text, emotions, mood, topics and creation time | In the app's local storage | Until you delete the entry. |
+| Edit history: what the app suggested and what you changed | In the app's local storage | Until you delete the entry. |
+| App settings | In your phone's local storage | While the app is installed. |
+| Saved monthly summaries and weekly texts from earlier versions | In the app's local storage | Until you delete them. |
 
-None of this is sent to us. Deleting the app destroys all of it.
+These data are stored on your phone and are not sent to us. If you delete Vidlun, the app deletes the data stored on your phone.
 
-## 2. What leaves the phone
+## 2. What is sent outside your phone
 
-### 2.1 The text of an entry, for analysis
+Some Vidlun features require an internet connection and involve sending selected data to third-party services.
 
-**What exactly.** The cleaned transcript of one entry. For a spoken entry, also a
-few words on how the voice sounded against your own usual voice, such as
-"quieter, slower" — words, never the recording and never the measurements
-themselves. For the monthly piece: the date, the mood number, emotion codes,
-topics and the transcripts of a month's entries together, with the same few
-words on the voice for the spoken ones. Versions up to and including 1.10
-also send, after an entry is saved, the mood and the emotions you chose, to
-write a short echo about it.
+### 2.1 Entry text for analysis
 
-**Where to.** Through our Cloudflare Workers proxy to Anthropic PBC (USA), to
-the Claude API.
+**What is sent.** To suggest emotions for an entry, Vidlun sends the cleaned-up transcript and, for voice entries, a short text description of how your voice sounded compared with your usual voice — for example, “quieter” or “slower”. This is a text description, not your audio recording or the numerical voice measurements.
 
-**Why.** To propose names for feelings and write the monthly piece. This is what the app is installed for.
+To create a monthly summary, Vidlun sends the relevant dates, mood values, emotion codes, topics and entry transcripts for that month, along with the same short voice descriptions for voice entries.
 
-**Lawful basis** (GDPR Art. 6(1)(b)): performance of our contract with you.
+Versions up to and including 1.10 also send the mood and emotions you selected after an entry is saved, so the app can create a short reflection on that entry.
 
-**The proxy stores nothing.** It has no database and keeps no log of request
-content. It exists for one reason: to hold the API key outside the app, because
-a key shipped inside an app can be read by anyone.
+**Where it goes.** The data passes through our Cloudflare Workers proxy to Anthropic PBC in the United States, where it is processed by the Claude API.
 
-**Anthropic** handles this as an ordinary API request: it is not used to train
-models, and is retained for a limited period for abuse prevention. See
-<https://www.anthropic.com/legal/commercial-terms> and
-<https://www.anthropic.com/legal/privacy>.
+**Why we send it.** To suggest emotion labels and generate monthly summaries. These features help you reflect on your entries.
 
-**What is never sent:** audio, your name, email, contacts, location,
-advertising identifiers, device identifiers.
+**Legal basis** (GDPR Article 6(1)(b)): processing is necessary to provide the service you request under our agreement with you.
+
+**Our proxy does not store request content.** It has no database for this data and does not keep logs of request content. The proxy keeps the API key outside the app, where it would otherwise be accessible to anyone who inspected the app.
+
+**Anthropic's processing.** Anthropic processes these requests under its commercial API terms. API inputs and outputs are not used to train its models and may be retained for a limited period to detect and prevent abuse. For more information, see [Anthropic's Commercial Terms](https://www.anthropic.com/legal/commercial-terms) and [Anthropic's Privacy Policy](https://www.anthropic.com/legal/privacy).
+
+**What is never sent to Anthropic:** your audio recordings, name, email address, contacts, location, advertising identifiers or device identifiers.
 
 ### 2.2 Purchases
 
-Handled by Apple and RevenueCat, Inc. (USA). They receive an anonymous install
-identifier, the Apple receipt, purchase and renewal events, the store country
-and the device type. **No entry content reaches them.**
+Purchases and subscriptions are handled by Apple and RevenueCat, Inc., based in the United States. They may receive an anonymous installation identifier, your Apple purchase receipt, purchase and renewal events, the App Store country and your device type.
 
-Lawful basis: performance of contract. See <https://www.revenuecat.com/privacy>.
+**Your journal content is never sent to them.** This includes your entries, audio recordings, emotions and mood data.
+
+Legal basis: processing is necessary to provide the purchase or subscription service you request.
+
+For more information, see [RevenueCat's Privacy Policy](https://www.revenuecat.com/privacy).
 
 ### 2.3 Network data
 
-Cloudflare, as the network intermediary, sees the address a request came from.
-It is used only to rate-limit requests and is not stored alongside anything of
-yours.
+Cloudflare, which acts as a network intermediary, can see the IP address from which a request is made. This information is used to limit request rates and help prevent abuse. It is not stored together with your journal data.
 
 ### 2.4 Feedback
 
-**What exactly.** Only what you type yourself into the "Write to us" form in
-your profile, plus the app version and the iOS version — the first thing
-support asks.
+**What is sent.** Only the message you write in the “Contact us” form in your profile, along with your app version and iOS version.
 
-**Where to.** Through the same Cloudflare Workers proxy, as an email to our
-support mailbox. Cloudflare delivers the email; the mailbox is hosted by
-Google (Gmail).
+**Where it goes.** Your message is sent through the same Cloudflare Workers proxy to our support email address. Cloudflare delivers the email, and the mailbox is hosted by Google (Gmail).
 
-**Why.** So we can read it and, where needed, reply. It happens only when you
-tap "Send"; the app never writes on its own.
+**Why we send it.** So we can read your message and reply if needed. Nothing is sent until you tap “Send”; the app does not send feedback automatically.
 
-**Lawful basis** (GDPR Art. 6(1)(f)): our legitimate interest in answering the
-messages we are sent.
+**Legal basis** (GDPR Article 6(1)(f)): our legitimate interest in receiving and responding to support requests.
 
-**How long.** On the phone, only until the email has gone (with no connection
-the note waits in the app and goes at the next launch). The proxy stores
-nothing. The email stays in the support mailbox while we deal with it and is
-deleted no later than a year after it arrived.
+**How long it is kept.** On your phone, the message remains in the app only until it has been sent. If you are offline, it stays in the app's queue and is sent the next time you open the app with an internet connection. The proxy does not store the message. The email remains in our support mailbox while we handle your request and is deleted no later than one year after receipt.
 
-**What is never sent:** entries, transcripts, audio, feelings, mood — nothing
-from the journal. The form does not know who you are: the email carries no
-name, no email address and no device identifier. If you leave your address in
-the text, we use it only to reply.
+**What is never sent:** your journal entries, transcripts, audio recordings, emotions or mood data. The feedback form does not automatically include your name, email address or device identifier. If you include your email address in your message, we use it only to reply to you.
 
-## 3. Permissions the app asks for
+## 3. Permissions the app requests
 
-- **Microphone** — to record. Without it, Vidlun is a text journal.
-- **Notifications** — only for the reminder you switch on yourself, at the time
-  you choose. The phone schedules it itself; there is no push server, and
-  nobody outside can send you a notification through Vidlun.
-- **Face ID** — only if you turn the journal lock on in Me. iOS performs the
-  scan in the phone's secure chip; the app never sees biometric data — only
-  the answer, open or not.
+- **Microphone** — needed for voice recordings. If you do not allow microphone access, you can still use Vidlun as a text journal.
+- **Notifications** — used only for reminders that you choose to enable and schedule. Your iPhone schedules these reminders locally. Vidlun does not use a push notification server, and no one outside the app can send you notifications through Vidlun.
+- **Face ID** — used only if you enable the journal lock in the “Me” section. iOS handles biometric authentication using the device's secure hardware. Vidlun never receives your biometric data; it only receives the result of the authentication attempt — whether access is granted or denied.
 
 ## 4. Apple backups
 
-If you have iCloud Backup on, the app's data — entries and audio — is included
-in your device backup. That happens on Apple's side under Apple's policy, not
-ours. You can turn it off for this app in iOS settings.
+If iCloud Backup is enabled on your device, Vidlun data, including entries and audio recordings, may be included in your device backup. This backup is handled by Apple and is subject to Apple's privacy policy.
+
+You can manage backup settings for Vidlun in your iOS settings.
 
 ## 5. Your rights
 
-Under the GDPR you have the right of access, rectification, erasure,
-restriction, objection, portability, and to complain to a supervisory
-authority.
+Under the GDPR, you have the right to access your personal data, have it corrected or erased, restrict its processing, object to its processing, and request data portability. You also have the right to lodge a complaint with a data protection supervisory authority.
 
-What is unusual about Vidlun: **almost all of this data is only ever yours to
-control.** It is on your phone, not with us:
+With Vidlun, you control most of the data you create in the app. It is stored on your phone, not on our servers. You can:
 
-- delete one entry — swipe it in the journal;
-- delete all audio — turn off "Save audio" in your profile;
-- delete everything — delete the app;
-- take everything with you — Backup in your profile hands you every entry,
-  audio included, as one file (data portability, right in the app).
+- Delete an individual entry — swipe it in your journal.
+- Delete all saved audio recordings — turn off “Save audio” in your profile.
+- Delete the app's data from your phone — delete Vidlun.
+- Export your entries — use “Backup” in your profile to save all your entries, including audio recordings, in a single file. This also gives you a way to take your data with you.
 
-For purchase data, which is the only thing held off the phone, write to
-support@vidlun.app; we answer within 30 days.
+If you have a question about purchase data or want to request it, contact us at support@vidlun.app. We will respond within 30 days.
 
-## 6. Transfers outside the EEA
+## 6. Transfers outside the European Economic Area
 
-Anthropic, RevenueCat and Cloudflare are in the United States. Transfers rely
-on the European Commission's Standard Contractual Clauses.
+Anthropic, RevenueCat and Cloudflare are based in the United States. Where personal data are transferred to these providers outside the European Economic Area, the transfers are based on the European Commission's Standard Contractual Clauses.
 
 ## 7. Children
 
-Vidlun is not intended for children under 13, and we do not knowingly collect
-their data.
+Vidlun is not intended for children under the age of 13, and we do not knowingly collect personal data from children under 13.
 
-## 8. Changes
+## 8. Changes to this policy
 
-If what leaves the phone changes, we will update this page and say so inside
-the app before the change takes effect.
+If we change what data Vidlun sends outside your phone or how those data are processed, we will update this page and notify you in the app before the changes take effect.
 
 ## 9. Contact
 
-support@vidlun.app
+If you have questions about this Privacy Policy or how your data are handled, contact us at: support@vidlun.app
