@@ -25,8 +25,8 @@ const PAGES = [
 ];
 
 const LABELS = {
-  uk: { other: 'English', privacy: 'Політика конфіденційності', terms: 'Умови користування', toPrivacy: 'privacy.html', toTerms: 'terms.html' },
-  en: { other: 'Українська', privacy: 'Privacy Policy', terms: 'Terms of Use', toPrivacy: 'privacy-en.html', toTerms: 'terms-en.html' },
+  uk: { other: 'English', privacy: 'Політика конфіденційності', terms: 'Умови користування', toPrivacy: 'privacy.html', toTerms: 'terms.html', toHome: './' },
+  en: { other: 'Українська', privacy: 'Privacy Policy', terms: 'Terms of Use', toPrivacy: 'privacy-en.html', toTerms: 'terms-en.html', toHome: './en.html' },
 };
 
 function escapeHtml(text) {
@@ -163,10 +163,11 @@ header {
   border-bottom: 1px solid var(--line); background: var(--paper);
   padding: 14px 20px; display: flex; align-items: baseline; gap: 18px; flex-wrap: wrap;
 }
-header .brand { font-weight: 700; letter-spacing: -0.02em; margin-right: auto; }
+header .brand { font-weight: 700; letter-spacing: -0.02em; margin-right: auto; color: var(--ink); font-size: 16px; }
 header a { color: var(--ink-soft); text-decoration: none; font-size: 14.5px; }
 header a[aria-current="page"] { color: var(--ink); border-bottom: 2px solid var(--accent-ink); padding-bottom: 2px; }
 header a.lang { color: var(--accent-ink); }
+header a:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; border-radius: 3px; }
 header .docs { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
 header .docs span { color: var(--ink-soft); font-size: 14.5px; }
 @media (max-width: 640px) {
@@ -192,7 +193,7 @@ code.slot { background: var(--slot-bg); color: var(--slot-ink); border: 1px soli
 </style>
 </head>
 <body>
-<header><span class="brand">Vidlun</span>${nav}</header>
+<header><a href="${labels.toHome}" class="brand">Vidlun</a>${nav}</header>
 <main>
 ${body}
 </main>
