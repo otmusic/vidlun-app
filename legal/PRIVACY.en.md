@@ -1,4 +1,4 @@
-# Vidlun Privacy Policy
+# Privacy Policy
 
 **Effective:** 19 November 2026
 

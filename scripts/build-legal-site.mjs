@@ -24,8 +24,8 @@ const PAGES = [
 ];
 
 const LABELS = {
-  uk: { other: 'English', privacy: 'Приватність', terms: 'Умови', support: 'Підтримка', toPrivacy: 'privacy.html', toTerms: 'terms.html', toSupport: 'support.html' },
-  en: { other: 'Українська', privacy: 'Privacy', terms: 'Terms', support: 'Support', toPrivacy: 'privacy-en.html', toTerms: 'terms-en.html', toSupport: 'support-en.html' },
+  uk: { other: 'English', privacy: 'Політика конфіденційності', terms: 'Умови користування', toPrivacy: 'privacy.html', toTerms: 'terms.html' },
+  en: { other: 'Українська', privacy: 'Privacy Policy', terms: 'Terms of Use', toPrivacy: 'privacy-en.html', toTerms: 'terms-en.html' },
 };
 
 function escapeHtml(text) {
@@ -124,9 +124,11 @@ function convert(markdown) {
 function page({ title, body, lang, other, kind }) {
   const labels = LABELS[lang];
   const nav = [
-    `<a href="./${labels.toSupport}"${kind === 'support' ? ' aria-current="page"' : ''}>${labels.support}</a>`,
+    '<nav class="docs">',
     `<a href="./${labels.toPrivacy}"${kind === 'privacy' ? ' aria-current="page"' : ''}>${labels.privacy}</a>`,
+    '<span aria-hidden="true">·</span>',
     `<a href="./${labels.toTerms}"${kind === 'terms' ? ' aria-current="page"' : ''}>${labels.terms}</a>`,
+    '</nav>',
     `<a href="./${other}" class="lang">${labels.other}</a>`,
   ].join('');
 
@@ -136,7 +138,7 @@ function page({ title, body, lang, other, kind }) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title>${escapeHtml(title)}</title>
+<title>${escapeHtml(title.includes('Vidlun') ? title : `${title} · Vidlun`)}</title>
 <style>
 :root {
   --canvas: #FBF7F0; --paper: #FFFCF6; --ink: #16181D; --ink-soft: #6C6F78;
@@ -164,6 +166,13 @@ header .brand { font-weight: 700; letter-spacing: -0.02em; margin-right: auto; }
 header a { color: var(--ink-soft); text-decoration: none; font-size: 14.5px; }
 header a[aria-current="page"] { color: var(--ink); border-bottom: 2px solid var(--accent-ink); padding-bottom: 2px; }
 header a.lang { color: var(--accent-ink); }
+header .docs { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+header .docs span { color: var(--ink-soft); font-size: 14.5px; }
+@media (max-width: 640px) {
+  header { row-gap: 10px; padding: 14px 16px; }
+  header .docs { order: 3; flex-basis: 100%; }
+  header a, header .docs span { font-size: 13.5px; }
+}
 main { max-width: 68ch; margin: 0 auto; padding: 40px 20px 90px; }
 h1 { font-size: clamp(26px, 4vw, 34px); line-height: 1.2; letter-spacing: -0.02em; margin: 0 0 24px; text-wrap: balance; }
 h2 { font-size: 19px; margin: 40px 0 12px; padding-top: 20px; border-top: 1px solid var(--line); text-wrap: balance; }
