@@ -471,7 +471,8 @@ function Helpline(props: { readonly t: Translate }): React.JSX.Element {
         }}
         hitSlop={8}
       >
-        <AppText variant="numeric" color="accentInk" style={{ fontSize: 20 }}>
+        {/* The numeric style's line height is for 16 pt; at 20 it clipped the digits (owner's report, 2026-12-07). */}
+        <AppText variant="numeric" color="accentInk" style={{ fontSize: 20, lineHeight: 24 }}>
           {UA_HELPLINE.shown}
         </AppText>
       </Pressable>

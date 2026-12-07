@@ -12,7 +12,7 @@ import { emotionLabel } from './emotionDisplay';
 import { ModalSheet, SheetClose } from './ModalSheet';
 
 /** How much of the screen the words may take before they scroll; the title and the button sit around them. */
-const WORDS_SHARE = 0.7;
+const WORDS_SHARE = 0.55;
 
 type Tab = keyof JournalFilter;
 
@@ -166,8 +166,9 @@ export function JournalFilterSheet(props: {
       )}
 
       {/*
-        * Most of the screen at most (owner's word, 2026-11-24: half was too
-        * little); a long journal scrolls its words, not the sheet.
+        * A little over half the screen at most: half was too little
+        * (owner's word, 2026-11-24), and 0.7 took the sheet up to the clock
+        * (2026-12-07). A long journal scrolls its words, not the sheet.
         */}
       <ScrollView style={{ maxHeight: height * WORDS_SHARE }}>
         <View style={{ minHeight: tabbed ? Math.max(heights.emotionIds, heights.topics) : 0 }}>
