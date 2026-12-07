@@ -1,4 +1,4 @@
-# Vidlun Terms of Use
+# Terms of Use
 
 **Effective:** 19 November 2026
 

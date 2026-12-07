@@ -19,8 +19,9 @@ const PAGES = [
   { source: 'PRIVACY.en.md', path: 'privacy-en.html', lang: 'en', other: 'privacy.html', kind: 'privacy' },
   { source: 'TERMS.uk.md', path: 'terms.html', lang: 'uk', other: 'terms-en.html', kind: 'terms' },
   { source: 'TERMS.en.md', path: 'terms-en.html', lang: 'en', other: 'terms.html', kind: 'terms' },
-  { source: 'SUPPORT.uk.md', path: 'support.html', lang: 'uk', other: 'support-en.html', kind: 'support' },
-  { source: 'SUPPORT.en.md', path: 'support-en.html', lang: 'en', other: 'support.html', kind: 'support' },
+  // The support page opens with a line about the app, so its tab gets a name of its own.
+  { source: 'SUPPORT.uk.md', path: 'support.html', lang: 'uk', other: 'support-en.html', kind: 'support', tab: 'Підтримка' },
+  { source: 'SUPPORT.en.md', path: 'support-en.html', lang: 'en', other: 'support.html', kind: 'support', tab: 'Support' },
 ];
 
 const LABELS = {
@@ -121,7 +122,7 @@ function convert(markdown) {
   return { title, body: out.join('\n') };
 }
 
-function page({ title, body, lang, other, kind }) {
+function page({ title, body, lang, other, kind, tab }) {
   const labels = LABELS[lang];
   const nav = [
     '<nav class="docs">',
@@ -138,7 +139,7 @@ function page({ title, body, lang, other, kind }) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title>${escapeHtml(title.includes('Vidlun') ? title : `${title} · Vidlun`)}</title>
+<title>${escapeHtml(tab ?? (title.includes('Vidlun') ? title : `${title} · Vidlun`))}</title>
 <style>
 :root {
   --canvas: #FBF7F0; --paper: #FFFCF6; --ink: #16181D; --ink-soft: #6C6F78;
