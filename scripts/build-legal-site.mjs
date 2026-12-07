@@ -19,7 +19,7 @@ const PAGES = [
   { source: 'PRIVACY.en.md', path: 'privacy-en.html', lang: 'en', other: 'privacy.html', kind: 'privacy' },
   { source: 'TERMS.uk.md', path: 'terms.html', lang: 'uk', other: 'terms-en.html', kind: 'terms' },
   { source: 'TERMS.en.md', path: 'terms-en.html', lang: 'en', other: 'terms.html', kind: 'terms' },
-  // The support page opens with a line about the app, so its tab gets a name of its own.
+  // The owner asked for the support tab to carry the bare page name, without " · Vidlun".
   { source: 'SUPPORT.uk.md', path: 'support.html', lang: 'uk', other: 'support-en.html', kind: 'support', tab: 'Підтримка' },
   { source: 'SUPPORT.en.md', path: 'support-en.html', lang: 'en', other: 'support.html', kind: 'support', tab: 'Support' },
 ];

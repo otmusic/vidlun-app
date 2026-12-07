@@ -1,4 +1,4 @@
-# Vidlun — a voice journal for self-reflection
+# Support
 
 Talk about your day or write down your thoughts. Vidlun transcribes speech
 directly on your phone and helps you find the words to describe your
