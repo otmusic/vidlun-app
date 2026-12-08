@@ -1864,6 +1864,9 @@ design canvas (page "landing") and asked for it in `site/`.
   names the documents in full. The legal pages and the phone's own screens
   were not touched. The share images were rendered again for the new
   headline, and the step row grew to 660 px so the longer names keep apart.
+  On 2026-12-08 the owner had the lime marker under the hero's words
+  removed (copy key `hero.mark` gone): the headline is plain ink, on the
+  page and on the share images, which were rendered again.
 - **The phone's screens are HTML**, the app's interface at 390 × 844 drawn
   from the app's own strings and tokens, not screenshots. So they follow
   the theme and the language and weigh nothing. `site/shots` stays for the

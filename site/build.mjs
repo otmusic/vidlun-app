@@ -63,14 +63,6 @@ const ogUrl = (lang) => `${SITE}/og/og-${lang}.jpg?v=${fingerprint(`og/og-${lang
 const escape = (text) =>
   String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-/** The headline with its one lime mark, the identity's highlight behind a headline. */
-function headline(title, mark) {
-  const safe = escape(title);
-  const marked = escape(mark);
-  return safe.includes(marked) ? safe.replace(marked, `<mark class="hl">${marked}</mark>`) : safe;
-}
-
-
 /** The theme switch's icons: a half-filled circle for the system, a sun, a moon. */
 const THEME_ICONS = {
   system: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" stroke="none"/></svg>',
@@ -303,9 +295,6 @@ p{margin:0}
 .wrap{max-width:1280px;margin-inline:auto}
 .g{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px}
 .lede{color:var(--ink-soft);font-size:clamp(17px,1.4vw,20px);line-height:1.5;text-wrap:pretty}
-.hl{background:none;color:inherit;position:relative;white-space:nowrap;z-index:0}
-.hl::before{content:"";position:absolute;left:-.06em;right:-.06em;top:.84em;height:.24em;background:var(--lime);border-radius:.12em;transform:rotate(-1deg);z-index:-1;transform-origin:left;animation:mark .7s .4s var(--ease) both}
-@keyframes mark{from{transform:scaleX(0) rotate(-1deg)}to{transform:scaleX(1) rotate(-1deg)}}
 .skip{position:absolute;left:-999px;top:8px;background:var(--paper);padding:8px 12px;border-radius:8px}
 .skip:focus{left:16px;z-index:40}
 .top{position:sticky;top:0;z-index:30;height:var(--head);margin-inline:calc(-1 * clamp(16px,5.5vw,80px));padding-inline:clamp(16px,5.5vw,80px);background:color-mix(in srgb,var(--canvas) 86%,transparent);border-bottom:1px solid transparent;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);transition:border-color .2s}
@@ -551,7 +540,7 @@ p{margin:0}
 .js .stage{position:sticky;top:var(--head);height:calc(100svh - var(--head))}
 html:not(.js) .prog{display:none}
 @media (max-height:640px),(max-width:1079px) and (max-height:899px){.qr-block{display:none}}
-@media (prefers-reduced-motion: reduce){.hero-text,.hero-store,.demo-phone,.hl::before{animation:none}.a-scr,.a-scr.rise{transform:none!important;transition:opacity .2s linear,visibility 0s .2s}.a-scr.on{transition:opacity .2s linear}.a-bars i,.caret,.a-proc-title i,.ch,.ch-rise,.ch-shadow{animation:none}.a-tap.go{animation:none}.prog a,.prog a i,.prog ol::after,.a-chip,.a-chip svg,.a-mrow,.a-track span,.a-cal .today b,.ch,.ch-body,.af-bloom,.af-words{transition:none!important}}
+@media (prefers-reduced-motion: reduce){.hero-text,.hero-store,.demo-phone{animation:none}.a-scr,.a-scr.rise{transform:none!important;transition:opacity .2s linear,visibility 0s .2s}.a-scr.on{transition:opacity .2s linear}.a-bars i,.caret,.a-proc-title i,.ch,.ch-rise,.ch-shadow{animation:none}.a-tap.go{animation:none}.prog a,.prog a i,.prog ol::after,.a-chip,.a-chip svg,.a-mrow,.a-track span,.a-cal .today b,.ch,.ch-body,.af-bloom,.af-words{transition:none!important}}
 
 /* questions */
 .faq-sec h2{font-size:clamp(28px,3vw,44px);letter-spacing:-.03em}
@@ -721,7 +710,7 @@ function page(lang) {
   <section class="hero demo" id="how">
     <div class="stage g">
       <div class="hero-text">
-        <h1>${headline(c.hero.title, c.hero.mark)}</h1>
+        <h1>${escape(c.hero.title)}</h1>
         <p class="lede">${escape(c.hero.sub)}</p>
       </div>
       <div class="demo-phone glow">${phone(c.demo.alt, liveScreens(c.app))}</div>
@@ -869,7 +858,7 @@ function ogPage(lang) {
 <body class="og">
 <div class="og-text">
   <div class="og-brand">Vidlun</div>
-  <h1>${headline(c.hero.title, c.hero.mark)}</h1>
+  <h1>${escape(c.hero.title)}</h1>
   <p class="og-sub">${escape(c.hero.sub)}</p>
   <div class="og-foot">${BADGE}<span>vidlun.app</span></div>
 </div>

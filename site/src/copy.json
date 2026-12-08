@@ -26,7 +26,6 @@
     "badge": "Завантажити в App Store",
     "hero": {
       "title": "Розкажи, як минув день",
-      "mark": "як минув день",
       "sub": "Просто натисни й говори. Vidlun перетворить твої слова на текст прямо на iPhone, а емоції обереш ти.",
       "qr": "Наведи камеру, щоб відкрити App Store",
       "facts": [
@@ -185,7 +184,6 @@
     "badge": "Download on the App Store",
     "hero": {
       "title": "Say how your day went",
-      "mark": "your day",
       "sub": "Tap and talk. Vidlun turns your voice into text right on your iPhone, and you choose the emotions.",
       "qr": "Scan with your camera to open the App Store",
       "facts": [
