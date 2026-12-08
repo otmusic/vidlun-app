@@ -7,7 +7,7 @@ import { useAudioRecorder } from 'expo-audio';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ITranscriptionService } from '@/domain/ports/ITranscriptionService';
 import { createContainer, type Container } from '@/di/container';
-import { createTranslator, type Locale, type Translate, type TranslationKey } from '@/i18n';
+import { createTranslator, listedAffirmations, type Locale, type Translate, type TranslationKey } from '@/i18n';
 import type { LockMethod } from '@/domain/ports/IScreenLock';
 import { SPEECH_RECORDING_OPTIONS } from '@/infrastructure/audio/recordingOptions';
 import { ManualTranscriptionService } from '@/infrastructure/transcription/ManualTranscriptionService';
@@ -237,6 +237,8 @@ function Vidlun(props: {
     [container, props.nativeRecorder],
   );
 
+  // The keys the affirmation's five are dealt from, in the app's language.
+  const affirmationKeys = useMemo(() => listedAffirmations(locale).map((each) => each.key), [locale]);
   /*
    * Built once per change of what it holds. A new object on every render made
    * every callback in the flow that depends on it new as well, and the flow
@@ -293,8 +295,10 @@ function Vidlun(props: {
       askForReview: container.askForReview,
       checkForUpdate: container.checkForUpdate,
       keepAffirmation: container.keepAffirmation,
+      dealAffirmations: container.dealAffirmations,
+      affirmationKeys,
     }),
-    [affirmationFrequency, container, props.settings.keepRecordings, readStatus, readsAll, recorder],
+    [affirmationFrequency, affirmationKeys, container, props.settings.keepRecordings, readStatus, readsAll, recorder],
   );
   const flow = useCaptureFlow(flowDependencies);
 

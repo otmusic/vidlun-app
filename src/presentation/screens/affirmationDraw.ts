@@ -1,7 +1,12 @@
+/** How many the affirmation is picked from. */
+export const AFFIRMATION_CHOICES = 5;
+
 /**
- * Five different affirmations from the list, in the order a shuffle leaves
- * them, or every one there is when the list is shorter. The random source is
- * passed in so a draw can be checked; the screen hands it Math.random.
+ * `count` different things from the list, in the order a shuffle leaves
+ * them, or every one there is when the list is shorter: the charms' shapes,
+ * colours and faces, and the words when the deck could not deal. The random
+ * source is passed in so a draw can be checked; the screen hands it
+ * Math.random.
  */
 export function drawCards<T>(pool: readonly T[], count: number, random: () => number): readonly T[] {
   const left = [...pool];

@@ -543,6 +543,7 @@ function Stage(
           locale={props.locale}
           frequency={affirmationFrequency}
           kept={flow.stage.kept}
+          hand={flow.stage.hand}
           onKeep={(choice) => {
             flow.keepAffirmation(choice, affirmationFrequency);
           }}

@@ -19,6 +19,7 @@ import type { FindRecordedEntries } from '@/application/use-cases/FindRecordedEn
 import type { FindRecording } from '@/application/use-cases/FindRecording';
 import type { CompactRecordings } from '@/application/use-cases/CompactRecordings';
 import type { GetHistory, HistoryDay } from '@/application/use-cases/GetHistory';
+import type { DealAffirmations } from '@/application/use-cases/DealAffirmations';
 import { mayWriteAnother } from '@/domain/entities/Entitlement';
 import { MoodEntry } from '@/domain/entities/MoodEntry';
 import { type CardTopics, keptTopics, withTopicAdded, withTopicToggled } from '@/domain/entities/Topic';
@@ -30,6 +31,7 @@ import type { MonthVoice, MonthVoiceMode } from '@/domain/entities/MonthVoice';
 import type { GetPastMonths, PastMonth } from '@/application/use-cases/GetPastMonths';
 import type { StatsView } from '@/presentation/screens/StatsScreen';
 import { NO_FILTER, type JournalFilter, type JournalFocus } from '@/presentation/screens/journalFilter';
+import { AFFIRMATION_CHOICES } from '@/presentation/screens/affirmationDraw';
 import { entryDays, type EntryDays } from '@/presentation/components/entryDays';
 import { NothingWasSaidError } from '@/domain/errors/MoodEntryErrors';
 import { RecordingCancelledError } from '@/domain/errors/RecordingErrors';
@@ -202,6 +204,8 @@ export type CaptureStage =
   | {
       readonly kind: 'affirmation';
       readonly kept: KeptAffirmation | null;
+      /** The keys of the five dealt to pick from; empty when one is kept, or the deck failed. */
+      readonly hand: readonly string[];
     }
   /** The one thing sold, and what the store said about buying it. */
   | {
@@ -352,6 +356,9 @@ export interface CaptureDependencies {
   readonly askForReview: AskForReview;
   readonly checkForUpdate: CheckForUpdate;
   readonly keepAffirmation: KeepAffirmation;
+  readonly dealAffirmations: DealAffirmations;
+  /** The keys of the app language's affirmations, which the five are dealt from. */
+  readonly affirmationKeys: readonly string[];
 }
 
 export interface CaptureFlow {
@@ -1132,12 +1139,25 @@ export function useCaptureFlow(dependencies: CaptureDependencies): CaptureFlow {
       void dependencies.keepAffirmation
         .current(dependencies.affirmationFrequency ?? undefined)
         .catch(() => null)
-        .then((kept) => {
+        .then(async (kept) => {
+          // Dealt only when there is something to pick: a kept one shows on its own.
+          const hand =
+            kept !== null
+              ? []
+              : await dependencies.dealAffirmations
+                  .deal(dependencies.affirmationKeys, AFFIRMATION_CHOICES)
+                  .catch(() => []);
+
           setKeptAffirmation(kept);
-          setStage({ kind: 'affirmation', kept });
+          setStage({ kind: 'affirmation', kept, hand });
         });
     },
-    [dependencies.keepAffirmation, dependencies.affirmationFrequency],
+    [
+      dependencies.keepAffirmation,
+      dependencies.affirmationFrequency,
+      dependencies.dealAffirmations,
+      dependencies.affirmationKeys,
+    ],
   );
 
   /** A tap on the affirmation that came while an entry was being made. */
@@ -1880,8 +1900,10 @@ export function useCaptureFlow(dependencies: CaptureDependencies): CaptureFlow {
           .keep(choice, frequency)
           .then(setKeptAffirmation)
           .catch(() => undefined);
+        // The hand is spent: the next period deals a new one.
+        void dependencies.dealAffirmations.picked().catch(() => undefined);
       },
-      [dependencies.keepAffirmation],
+      [dependencies.keepAffirmation, dependencies.dealAffirmations],
     ),
     keptAffirmation,
     leaveSaved: useCallback(() => {

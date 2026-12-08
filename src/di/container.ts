@@ -10,6 +10,7 @@ import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 
 import { AskForReview } from '../application/use-cases/AskForReview';
 import { KeepAffirmation } from '../application/use-cases/KeepAffirmation';
+import { DealAffirmations } from '../application/use-cases/DealAffirmations';
 import { CheckForUpdate } from '../application/use-cases/CheckForUpdate';
 import { ConfirmEntry } from '../application/use-cases/ConfirmEntry';
 import { CreateTextEntry } from '../application/use-cases/CreateTextEntry';
@@ -84,6 +85,7 @@ import { MarkMilestone } from '../application/use-cases/MarkMilestone';
 import { AsyncStorageMilestones } from '../infrastructure/persistence/AsyncStorageMilestones';
 import { AsyncStorageReviewAsks } from '../infrastructure/review/AsyncStorageReviewAsks';
 import { AsyncStorageKeptAffirmations } from '../infrastructure/affirmations/AsyncStorageKeptAffirmations';
+import { AsyncStorageDealtAffirmations } from '../infrastructure/affirmations/AsyncStorageDealtAffirmations';
 import { ExpoReviewPrompt } from '../infrastructure/review/ExpoReviewPrompt';
 import { requireOptionalNativeModule } from 'expo';
 import { AppleStoreListing } from '../infrastructure/store/AppleStoreListing';
@@ -186,6 +188,8 @@ export interface Container {
   readonly notificationTaps: INotificationTaps;
   /** The affirmation picked for this day, week or month. */
   readonly keepAffirmation: KeepAffirmation;
+  /** The five the affirmation is picked from, dealt off a deck so none comes back too soon. */
+  readonly dealAffirmations: DealAffirmations;
   readonly getVocabularyGrowth: GetVocabularyGrowth;
   readonly getMilestones: GetMilestones;
   readonly markMilestone: MarkMilestone;
@@ -432,6 +436,7 @@ export function createContainer(dependencies: ContainerDependencies): Container 
     affirmationReminders: new ExpoAffirmationReminders(notificationCenter),
     notificationTaps: new ExpoNotificationTaps(),
     keepAffirmation: new KeepAffirmation(new AsyncStorageKeptAffirmations(AsyncStorage), clock),
+    dealAffirmations: new DealAffirmations(new AsyncStorageDealtAffirmations(AsyncStorage), Math.random),
     purchases: SELLING ? purchasesFor(readRevenueCatKey()) : new EverythingFree(),
     selling: SELLING,
     getVocabularyGrowth: new GetVocabularyGrowth(repository, clock),

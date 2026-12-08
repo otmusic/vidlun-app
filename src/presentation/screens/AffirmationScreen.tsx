@@ -3,7 +3,7 @@ import { Animated, Easing, Pressable, View, useWindowDimensions, type LayoutChan
 
 import type { AffirmationChoice, KeptAffirmation } from '@/domain/entities/KeptAffirmation';
 import type { AffirmationFrequency } from '@/domain/ports/IAffirmationReminders';
-import { affirmationsFor, type Locale, type Translate, type TranslationKey } from '@/i18n';
+import { listedAffirmations, type Locale, type Translate, type TranslationKey } from '@/i18n';
 
 import { AffirmationMark } from '../components/AffirmationButton';
 import { AppText } from '../components/AppText';
@@ -20,11 +20,10 @@ import {
 import { SheetClose } from '../components/ModalSheet';
 import { useTheme } from '../theme/ThemeProvider';
 import { AffirmationBloom, type BloomOrigin } from './AffirmationBloom';
-import { drawCards } from './affirmationDraw';
+import { AFFIRMATION_CHOICES as CHOICES, drawCards } from './affirmationDraw';
 import { scatter, type Spot } from './affirmationScatter';
 import { Screen } from './Screen';
 
-const CHOICES = 5;
 /** Room between the hint and the first shape, so none crowds the words. */
 const ROOM_TOP = 18;
 const POP_MS = 420;
@@ -63,10 +62,14 @@ interface Dealt extends Charm {
   readonly words: string;
 }
 
-/** Five shapes, colours, faces and affirmations, all drawn at random. */
-function deal(locale: Locale, random: () => number): readonly Dealt[] {
-  const listed = affirmationsFor(locale).map((words, at) => ({ key: `${locale}.${at + 1}`, words }));
-  const words = drawCards(listed, CHOICES, random);
+/**
+ * The hand the deck dealt, each in a shape, colour and face drawn at random.
+ * Without a hand (the deck's store failed), the words are drawn here too.
+ */
+function deal(locale: Locale, hand: readonly string[], random: () => number): readonly Dealt[] {
+  const listed = listedAffirmations(locale);
+  const dealt = hand.flatMap((key) => listed.filter((each) => each.key === key));
+  const words = dealt.length > 0 ? dealt : drawCards(listed, CHOICES, random);
   // One of each kind, in a new order every time: no set holds two of one shape.
   const shapes = drawCards(CHARM_SHAPES, CHOICES, random);
   const tints = drawCards(
@@ -100,6 +103,10 @@ interface Picked {
  * The pick is kept for the day, week or month it was made in, and while it
  * is, the notification opens it again instead of five new ones.
  *
+ * The five come off a deck (owner's word, 2026-12-08), so none comes back
+ * before every one has been shown, and a page closed without a pick opens
+ * on the same five next time.
+ *
  * Not in the design file: drawn here in the app's own type, with colours of
  * the page's own.
  */
@@ -111,6 +118,8 @@ export function AffirmationScreen(props: {
   readonly frequency: AffirmationFrequency;
   /** The one already picked for this period, shown instead of the five. */
   readonly kept: KeptAffirmation | null;
+  /** The keys of the five the deck dealt; the same until one is picked. */
+  readonly hand: readonly string[];
   readonly onKeep: (choice: AffirmationChoice) => void;
   /** A tick under the finger as the choice is made. */
   readonly onFlip: () => void;
@@ -140,6 +149,7 @@ export function AffirmationScreen(props: {
 function FivePicks(props: {
   readonly t: Translate;
   readonly locale: Locale;
+  readonly hand: readonly string[];
   readonly frequency: AffirmationFrequency;
   readonly onKeep: (choice: AffirmationChoice) => void;
   readonly onFlip: () => void;
@@ -147,8 +157,8 @@ function FivePicks(props: {
 }): React.JSX.Element {
   const theme = useTheme();
   const { t } = props;
-  // Dealt once per visit; coming back deals again.
-  const [charms] = useState(() => deal(props.locale, Math.random));
+  // The deck's hand, in a new look each visit; the words stay until one is picked.
+  const [charms] = useState(() => deal(props.locale, props.hand, Math.random));
   const [picked, setPicked] = useState<Picked | null>(null);
   // Thrown once the room is known, and kept: a relayout must not reshuffle them.
   const [spots, setSpots] = useState<readonly Spot[] | null>(null);
