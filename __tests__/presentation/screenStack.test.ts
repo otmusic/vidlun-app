@@ -1,6 +1,6 @@
 import { MoodEntry } from '@/domain/entities/MoodEntry';
 import { Confidence } from '@/domain/value-objects/Confidence';
-import type { CaptureStage, MonthStage } from '@/presentation/hooks/useCaptureFlow';
+import type { CaptureStage, MonthStage, TurnStage } from '@/presentation/hooks/useCaptureFlow';
 import { backKeyOf, nextStack, screenKeyOf } from '@/presentation/screens/screenStack';
 
 function entry(id: string): MoodEntry {
@@ -87,6 +87,43 @@ describe('the screens kept under the one on top', () => {
     stack = nextStack(stack, { kind: 'month', month: null, from: 'months', voice: null });
 
     expect(keys(stack)).toEqual(['stats', 'months', 'month']);
+  });
+});
+
+describe('the card while its answer is written', () => {
+  const answered: TurnStage = {
+    kind: 'turn',
+    step: 'mood',
+    spoken: { text: 'A long day.', confidence: entry('a').confidence },
+    chosen: ['bad.tired'],
+    draft: entry('a'),
+    nearby: [],
+    holding: false,
+    unheard: false,
+    together: false,
+    mood: 3,
+    droppedTopics: [],
+    addedTopics: [],
+    namedAlone: null,
+  };
+  const saving: CaptureStage = { kind: 'saving', proposed: entry('a'), draft: entry('a'), declined: false };
+  const saved: CaptureStage = { kind: 'saved', streakDays: 1, offersGrounding: false, unheard: false };
+
+  it('keeps the answered card on screen until "saved" replaces it', () => {
+    const writing = nextStack(nextStack([answered], saving), { kind: 'processing' });
+
+    expect(writing).toEqual([answered]);
+    expect(keys(nextStack(writing, saved))).toEqual(['saved']);
+  });
+
+  it('keeps the plain card on screen while it is written again', () => {
+    const plain: CaptureStage = { kind: 'reflecting', proposed: entry('a'), draft: entry('a') };
+
+    expect(nextStack([plain], { kind: 'processing' })).toEqual([plain]);
+  });
+
+  it('still shows the processing screen once a take is stopped', () => {
+    expect(keys(nextStack([{ kind: 'recording' }], { kind: 'processing' }))).toEqual(['processing']);
   });
 });
 

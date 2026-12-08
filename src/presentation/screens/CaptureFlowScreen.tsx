@@ -115,6 +115,8 @@ export function CaptureFlowScreen(props: CaptureFlowScreenProps): React.JSX.Elem
   }
 
   const layers = stack.current.slice(-2);
+  /* The answered card while it is written: drawn as it stood, and out of reach of touch. */
+  const held = stack.current[stack.current.length - 1] !== props.flow.stage;
   /* Each screen's own place, so the one coming back starts where it stands. */
   const shifts = useRef(new Map<string, Animated.Value>());
   const shiftOf = (key: string): Animated.Value => {
@@ -159,13 +161,14 @@ export function CaptureFlowScreen(props: CaptureFlowScreenProps): React.JSX.Elem
           <Layer
             key={key}
             under={above === undefined ? null : shiftOf(screenKeyOf(above))}
+            held={top && held}
             width={width}
           >
-            <SwipeBack onBack={top ? swipeBackFor(props.flow) : null} shift={shiftOf(key)}>
+            <SwipeBack onBack={top && !held ? swipeBackFor(props.flow) : null} shift={shiftOf(key)}>
               <Stage
                 {...props}
                 // The screen underneath is drawn as it stands; the one on top is the flow itself.
-                flow={top ? props.flow : { ...props.flow, stage }}
+                flow={top && !held ? props.flow : { ...props.flow, stage }}
                 onWriteFeedback={() => {
                   setWritingFeedback(true);
                 }}
@@ -265,6 +268,8 @@ const UNDER_DIM = 0.25;
 function Layer(props: {
   /** How far the screen above has moved; null for the screen on top. */
   readonly under: Animated.Value | null;
+  /** True for the screen on top while what it was answered with is written. */
+  readonly held: boolean;
   readonly width: number;
   readonly children: React.ReactNode;
 }): React.JSX.Element {
@@ -274,7 +279,7 @@ function Layer(props: {
 
   return (
     <Animated.View
-      pointerEvents={under === null ? 'auto' : 'none'}
+      pointerEvents={under === null && !props.held ? 'auto' : 'none'}
       importantForAccessibility={under === null ? 'auto' : 'no-hide-descendants'}
       accessibilityElementsHidden={under !== null}
       style={{
