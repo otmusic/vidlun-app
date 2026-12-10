@@ -479,8 +479,11 @@ export interface CaptureFlow {
   /** The seconds ran out or the line was dismissed: the deletion is final. */
   readonly settleDelete: () => void;
   readonly history: readonly HistoryDay[] | null;
-  /** The entries that still have their audio; null until looked up. */
-  readonly recorded: ReadonlySet<string> | null;
+  /**
+   * The entries that still have their audio, each with how long it runs in
+   * milliseconds (null where that could not be measured); null until looked up.
+   */
+  readonly recorded: ReadonlyMap<string, number | null> | null;
   readonly openHistory: () => void;
   /**
    * The emotions and topics the journal is narrowed to; empty shows every
@@ -879,7 +882,7 @@ export function useCaptureFlow(dependencies: CaptureDependencies): CaptureFlow {
   const [monthCard, setMonthCard] = useState<Date | null>(null);
   const [history, setHistory] = useState<readonly HistoryDay[] | null>(null);
   const [knownTopics, setKnownTopics] = useState<readonly string[]>([]);
-  const [recorded, setRecorded] = useState<ReadonlySet<string> | null>(null);
+  const [recorded, setRecorded] = useState<ReadonlyMap<string, number | null> | null>(null);
   const [journalFilter, setJournalFilter] = useState<JournalFilter>(NO_FILTER);
   /*
    * Kept in the flow like the filter, so it survives opening an entry and

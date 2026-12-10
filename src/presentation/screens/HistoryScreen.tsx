@@ -46,8 +46,11 @@ const BOTTOM_ROOM = 118;
  */
 export function HistoryScreen(props: {
   readonly days: readonly HistoryDay[] | null;
-  /** Entries that still have their audio; null while the files are being read. */
-  readonly recorded: ReadonlySet<string> | null;
+  /**
+   * Entries that still have their audio, with how long each runs in
+   * milliseconds; null while the files are being read.
+   */
+  readonly recorded: ReadonlyMap<string, number | null> | null;
   /** The emotions and topics the journal is narrowed to; empty shows every entry. */
   readonly filter: JournalFilter;
   /**
@@ -141,6 +144,7 @@ export function HistoryScreen(props: {
           today={props.today}
           t={t}
           hasAudio={props.recorded?.has(row.entry.id)}
+          audioMs={props.recorded?.get(row.entry.id)}
           found={search}
           onOpen={() => {
             onOpen(row.entry, search === null ? undefined : props.query);

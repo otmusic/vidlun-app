@@ -112,6 +112,7 @@ import type { INarrativeGenerator } from '../domain/ports/INarrativeGenerator';
 import { AsyncStorageUnheardEntries } from '../infrastructure/persistence/AsyncStorageUnheardEntries';
 import { AsyncStorageBackupLedger } from '../infrastructure/persistence/AsyncStorageBackupLedger';
 import { MeasureVoices } from '../application/use-cases/MeasureVoices';
+import { AsyncStorageRecordingLengths } from '../infrastructure/persistence/AsyncStorageRecordingLengths';
 import { AsyncStorageVoiceReadings } from '../infrastructure/persistence/AsyncStorageVoiceReadings';
 import { NativeSpeechTimeline } from '../infrastructure/voice/NativeSpeechTimeline';
 import { NativeVoiceMontage } from '../infrastructure/voice/NativeVoiceMontage';
@@ -358,6 +359,7 @@ export function createContainer(dependencies: ContainerDependencies): Container 
   const milestones = new AsyncStorageMilestones(AsyncStorage);
   const unheard = new AsyncStorageUnheardEntries(AsyncStorage);
   const voiceReadings = new AsyncStorageVoiceReadings(AsyncStorage);
+  const recordingLengths = new AsyncStorageRecordingLengths(AsyncStorage);
   const voiceAnalyzer = new NativeVoiceAnalyzer(analyzeVoice);
   const describeVoice = new DescribeVoice(voiceAnalyzer, voiceReadings, recordings);
 
@@ -378,7 +380,7 @@ export function createContainer(dependencies: ContainerDependencies): Container 
     getHistory: new GetHistory(repository),
     findRecording: new FindRecording(recordings),
     compactRecordings: new CompactRecordings(recordings),
-    findRecordedEntries: new FindRecordedEntries(recordings),
+    findRecordedEntries: new FindRecordedEntries(recordings, montage, recordingLengths),
     settings: new SettingsStore(AsyncStorage, detectLocale),
     parkedTake: new FileParkedTake(AsyncStorage, new ExpoParkedFiles()),
     createUnheardEntry: new CreateUnheardEntry(clock, idGenerator),
@@ -412,6 +414,7 @@ export function createContainer(dependencies: ContainerDependencies): Container 
     forgetAllRecordings: async () => {
       await recordings.discardBefore(clock.now());
       await voiceReadings.clear();
+      await recordingLengths.clear();
     },
     getHomeView: new GetHomeView(repository, clock, recordings),
     getMilestones: new GetMilestones(milestones),

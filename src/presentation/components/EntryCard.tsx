@@ -10,6 +10,7 @@ import { dayWordOf } from './dayWord';
 import { Icon } from './Icon';
 import { useTheme } from '../theme/ThemeProvider';
 import { emotionLabel, emotionWordsIn, moodTint } from './emotionDisplay';
+import { lengthOnCard, lengthSpoken } from './recordingLength';
 import { snippetOf } from '../screens/journalSearch';
 
 /**
@@ -20,6 +21,12 @@ import { snippetOf } from '../screens/journalSearch';
  * entry's page and in the filter (owner's word, 2026-11-24, canvas variant
  * C); a tap on one narrows the journal to it. No number and no verdict
  * appears on the card at all.
+ *
+ * The sentence shows its first two lines, the rest on the entry's page, and
+ * the microphone sits at the right of the date with how long the recording
+ * runs beside it, as in Voice Memos (owner's word, 2026-12-09, canvas
+ * variant B): a minute of speech is eight lines of text, and the journal
+ * showed two entries a screen.
  */
 export function EntryCard(props: {
   readonly entry: MoodEntry;
@@ -31,6 +38,8 @@ export function EntryCard(props: {
   readonly onOpen: () => void;
   /** Whether the entry still has its audio; no icon at all while unknown. */
   readonly hasAudio?: boolean;
+  /** How long the audio runs in milliseconds; null or absent shows the microphone alone. */
+  readonly audioMs?: number | null;
   /**
    * The journal's search, when the card is one of its results: the card
    * shows the sentence the word is in, with the word lit (owner's word,
@@ -44,6 +53,7 @@ export function EntryCard(props: {
   const words = emotionWordsIn(props.entry.cleanTranscript, props.t);
   // The mood marks the entry; the emotion's name wears the one blue.
   const marker = moodTint(props.entry.mood?.value ?? null, theme);
+  const length = props.hasAudio === true && typeof props.audioMs === 'number' ? props.audioMs : null;
 
   return (
     <Pressable
@@ -64,19 +74,33 @@ export function EntryCard(props: {
         <AppText variant="secondary" color="inkSoft" style={{ fontSize: 13 }}>
           {`${dayWordOf(props.entry.createdAt, props.today, props.locale, props.t)} · ${timeOf(props.entry.createdAt, props.locale)}`}
         </AppText>
-        {/* With its audio or without, beside the time (owner's word, 2026-10-13). */}
+        {/* With its audio or without (owner's word, 2026-10-13), at the right with its length. */}
         {props.hasAudio === undefined ? null : (
           <View
             accessible
-            accessibilityLabel={props.t(props.hasAudio ? 'feed.withAudio' : 'feed.withoutAudio')}
+            accessibilityLabel={
+              length === null
+                ? props.t(props.hasAudio ? 'feed.withAudio' : 'feed.withoutAudio')
+                : props.t('feed.withAudioLength', { length: lengthSpoken(length, props.locale, props.t) })
+            }
+            style={{ marginLeft: 'auto', flexDirection: 'row', alignItems: 'center', gap: 4 }}
           >
             <Icon name={props.hasAudio ? 'mic' : 'mic-off'} size={14} color="inkFaint" />
+            {length === null ? null : (
+              <AppText
+                variant="secondary"
+                color="inkSoft"
+                style={{ fontSize: 13, fontVariant: ['tabular-nums'] }}
+              >
+                {lengthOnCard(length)}
+              </AppText>
+            )}
           </View>
         )}
       </View>
       <View style={{ gap: 8 }}>
         {props.found === undefined || props.found === null ? (
-          <AppText variant="body" style={{ fontSize: 16, lineHeight: 23 }}>
+          <AppText variant="body" numberOfLines={2} style={{ fontSize: 16, lineHeight: 23 }}>
             {props.entry.cleanTranscript}
           </AppText>
         ) : (
