@@ -2922,6 +2922,10 @@ before the rule (no grandfathering).
   "Trial week" became "free trial". The terms (no price, as before: once
   per Apple ID, nothing charged if cancelled within the 3 days) and the
   site's plan note say so.
+  Seven days since 2026-12-10 (owner's word): the 3-day offer was deleted
+  and a Free 1-week offer created in all 175 territories through the API;
+  people already in a 3-day trial keep it. The terms say 7 days (effective
+  10 December), and so do the review notes. The app needed no change.
 - **Copy**: the subscription screen lists what it gives (whole journal,
   unlimited entries, the month's piece, the week's topics and patterns,
   daily or weekly affirmations) in place of the lead paragraph; the terms (effective 17 November;
