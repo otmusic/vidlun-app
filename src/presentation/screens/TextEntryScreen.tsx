@@ -32,6 +32,12 @@ export function TextEntryScreen(props: {
         {/* The way out is the arrow, top left, not a "cancel" under the button (owner's word, 2026-10-01). */}
         <BackButton t={props.t} onPress={props.onBack} />
         <AppText variant="display">{props.t('text.title')}</AppText>
+        {/*
+         * The field grows with the text only as far as the room left above
+         * the button, then scrolls inside itself. Left to grow, a long entry
+         * pushed the button down under the keyboard and it could not be sent
+         * (owner's report, 2026-12-10).
+         */}
         <TextInput
           value={text}
           onChangeText={setText}
@@ -49,6 +55,8 @@ export function TextEntryScreen(props: {
             padding: theme.spacing.md,
             marginTop: theme.spacing.md,
             minHeight: 120,
+            flexShrink: 1,
+            textAlignVertical: 'top',
           }}
         />
         {/*
