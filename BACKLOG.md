@@ -3692,6 +3692,12 @@ Four things the owner raised from the phone, all for 1.5 (50):
   gone since 1.4, and now name the journal's emotion filter. The site was
   built but not deployed: until the RevenueCat offering drops the other
   two plans, the live 1.4 still sells three.
+  2026-12-11 (owner's word): both taken off the store, so the product page
+  lists the month alone. The lifetime was removed from sale through the API
+  (buyers keep it and can restore it). The year has to be removed by the
+  account holder (the API refuses an admin key for a subscription on
+  sale); once it is, nobody's year renews. The terms (effective 11
+  December) say so.
 - **The locked topics on the week.** The paid card's shape (a ring and its
   rows, made up) sits under frosted glass with a paper veil. Over it is a
   lock in a solid circle and "Читати записи повністю ›". Seen in both

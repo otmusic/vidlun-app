@@ -1,6 +1,6 @@
 # Terms of Use
 
-**Effective:** 10 December 2026
+**Effective:** 11 December 2026
 
 **Provider:** the Vidlun developer, support@vidlun.app
 
@@ -65,8 +65,9 @@ the backup in full.
 it is charged monthly; cancel before the 7 days are up and nothing is charged.
 The trial is given once per Apple ID. The App Store shows the current price in
 your currency before you buy; we do not repeat it here, so that it cannot
-disagree with what you actually see. An annual subscription or lifetime access
-bought earlier keeps working on the same terms.
+disagree with what you actually see. Lifetime access bought earlier keeps
+working. An annual subscription bought earlier lasts until the end of the year
+already paid for and does not renew.
 
 **Auto-renewal.** A subscription renews itself until cancelled. Apple charges
 within 24 hours before the end of the current period. You can cancel any time
