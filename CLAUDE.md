@@ -364,6 +364,9 @@ terracotta and never enters the signal range — enforced by a test across the
 whole vocabulary, not by care. A red border on "loneliness" says *something is
 wrong with you*, which is the one thing this product must never say. The same
 holds for the mood scale, whose lowest state is a warm terracotta.
+Each of the five moods has a colour of its own (owner's pick, 2026-12-14:
+terracotta, orange, yellow, olive, green), none of them the record lime, and
+a mood's word is written in its ink, never in its dot colour.
 
 ### 7.2 Typography
 

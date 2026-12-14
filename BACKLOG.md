@@ -1891,6 +1891,37 @@ design canvas (page "landing") and asked for it in `site/`.
 
 ---
 
+## 3ψψψ+++++++++++++++++++++++++++++++++++++++++++. Five moods, five colours — 2026-12-14
+
+Owner's word: "беремо Г, переноси в застосунок", after two rounds of
+proposals (artifact "Кольори настрою"; the first round's teal top was
+turned down for a green one, after an example of another app's picker).
+
+- **Why.** The mood scale had three colours for five moods (1–2
+  terracotta, 3 amber, 4–5 green, §3κ), so "very low" and "low" were one
+  dot and "good" and "high" another. At night the green was the record
+  button's lime exactly (#AFD64A), which §7.1 keeps for the button alone.
+- **The colours** (tokens `mood1`…`mood5`, each with `Soft` and `Ink`),
+  very low to high: terracotta, orange, yellow, olive, fresh green.
+  Day #AE4E2A #E08F40 #E1B43E #7C9120 #61B380; night #CF6D45 #FBA95B
+  #FDD25F #95AA49 #7BCC98. The lowest stays terracotta, not the alarm red.
+  Neighbours differ by at least 0.09 in OKLab, and every pair stays apart
+  under simulated deuteranopia and protanopia; olive sits darker than the
+  example's because a lighter one fell onto orange for those readers.
+- **A day's average takes the nearest mood** (`toneFor` rounds): 3.6 is
+  good now, not even.
+- **Words are written in the mood's ink**, never in the dot colour: the
+  mood line on the card, the mood list's chosen row and tick, the week
+  strip's day names. The old green word stood at 3.1:1; the new yellow dot
+  would have been 1.8:1.
+- **Known weak spot:** the yellow dot of "steady" is 1.8:1 against the
+  day canvas. The word is always beside it (§7.8), so it was accepted with
+  the pick.
+- `calm`, `tension` and `low` stay in the palette for the grounding ring
+  and the chip tones; nothing colours a mood with them any more.
+
+---
+
 ## 3ψψψ++++++++++++++++++++++++++++++++++++++++++. The review's memory, privacy and battery fixes — 2026-11-26
 
 Owner's word: "роби інші правки по плану" (steps 2–4 of the review's plan,

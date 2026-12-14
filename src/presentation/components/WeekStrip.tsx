@@ -6,7 +6,7 @@ import type { Locale } from '@/i18n';
 
 import { AppText } from './AppText';
 import { mix } from './colourMix';
-import { toneFor } from './emotionTone';
+import { shadesOf, toneFor } from './emotionTone';
 import { Volume } from './Volume';
 import { useTheme } from '../theme/ThemeProvider';
 
@@ -29,8 +29,8 @@ export function WeekStrip(props: {
   return (
     <View style={{ flexDirection: 'row', gap: 6 }}>
       {props.week.map((day) => {
-        const colour =
-          day.averageMood === null ? null : theme.palette[toneFor(day.averageMood)];
+        const tone = day.averageMood === null ? null : toneFor(day.averageMood);
+        const colour = tone === null ? null : theme.palette[tone];
 
         return (
           <View
@@ -43,7 +43,8 @@ export function WeekStrip(props: {
           >
             <AppText
               variant="label"
-              style={{ fontSize: 12, color: colour ?? theme.palette.ink }}
+              // The mood's ink: its dot colour is too light for letters this small.
+              style={{ fontSize: 12, color: tone === null ? theme.palette.ink : theme.palette[shadesOf(tone).ink] }}
             >
               {weekdayOf(day.date, props.locale)}
             </AppText>

@@ -2,21 +2,11 @@ import { Pressable, View } from 'react-native';
 
 import type { Translate } from '@/i18n';
 
-import { type Palette } from '../theme/tokens';
 import { useTheme } from '../theme/ThemeProvider';
 import { AppText } from './AppText';
-import { toneFor } from './emotionTone';
+import { shadesOf, toneFor } from './emotionTone';
 import { Icon } from './Icon';
 import { moodKey } from './MoodLine';
-
-/** The mood scale's soft ground and its ink, for the colour `toneFor` gives a point. */
-function shadesOf(tone: keyof Palette): { readonly soft: keyof Palette; readonly ink: keyof Palette } {
-  if (tone === 'low') {
-    return { soft: 'lowSoft', ink: 'lowInk' };
-  }
-
-  return tone === 'tension' ? { soft: 'tensionSoft', ink: 'tensionInk' } : { soft: 'calmSoft', ink: 'calmInk' };
-}
 
 /**
  * The mood as five words, highest first, on a page of its own (owner's pick
@@ -68,7 +58,7 @@ export function MoodList(props: {
             >
               {props.t(moodKey(value))}
             </AppText>
-            {chosen ? <Icon name="check" size={20} color={tone} /> : null}
+            {chosen ? <Icon name="check" size={20} color={shades.ink} /> : null}
           </Pressable>
         );
       })}

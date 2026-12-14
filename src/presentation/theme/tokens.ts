@@ -67,6 +67,30 @@ export interface Palette {
   readonly lowSoft: string;
   readonly lowInk: string;
   /**
+   * The five moods, each in a colour of its own (owner's pick, 2026-12-14),
+   * from very low to high: terracotta, orange, yellow, olive and a fresh
+   * green. Three colours for five moods made "very low" and "low" one dot,
+   * and "good" and "high" another. The lowest stays terracotta, never the
+   * alarm red, and none is the record button's lime (the old green was that
+   * lime exactly at night). `Soft` grounds a chosen mood and `Ink` writes its
+   * word: the dots themselves are too light to read text in.
+   */
+  readonly mood1: string;
+  readonly mood1Soft: string;
+  readonly mood1Ink: string;
+  readonly mood2: string;
+  readonly mood2Soft: string;
+  readonly mood2Ink: string;
+  readonly mood3: string;
+  readonly mood3Soft: string;
+  readonly mood3Ink: string;
+  readonly mood4: string;
+  readonly mood4Soft: string;
+  readonly mood4Ink: string;
+  readonly mood5: string;
+  readonly mood5Soft: string;
+  readonly mood5Ink: string;
+  /**
    * Every emotion — chips and names alike, a word of the person's own
    * included — in one blue (owner's word, 2026-10-01): the drawing's own blue,
    * the one it fixed for "lonely". The colour of an entry is its mood's.
@@ -123,6 +147,21 @@ export const lightPalette: Palette = {
   low: '#C0663A',
   lowSoft: '#F6E7DF',
   lowInk: '#8F4530',
+  mood1: '#AE4E2A',
+  mood1Soft: '#FFE6DC',
+  mood1Ink: '#833F27',
+  mood2: '#E08F40',
+  mood2Soft: '#FFE8D6',
+  mood2Ink: '#7C4608',
+  mood3: '#E1B43E',
+  mood3Soft: '#F7ECD3',
+  mood3Ink: '#6D5000',
+  mood4: '#7C9120',
+  mood4Soft: '#E9F1D7',
+  mood4Ink: '#4E5D0E',
+  mood5: '#61B380',
+  mood5Soft: '#DCF4E3',
+  mood5Ink: '#1F643D',
   tag: '#2E7DE9',
   danger: '#D93A2E',
   scrim: 'rgba(10,12,16,0.6)',
@@ -179,6 +218,21 @@ export const darkPalette: Palette = {
   low: '#E0875C',
   lowSoft: '#2E1F1A',
   lowInk: '#EBA684',
+  mood1: '#CF6D45',
+  mood1Soft: '#36221A',
+  mood1Ink: '#FFBEA3',
+  mood2: '#FBA95B',
+  mood2Soft: '#342415',
+  mood2Ink: '#FCC494',
+  mood3: '#FDD25F',
+  mood3Soft: '#2F2713',
+  mood3Ink: '#E9CE8C',
+  mood4: '#95AA49',
+  mood4Soft: '#252A16',
+  mood4Ink: '#C9DA97',
+  mood5: '#7BCC98',
+  mood5Soft: '#192D20',
+  mood5Ink: '#A3E3B8',
   tag: '#6BAEFF',
   danger: '#FF6B5F',
   scrim: 'rgba(0,0,0,0.7)',

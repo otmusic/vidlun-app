@@ -1,7 +1,5 @@
 import type { Emotion } from '@/domain/entities/Emotion';
 
-import type { Palette } from '../theme/tokens';
-
 /**
  * The drill-down groups people actually recognise, read off valence and energy
  * rather than off the Feeling Wheel branch: "pleasant but drained" and
@@ -180,21 +178,29 @@ function distance(emotion: Emotion, anchor: Anchor): number {
   return valence * valence + energy * energy;
 }
 
+/** A mood's colour in the palette; `${tone}Soft` and `${tone}Ink` go with it. */
+export type MoodTone = 'mood1' | 'mood2' | 'mood3' | 'mood4' | 'mood5';
+
+const MOOD_TONES: readonly MoodTone[] = ['mood1', 'mood2', 'mood3', 'mood4', 'mood5'];
+
 /**
- * Three bands across five points, split where the words split them: `mood.1`
- * and `mood.2` are both low, `mood.3` is even, `mood.4` and `mood.5` are the
- * good end. Colouring a "low" day the same as an "even" one said something the
- * label denied.
+ * Each of the five moods in a colour of its own (owner's pick, 2026-12-14).
+ * It used to be three bands, 1–2, 3 and 4–5, which left "very low" and "low"
+ * one dot and "good" and "high" another. A day's average takes the colour of
+ * the mood it is nearest to, so 3.6 reads as good rather than even.
  *
  * Kept apart from the scale, in plain TypeScript, because the week chart,
  * the mood line and every entry's marker colour by it too. Two mappings
  * drifted apart once already, and §7 asks that one colour mean exactly one
  * thing.
  */
-export function toneFor(point: number): keyof Palette {
-  if (point <= 2) {
-    return 'low';
-  }
+export function toneFor(point: number): MoodTone {
+  const nearest = Math.min(MOOD_TONES.length, Math.max(1, Math.round(point)));
 
-  return point < 4 ? 'tension' : 'calm';
+  return MOOD_TONES[nearest - 1] ?? 'mood3';
+}
+
+/** A mood's ground when it is the one chosen, and the colour its word is written in. */
+export function shadesOf(tone: MoodTone): { readonly soft: `${MoodTone}Soft`; readonly ink: `${MoodTone}Ink` } {
+  return { soft: `${tone}Soft`, ink: `${tone}Ink` };
 }

@@ -15,14 +15,14 @@ import { TapTarget } from '../components/Button';
 import { Chip } from '../components/Chip';
 import { Icon, ICON_SIZE } from '../components/Icon';
 import { moodKey } from '../components/MoodLine';
-import { toneFor } from '../components/emotionTone';
+import { shadesOf, toneFor } from '../components/emotionTone';
 import { Playback } from '../components/Playback';
 import { VoicePortrait } from '../components/VoicePortrait';
 import { WaveMark } from '../components/WaveMark';
 import { useDrawnSides } from '../hooks/useDrawnSides';
 import { useDrawnTop } from '../hooks/useDrawnTop';
 import { useTheme } from '../theme/ThemeProvider';
-import { fonts, type Palette } from '../theme/tokens';
+import { fonts } from '../theme/tokens';
 import { audioNoteKey } from './audioNote';
 import { piecesOf } from './journalSearch';
 import { transcriptPieces, wordAt } from './spokenWord';
@@ -181,7 +181,7 @@ export function EntryDetailScreen(props: {
                         ? wordAt(entry.cleanTranscript, shareAt(place.atMs, props.speech))
                         : null
                     }
-                    spokenColor={tone === null ? theme.palette.accentSoft : theme.palette[`${tone}Soft` as keyof Palette]}
+                    spokenColor={tone === null ? theme.palette.accentSoft : theme.palette[shadesOf(tone).soft]}
                   />
                 )}
               </View>
@@ -239,11 +239,11 @@ export function EntryDetailScreen(props: {
               borderRadius: 999,
               paddingVertical: 7,
               paddingHorizontal: 14,
-              backgroundColor: theme.palette[`${tone}Soft` as keyof Palette],
+              backgroundColor: theme.palette[shadesOf(tone).soft],
             }}
           >
             <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: theme.palette[tone] }} />
-            <AppText variant="secondary" color={`${tone}Ink` as keyof Palette}>
+            <AppText variant="secondary" color={shadesOf(tone).ink}>
               {t(moodKey(entry.mood.value))}
             </AppText>
           </View>

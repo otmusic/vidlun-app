@@ -39,13 +39,12 @@ describe('how an emotion is shown', () => {
 });
 
 describe('how an entry is marked', () => {
-  it("marks an entry in its mood's band on the scale, as the words split it", () => {
-    // Very low and low are one band, even is the next, good and high the last.
-    expect(moodTint(1, light)).toBe(lightPalette.low);
-    expect(moodTint(2, light)).toBe(lightPalette.low);
-    expect(moodTint(3, light)).toBe(lightPalette.tension);
-    expect(moodTint(4, light)).toBe(lightPalette.calm);
-    expect(moodTint(5, dark)).toBe(darkPalette.calm);
+  it("marks an entry in its mood's own colour", () => {
+    expect(moodTint(1, light)).toBe(lightPalette.mood1);
+    expect(moodTint(2, light)).toBe(lightPalette.mood2);
+    expect(moodTint(3, light)).toBe(lightPalette.mood3);
+    expect(moodTint(4, light)).toBe(lightPalette.mood4);
+    expect(moodTint(5, dark)).toBe(darkPalette.mood5);
   });
 
   it('marks an entry that never said how the day was with the faint line', () => {
