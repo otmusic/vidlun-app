@@ -1,12 +1,13 @@
 import { Pressable, ScrollView, View } from 'react-native';
 
-import type { TopicPage, TopicWeek } from '@/application/use-cases/GetTopicPage';
+import type { TopicBar, TopicPage, TopicStep } from '@/application/use-cases/GetTopicPage';
 import type { MoodEntry } from '@/domain/entities/MoodEntry';
 import type { Locale, Translate } from '@/i18n';
 import { countedKey } from '@/i18n/plural';
 
 import { AppText } from '../components/AppText';
 import { TAB_BAR_ROOM } from '../components/TabBar';
+import { CountPill } from '../components/CountPill';
 import { dayWordOf } from '../components/dayWord';
 import { periodLabel } from '../components/periodLabel';
 import { RoundBack } from '../components/RoundBack';
@@ -14,8 +15,8 @@ import { useDrawnSides } from '../hooks/useDrawnSides';
 import { useDrawnTop } from '../hooks/useDrawnTop';
 import { useTheme } from '../theme/ThemeProvider';
 
-/** The tallest bar, the week with the most entries. */
-const BARS_HEIGHT = 64;
+/** Six bars or fewer carry their counts; more carry only the tallest one's and now's (canvas variant A). */
+const ALL_COUNTS_UP_TO = 6;
 
 /** A block's title on this page: the week's blocks' own, 18 in the display face. */
 const BLOCK_TITLE = { fontSize: 18, lineHeight: 23, letterSpacing: -0.3 } as const;
@@ -23,8 +24,9 @@ const BLOCK_TITLE = { fontSize: 18, lineHeight: 23, letterSpacing: -0.3 } as con
 /**
  * One topic's page, opened from a tile of "Your topics" (owner's pick,
  * 2026-12-14, canvas variant D): how many entries of the period carry it,
- * twelve weeks of it as bars, the topics that come up in the same entries,
- * the two newest of them, and the way to all of them in the journal.
+ * the period as one row of bars in a step that fits it, the topics that come up in the same entries
+ * with their counts in badges, the two newest of them, and a button to all
+ * of them in the journal.
  *
  * No mood and no emotion: the owner turned down moods beside topics the same
  * day, and the page stays on what was talked about.
@@ -45,7 +47,6 @@ export function TopicScreen(props: {
   const top = useDrawnTop(70);
   const sides = useDrawnSides();
   const { page, t } = props;
-  const entries = `${String(page.entryCount)} ${t(countedKey('feed.entry', page.entryCount, props.locale))}`;
   const period = periodLabel({ from: page.from, to: page.to }, props.locale, {
     earliest: props.earliest,
     today: props.today,
@@ -57,26 +58,26 @@ export function TopicScreen(props: {
       contentContainerStyle={{ paddingTop: top, ...sides, paddingBottom: TAB_BAR_ROOM }}
     >
       <RoundBack t={t} onPress={props.onBack} />
+      {/*
+        The count in the title's row, in the journal's own pill (owner's word,
+        2026-12-14): the number the page is about, set apart from the period.
+        A long topic pushes it to the next line rather than squeezing either.
+      */}
       <View style={{ gap: 6, marginBottom: 18 }}>
-        <AppText variant="display">{page.tag}</AppText>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 12, rowGap: 8 }}>
+          <AppText variant="display" style={{ flexShrink: 1 }}>
+            {page.tag}
+          </AppText>
+          <CountPill value={page.entryCount} label={t(countedKey('feed.entry', page.entryCount, props.locale))} />
+        </View>
         <AppText variant="body" color="inkSoft">
-          {`${entries} · ${period}`}
+          {period}
         </AppText>
       </View>
 
+      {/* The bars without a title or a caption (owner's word, 2026-12-14): the labels under them say what they are. */}
       <Card>
-        <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 12 }}>
-          <AppText variant="display" style={{ ...BLOCK_TITLE, flexShrink: 1 }}>
-            {t('topic.weeks')}
-          </AppText>
-          <AppText variant="secondary" color="inkFaint" style={{ fontSize: 13, lineHeight: 18 }}>
-            {t('topic.weeksSpan', { n: page.weeks.length })}
-          </AppText>
-        </View>
-        <WeekBars weeks={page.weeks} locale={props.locale} t={t} />
-        <AppText variant="secondary" color="inkSoft" style={{ fontSize: 13, lineHeight: 18 }}>
-          {t('topic.barMeans')}
-        </AppText>
+        <StepBars bars={page.bars} step={page.step} locale={props.locale} t={t} />
       </Card>
 
       {page.together.length === 0 ? null : (
@@ -98,20 +99,21 @@ export function TopicScreen(props: {
                 }}
                 style={({ pressed }) => ({
                   minHeight: 44,
-                  justifyContent: 'center',
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: 8,
                   borderWidth: 1,
                   borderColor: theme.palette.line,
                   borderRadius: theme.radii.pill,
-                  paddingHorizontal: 14,
+                  paddingLeft: 14,
+                  paddingRight: 8,
                   backgroundColor: pressed ? theme.palette.lineSoft : theme.palette.paper,
                 })}
               >
-                <AppText variant="body">
-                  {`${other.tag} `}
-                  <AppText variant="body" color="inkFaint">
-                    {String(other.entryCount)}
-                  </AppText>
+                <AppText variant="body" style={{ flexShrink: 1 }}>
+                  {other.tag}
                 </AppText>
+                <CountBadge value={other.entryCount} />
               </Pressable>
             ))}
           </View>
@@ -151,18 +153,61 @@ export function TopicScreen(props: {
         </View>
       )}
 
+      {/*
+        A small button in the middle rather than a link at the edge (owner's
+        word, 2026-12-14): the months' "Show all" pill, a size down, with the
+        finger's full reach around it.
+      */}
       <Pressable
-        accessibilityRole="link"
+        accessibilityRole="button"
         onPress={() => {
           props.onSeeAll(page.tag);
         }}
-        style={{ alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center', marginTop: 10 }}
+        hitSlop={{ top: 4, bottom: 4 }}
+        style={({ pressed }) => ({
+          alignSelf: 'center',
+          marginTop: 18,
+          minHeight: 36,
+          justifyContent: 'center',
+          borderRadius: theme.radii.pill,
+          borderWidth: 1,
+          borderColor: theme.palette.line,
+          backgroundColor: pressed ? theme.palette.lineSoft : theme.palette.paper,
+          paddingHorizontal: 16,
+        })}
       >
-        <AppText variant="body" color="accentInk">
-          {`${t('topic.all')} ›`}
+        <AppText variant="secondary" align="center">
+          {t('topic.all')}
         </AppText>
       </Pressable>
     </ScrollView>
+  );
+}
+
+/**
+ * How many entries share a topic, in a small round badge at the chip's end
+ * (owner's word, 2026-12-14). A quiet fill: the count is the person's own,
+ * not a notice.
+ */
+function CountBadge(props: { readonly value: number }): React.JSX.Element {
+  const theme = useTheme();
+
+  return (
+    <View
+      style={{
+        minWidth: 26,
+        height: 26,
+        borderRadius: 13,
+        paddingHorizontal: 7,
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: theme.palette.range,
+      }}
+    >
+      <AppText variant="numeric" maxScale={1.2} style={{ fontSize: 12, lineHeight: 16 }}>
+        {String(props.value)}
+      </AppText>
+    </View>
   );
 }
 
@@ -192,67 +237,136 @@ function Card(props: { readonly children: React.ReactNode }): React.JSX.Element 
  * without the topic is a thin tick on the line, so it reads as nothing rather
  * than as missing. This week is the dark one.
  */
-function WeekBars(props: {
-  readonly weeks: readonly TopicWeek[];
+/**
+ * The period as one row of bars (owner's pick, 2026-12-14, canvas variant A
+ * "a step for the period"): weeks for a month or less, months, quarters or
+ * years for longer, so a long period never runs out of room. The bar that
+ * holds today is in ink; a step without the topic is a flat line.
+ */
+function StepBars(props: {
+  readonly bars: readonly TopicBar[];
+  readonly step: TopicStep;
   readonly locale: Locale;
   readonly t: Translate;
 }): React.JSX.Element {
   const theme = useTheme();
-  const most = Math.max(0, ...props.weeks.map((week) => week.entryCount));
-  const first = props.weeks[0];
-  const now = props.weeks.at(-1)?.entryCount ?? 0;
+  const { bars, step } = props;
+  const few = bars.length <= ALL_COUNTS_UP_TO;
+  const most = Math.max(0, ...bars.map((bar) => bar.entryCount));
+  const tallest = bars.findIndex((bar) => bar.entryCount === most);
+  // The drawing's three sizes: weeks are short, a few long steps tall, many long steps in between.
+  const height = step === 'week' ? 64 : few ? 96 : 80;
+  const labelSize = step === 'week' ? 12 : few ? 13 : 11;
+  const years = new Set(bars.map((bar) => bar.start.getFullYear())).size > 1;
+  const withYear = step === 'quarter' || (step === 'month' && years);
+  const spoken = bars
+    .map((bar) => `${spokenLabelOf(bar, step, years, props.locale, props.t)} ${String(bar.entryCount)}`)
+    .join(', ');
 
   return (
-    <View>
-      <View
-        accessible
-        accessibilityRole="image"
-        accessibilityLabel={props.t('topic.weeksSpoken', { most, now })}
-        style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', height: BARS_HEIGHT }}
-      >
-        {props.weeks.map((week, index) => {
-          const thisWeek = index === props.weeks.length - 1;
+    <View
+      accessible
+      accessibilityRole="image"
+      accessibilityLabel={props.t('topic.barsSpoken', { list: spoken })}
+      style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 2 }}
+    >
+      {bars.map((bar, index) => {
+        const ink = bar.current ? 'ink' : 'inkFaint';
+        const counted = few || index === tallest || bar.current;
+        const yearShown =
+          withYear && (index === 0 || bar.start.getMonth() === 0) ? String(bar.start.getFullYear()) : '';
 
-          return week.entryCount === 0 || most === 0 ? (
-            <View
-              key={week.start.getTime()}
-              style={{ width: 18, height: 2, borderRadius: 1, backgroundColor: theme.palette.line }}
-            />
-          ) : (
-            <View
-              key={week.start.getTime()}
-              style={{
-                width: 18,
-                height: Math.max(4, Math.round((week.entryCount / most) * BARS_HEIGHT)),
-                borderRadius: 3,
-                backgroundColor: thisWeek ? theme.palette.ink : theme.palette.inkFaint,
-              }}
-            />
-          );
-        })}
-      </View>
-      <View
-        importantForAccessibility="no-hide-descendants"
-        accessibilityElementsHidden
-        style={{
-          flexDirection: 'row',
-          justifyContent: 'space-between',
-          gap: 12,
-          borderTopWidth: 1,
-          borderTopColor: theme.palette.lineSoft,
-          paddingTop: 8,
-          marginTop: 4,
-        }}
-      >
-        <AppText variant="secondary" color="inkFaint" style={{ fontSize: 12, lineHeight: 16 }}>
-          {first === undefined ? '' : first.start.toLocaleDateString(props.locale, { day: 'numeric', month: 'short' })}
-        </AppText>
-        <AppText variant="secondary" color="inkFaint" style={{ fontSize: 12, lineHeight: 16 }}>
-          {props.t('topic.thisWeek')}
-        </AppText>
-      </View>
+        return (
+          <View key={bar.start.getTime()} style={{ flex: 1, minWidth: 0, alignItems: 'center', gap: 6 }}>
+            <AppText
+              variant="numeric"
+              color={bar.current ? 'ink' : 'inkSoft'}
+              maxScale={1.2}
+              style={{ fontSize: 12, lineHeight: 16 }}
+            >
+              {counted && most > 0 ? String(bar.entryCount) : ' '}
+            </AppText>
+            <View style={{ height, width: '100%', alignItems: 'center', justifyContent: 'flex-end' }}>
+              {bar.entryCount === 0 ? (
+                <View
+                  style={{
+                    width: '60%',
+                    maxWidth: 30,
+                    height: 2,
+                    borderRadius: 1,
+                    backgroundColor: theme.palette.line,
+                  }}
+                />
+              ) : (
+                <View
+                  style={{
+                    width: '60%',
+                    maxWidth: 30,
+                    height: Math.max(4, Math.round((bar.entryCount / most) * height)),
+                    borderRadius: 4,
+                    backgroundColor: theme.palette[bar.current ? 'ink' : 'inkFaint'],
+                  }}
+                />
+              )}
+            </View>
+            <View style={{ alignItems: 'center' }}>
+              <AppText
+                variant="secondary"
+                color={ink}
+                numberOfLines={1}
+                shrinkTo={0.8}
+                maxScale={1.2}
+                style={{ fontSize: labelSize, lineHeight: labelSize + 4 }}
+              >
+                {labelOf(bar, step, few, props.locale, props.t)}
+              </AppText>
+              {withYear ? (
+                <AppText variant="secondary" color="inkFaint" maxScale={1.2} style={{ fontSize: 11, lineHeight: 14 }}>
+                  {yearShown === '' ? ' ' : yearShown}
+                </AppText>
+              ) : null}
+            </View>
+          </View>
+        );
+      })}
     </View>
   );
+}
+
+/** What stands under a bar: "7 Dec", "Jul", "Q3", "2026". */
+function labelOf(bar: TopicBar, step: TopicStep, few: boolean, locale: Locale, t: Translate): string {
+  switch (step) {
+    case 'week':
+      return bar.start.toLocaleDateString(locale, { day: 'numeric', month: 'short' });
+    case 'month': {
+      const short = bar.start.toLocaleDateString(locale, { month: 'short' });
+
+      // Twelve bars are too narrow for a four-letter short name with its dot: three letters, as the drawing has them.
+      return few ? short : short.replace('.', '').slice(0, 3);
+    }
+    case 'quarter':
+      return t('topic.quarter', { n: quarterOf(bar.start) });
+    case 'year':
+      return String(bar.start.getFullYear());
+  }
+}
+
+/** A bar as a screen reader says it: "from 7 December", "July", "Q3 2026". */
+function spokenLabelOf(bar: TopicBar, step: TopicStep, years: boolean, locale: Locale, t: Translate): string {
+  switch (step) {
+    case 'week':
+      return t('topic.weekFrom', { date: bar.start.toLocaleDateString(locale, { day: 'numeric', month: 'long' }) });
+    case 'month':
+      return bar.start.toLocaleDateString(locale, years ? { month: 'long', year: 'numeric' } : { month: 'long' });
+    case 'quarter':
+      return t('topic.quarterSpoken', { n: quarterOf(bar.start), year: bar.start.getFullYear() });
+    case 'year':
+      return String(bar.start.getFullYear());
+  }
+}
+
+function quarterOf(date: Date): number {
+  return Math.floor(date.getMonth() / 3) + 1;
 }
 
 function timeOf(date: Date, locale: Locale): string {
