@@ -1,4 +1,4 @@
-import { daysLabel, periodLabel } from '@/presentation/components/periodLabel';
+import { daysLabel, periodLabel, sheetStart } from '@/presentation/components/periodLabel';
 
 const TODAY = new Date(2026, 10, 12, 13, 30);
 const JOURNAL = { earliest: new Date(2026, 8, 3), today: TODAY };
@@ -50,5 +50,19 @@ describe('what the period pill says', () => {
 describe('the summary under the calendar', () => {
   it('reads a picked run of days the way the pill will', () => {
     expect(daysLabel(new Date(2026, 10, 1), new Date(2026, 10, 12), 'en', TODAY)).toBe('Nov 1–12');
+  });
+});
+
+describe('where the period sheet opens', () => {
+  it('starts the whole journal at its first entry, not in the January it is counted from', () => {
+    expect(sheetStart({ from: new Date(2000, 0, 1), to: new Date(2026, 10, 13) }, JOURNAL.earliest)).toEqual(
+      new Date(2026, 8, 3),
+    );
+  });
+
+  it('keeps a start the journal already holds', () => {
+    expect(sheetStart({ from: new Date(2026, 9, 1), to: new Date(2026, 10, 1) }, JOURNAL.earliest)).toEqual(
+      new Date(2026, 9, 1),
+    );
   });
 });

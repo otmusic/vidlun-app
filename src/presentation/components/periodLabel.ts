@@ -42,6 +42,19 @@ export function periodLabel(
 }
 
 /**
+ * The first day the period sheet shows picked, and the month its calendar
+ * opens on: the period's own start, but never before the journal's first
+ * day. "The whole journal" is counted from 2000 so it holds any journal, and
+ * the sheet opened over it showed January 2000 and "1 Jan – …" (2026-12-14,
+ * seen on "Your topics", which opens on the whole journal).
+ */
+export function sheetStart(period: Period, earliest: Date): Date {
+  const first = startOfDay(earliest);
+
+  return period.from < first ? first : period.from;
+}
+
+/**
  * A run of days as short as it reads: one day alone, a run inside one month
  * with the month said once ("10–11 Nov" in Ukrainian's order, "Nov 10–11"),
  * and both months only when it crosses one. The year only when it is not

@@ -7,7 +7,7 @@ import { AppText } from './AppText';
 import { moodOn, wroteOn, type EntryDays } from './entryDays';
 import { toneFor } from './emotionTone';
 import { ModalSheet, SheetClose } from './ModalSheet';
-import { daysLabel, type Period } from './periodLabel';
+import { daysLabel, sheetStart, type Period } from './periodLabel';
 import { useTheme } from '../theme/ThemeProvider';
 
 const COLUMNS = 7;
@@ -69,8 +69,8 @@ export function PeriodSheet(props: {
 }): React.JSX.Element {
   const theme = useTheme();
   const { t } = props;
-  const [month, setMonth] = useState(() => startOfMonth(props.period.from));
-  const [from, setFrom] = useState<Date | null>(props.period.from);
+  const [month, setMonth] = useState(() => startOfMonth(sheetStart(props.period, props.earliest)));
+  const [from, setFrom] = useState<Date | null>(() => sheetStart(props.period, props.earliest));
   const [to, setTo] = useState<Date | null>(addDays(props.period.to, -1));
 
   const pick = (day: Date): void => {
