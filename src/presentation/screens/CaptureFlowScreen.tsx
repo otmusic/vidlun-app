@@ -41,6 +41,8 @@ import { ProfileScreen, type BackupProgress } from './ProfileScreen';
 import { LegalScreen } from './LegalScreen';
 import { SubscriptionScreen } from './SubscriptionScreen';
 import { StatsScreen } from './StatsScreen';
+import { TopicScreen } from './TopicScreen';
+import { TopicsScreen } from './TopicsScreen';
 import { MonthScreen } from './MonthScreen';
 import { MonthsScreen } from './MonthsScreen';
 import { VocabularyScreen } from './VocabularyScreen';
@@ -341,6 +343,10 @@ function swipeBackFor(flow: CaptureFlow): (() => void) | null {
     case 'months':
     case 'vocabulary':
       return flow.openStats;
+    case 'topics':
+      return flow.closeTopics;
+    case 'topic':
+      return flow.closeTopicPage;
     case 'legal':
       return flow.openSubscription;
     case 'detail':
@@ -610,6 +616,7 @@ function Stage(
           onLaterWeek={flow.showLaterWeek}
           onOpenEmotionsOf={flow.showPeriod}
           onOpenMonths={flow.openMonths}
+          onOpenTopics={flow.openTopics}
           onOpenMonthOf={flow.openMonthOf}
           today={props.today}
           onOpenSubscription={flow.openSubscription}
@@ -646,6 +653,40 @@ function Stage(
           t={t}
           onBack={flow.openStats}
           onOpen={flow.openMonthOf}
+        />
+      );
+
+    case 'topics':
+      return flow.stage.counts === null ? (
+        <ProcessingScreen t={t} />
+      ) : (
+        <TopicsScreen
+          counts={flow.stage.counts}
+          locale={props.locale}
+          today={props.today}
+          earliest={flow.stage.earliest ?? flow.stage.counts.from}
+          entryDays={flow.stage.entryDays}
+          t={t}
+          onBack={flow.closeTopics}
+          onOpen={flow.openTopicPage}
+          onPeriodChange={flow.showTopicsPeriod}
+        />
+      );
+
+    case 'topic':
+      return flow.stage.page === null ? (
+        <ProcessingScreen t={t} />
+      ) : (
+        <TopicScreen
+          page={flow.stage.page}
+          locale={props.locale}
+          today={props.today}
+          earliest={flow.stage.from.earliest ?? flow.stage.page.from}
+          t={t}
+          onBack={flow.closeTopicPage}
+          onOpenTopic={flow.openTopicPage}
+          onOpenEntry={flow.openEntry}
+          onSeeAll={flow.openTopic}
         />
       );
 

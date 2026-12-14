@@ -17,7 +17,7 @@ import type { MoodChartView } from '@/domain/ports/ISettings';
 import type { Locale, Translate } from '@/i18n';
 
 import { AppText } from '../components/AppText';
-import { LockOverlay } from '../components/LockGlass';
+import { LockOverlay, lockLabel } from '../components/LockGlass';
 import { MoodWeekChart } from '../components/MoodWeekChart';
 import { RoundBack } from '../components/RoundBack';
 
@@ -26,7 +26,7 @@ import { useDrawnTop } from '../hooks/useDrawnTop';
 import { useTheme } from '../theme/ThemeProvider';
 import { emotionLabel, emotionTint } from '../components/emotionDisplay';
 import type { JournalFocus } from './journalFilter';
-import { monthsSection, topicsSection } from './weekTopics';
+import { monthsSection, quietLineKey, topicsSection } from './weekTopics';
 
 /** Room under the content for the tab bar that floats over it (owner's word, 2026-12-14). */
 const BOTTOM_ROOM = 118;
@@ -78,6 +78,8 @@ export function StatsScreen(props: {
   readonly onOpenEmotionsOf: (period: { readonly from: Date; readonly to: Date }) => void;
   /** Every past month, each written back (owner's word, 2026-10-06). */
   readonly onOpenMonths: () => void;
+  /** "Your topics", the whole journal's five, from the topics block's title. */
+  readonly onOpenTopics: () => void;
   /** The week's mood as bars or a line, remembered in the settings. */
   readonly chartView: MoodChartView;
   readonly onChartView: (view: MoodChartView) => void;
@@ -137,28 +139,44 @@ export function StatsScreen(props: {
         </View>
       )}
 
-      {view === null || view.week.entryCount === 0 ? null : (
+      {view === null ? null : (
         <>
           {/* The week's own prose went on 2026-10-01 (owner's word): the month
               says it, on home and the page behind its card. The entry count
-              under the chart went the same day. */}
-          <Pattern
-            view={view}
-            locale={props.locale}
-            t={t}
-            onOpenSubscription={props.onOpenSubscription}
-            onOpenEntries={props.onOpenEntries}
-          />
-          {topicsSection(view) === 'open' ? (
-            <Themes themes={view.themes} locale={props.locale} t={t} />
-          ) : topicsSection(view) === 'locked' ? (
+              under the chart went the same day. A quiet week has no pattern
+              to tell. */}
+          {view.week.entryCount === 0 ? null : (
+            <Pattern
+              view={view}
+              locale={props.locale}
+              t={t}
+              onOpenSubscription={props.onOpenSubscription}
+              onOpenEntries={props.onOpenEntries}
+            />
+          )}
+          {/*
+            * The topics and the emotions stay in a quiet week too (owner's
+            * word, 2026-12-14), each saying the chart's line, so the page keeps
+            * its shape and what sits behind their titles is still one tap away.
+            * "Your topics" is a paid part, as the topics are.
+            */}
+          {topicsSection(view) === 'locked' ? (
             <TopicsLocked t={t} onOpenSubscription={props.onOpenSubscription} />
-          ) : null}
+          ) : (
+            <Themes
+              themes={view.themes}
+              locale={props.locale}
+              t={t}
+              quietLine={t(quietLineKey('topics', { entryCount: view.week.entryCount, weeksBack: view.weeksBack }))}
+              onOpen={view.hasNarrativeAccess ? props.onOpenTopics : undefined}
+            />
+          )}
           <WeekEmotions
             emotions={view.emotions}
             vocabulary={props.vocabulary}
             locale={props.locale}
             t={t}
+            quietLine={t(quietLineKey('emotions', { entryCount: view.week.entryCount, weeksBack: view.weeksBack }))}
             onOpen={() => {
               props.onOpenEmotionsOf({ from: view.week.weekStart, to: view.week.weekEnd });
             }}
@@ -345,7 +363,7 @@ function Pattern(props: {
          */
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={props.t('subs.patternLocked')}
+          accessibilityLabel={lockLabel(props.t)}
           onPress={props.onOpenSubscription}
           style={{
             // Out to the card's edges, so the glass reads as the card's lower
@@ -375,7 +393,7 @@ function Pattern(props: {
               />
             ))}
           </View>
-          <LockOverlay label={props.t('subs.patternLocked')} />
+          <LockOverlay t={props.t} />
         </Pressable>
       )}
     </View>
@@ -556,6 +574,19 @@ function Block(props: {
   );
 }
 
+/**
+ * What a quiet block says in place of its rows (owner's word, 2026-12-14):
+ * one line, set as the mood chart sets its own, and nothing under it. Grey
+ * shapes under glass stood here for an evening and read as hidden values.
+ */
+function QuietLine(props: { readonly line: string }): React.JSX.Element {
+  return (
+    <AppText variant="body" color="inkSoft" align="center" style={{ paddingVertical: 8 }}>
+      {props.line}
+    </AppText>
+  );
+}
+
 /** A topic or a made-up shape of one: an outlined pill, as topics are on the journal's cards. */
 function Chip(props: { readonly children: React.ReactNode; readonly label?: string }): React.JSX.Element {
   const theme = useTheme();
@@ -581,10 +612,10 @@ function Chip(props: { readonly children: React.ReactNode; readonly label?: stri
 }
 
 /**
- * What the topics block looks like unpaid: the paid block's chips under
- * frosted glass, with a lock and the way in over them, so the block says
- * plainly that a subscription opens it (owner's word, 2026-10-23). The title
- * stays readable; only what is behind it is hidden.
+ * What the topics block looks like unpaid: the paid block's chips washed
+ * out under the lock's veil, with the line and the way in over them, so the
+ * block says plainly that a subscription opens it (owner's word,
+ * 2026-10-23). The title stays readable; only what is behind it is hidden.
  */
 function TopicsLocked(props: {
   readonly t: Translate;
@@ -596,7 +627,7 @@ function TopicsLocked(props: {
     <Block title={props.t('stats.topicsTitle')}>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={props.t('stats.readAll')}
+        accessibilityLabel={lockLabel(props.t)}
         onPress={props.onOpenSubscription}
         style={{ minHeight: 108, borderRadius: 14, overflow: 'hidden', justifyContent: 'center' }}
       >
@@ -607,11 +638,11 @@ function TopicsLocked(props: {
         >
           {LOCKED_CHIPS.map((width) => (
             <Chip key={width}>
-              <View style={{ width: width - 28, height: 11, borderRadius: 6, backgroundColor: theme.palette.skeleton }} />
+              <View style={{ width: width - 28, height: 11, borderRadius: 6, backgroundColor: theme.palette.inkFaint, opacity: 0.45 }} />
             </Chip>
           ))}
         </View>
-        <LockOverlay label={props.t('stats.readAll')} />
+        <LockOverlay t={props.t} />
       </Pressable>
     </Block>
   );
@@ -641,19 +672,29 @@ function Bulb(props: { readonly colour: string }): React.JSX.Element {
 /**
  * What the week was about, as chips with a count each (owner's word,
  * 2026-12-14; a ring and its legend before). The words are the person's own
- * tags, so they are written as said.
+ * tags, so they are written as said. A week without topics keeps the block
+ * with a line in place of the chips (owner's word, 2026-12-14), and the
+ * title leads to "Your topics" either way.
  */
 function Themes(props: {
   readonly themes: readonly Theme[];
   readonly locale: Locale;
   readonly t: Translate;
-}): React.JSX.Element | null {
+  /** Said in place of the chips when the week has no topics. */
+  readonly quietLine: string;
+  /** "Your topics"; absent without the subscription, which they are part of. */
+  readonly onOpen: (() => void) | undefined;
+}): React.JSX.Element {
   if (props.themes.length === 0) {
-    return null;
+    return (
+      <Block title={props.t('stats.topicsTitle')} onOpen={props.onOpen}>
+        <QuietLine line={props.quietLine} />
+      </Block>
+    );
   }
 
   return (
-    <Block title={props.t('stats.topicsTitle')}>
+    <Block title={props.t('stats.topicsTitle')} onOpen={props.onOpen}>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
         {props.themes.map((each) => (
           <Chip
@@ -674,20 +715,28 @@ function Themes(props: {
 /**
  * The week's emotions as rows with a bar each, measured against the most
  * frequent one (owner's word, 2026-12-14), in each emotion's own colour, as
- * "Your emotions" draws them. Its title leads to that screen.
+ * "Your emotions" draws them. Its title leads to that screen. A week without
+ * emotions keeps the block with a line in place of the rows (owner's word,
+ * 2026-12-14).
  */
 function WeekEmotions(props: {
   readonly emotions: readonly EmotionCount[];
   readonly vocabulary: EmotionVocabulary;
   readonly locale: Locale;
   readonly t: Translate;
+  /** Said in place of the rows when the week has no emotions. */
+  readonly quietLine: string;
   readonly onOpen: () => void;
-}): React.JSX.Element | null {
+}): React.JSX.Element {
   const theme = useTheme();
   const most = props.emotions[0]?.count ?? 0;
 
   if (most === 0) {
-    return null;
+    return (
+      <Block title={props.t('stats.emotionsTitle')} onOpen={props.onOpen}>
+        <QuietLine line={props.quietLine} />
+      </Block>
+    );
   }
 
   return (
@@ -726,7 +775,7 @@ function WeekEmotions(props: {
   );
 }
 
-/** The newest months the block shows; the rest are one tap away, behind its title. */
+/** The newest months the block shows; the rest are one tap away, behind "Show all" under them. */
 const MONTHS_SHOWN = 2;
 
 /** The mood band's order, the highest first, as the drawing reads it left to right. */
@@ -741,8 +790,11 @@ const BAND = [
 /**
  * "Your months" as a block under the week (owner's word, 2026-12-14): the
  * newest finished months, each with its entries and a band of how its moods
- * were shared out. The title leads to every month, a row to that month's
- * page, which without the subscription is the plans, as from home's card.
+ * were shared out. A row leads to that month's page, which without the
+ * subscription is the plans, as from home's card. With more months than
+ * the block shows, a "Show all" pill on a rule under them leads to every
+ * month (owner's word, 2026-12-14, variant D on the Vidlun 1.11 canvas);
+ * the title leads nowhere, so there is one way to the list, not two.
  */
 function Months(props: {
   readonly section: 'open' | 'locked' | 'empty';
@@ -771,7 +823,7 @@ function Months(props: {
   }
 
   return (
-    <Block title={t('months.title')} onOpen={props.onOpenAll} gap={8}>
+    <Block title={t('months.title')} gap={8}>
       <View>
         {props.months.slice(0, MONTHS_SHOWN).map((month) => (
           <MonthRow
@@ -784,7 +836,40 @@ function Months(props: {
           />
         ))}
       </View>
+      {props.months.length > MONTHS_SHOWN ? <ShowAll t={t} onPress={props.onOpenAll} /> : null}
     </Block>
+  );
+}
+
+/** A pill on a rule, under the months the block shows, leading to all of them. */
+function ShowAll(props: { readonly t: Translate; readonly onPress: () => void }): React.JSX.Element {
+  const theme = useTheme();
+  const rule = { flex: 1, height: 1, backgroundColor: theme.palette.line };
+
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingTop: 6 }}>
+      <View style={rule} />
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={props.t('months.showAllLabel')}
+        onPress={props.onPress}
+        style={({ pressed }) => ({
+          minHeight: 44,
+          justifyContent: 'center',
+          borderRadius: theme.radii.pill,
+          borderWidth: 1,
+          borderColor: theme.palette.line,
+          backgroundColor: pressed ? theme.palette.lineSoft : theme.palette.paper,
+          paddingHorizontal: 18,
+          flexShrink: 1,
+        })}
+      >
+        <AppText variant="body" style={{ textAlign: 'center' }}>
+          {props.t('months.showAll')}
+        </AppText>
+      </Pressable>
+      <View style={rule} />
+    </View>
   );
 }
 
@@ -799,8 +884,8 @@ const LOCKED_MONTHS = [
 
 /**
  * The months block unpaid (owner's word, 2026-12-14): the title stays
- * readable, the rows sit under frosted glass with the lock and the way in,
- * as the topics do. The months are a paid part, and so was every month's
+ * readable, the rows sit washed out under the lock's veil with the line and
+ * the way in, as the topics do. The months are a paid part, and so was every month's
  * page behind them.
  */
 function MonthsLocked(props: { readonly t: Translate; readonly onOpenSubscription: () => void }): React.JSX.Element {
@@ -810,7 +895,7 @@ function MonthsLocked(props: { readonly t: Translate; readonly onOpenSubscriptio
     <Block title={props.t('months.title')} gap={8}>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={props.t('subs.monthsLocked')}
+        accessibilityLabel={lockLabel(props.t)}
         onPress={props.onOpenSubscription}
         style={{ minHeight: 120, borderRadius: 14, overflow: 'hidden', justifyContent: 'center' }}
       >
@@ -821,8 +906,8 @@ function MonthsLocked(props: { readonly t: Translate; readonly onOpenSubscriptio
               style={{ gap: 10, paddingVertical: 12, borderTopWidth: 1, borderTopColor: theme.palette.lineSoft }}
             >
               <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                <View style={{ width: month.name, height: 11, borderRadius: 6, backgroundColor: theme.palette.skeleton }} />
-                <View style={{ width: month.count, height: 11, borderRadius: 6, backgroundColor: theme.palette.skeleton }} />
+                <View style={{ width: month.name, height: 11, borderRadius: 6, backgroundColor: theme.palette.inkFaint, opacity: 0.45 }} />
+                <View style={{ width: month.count, height: 11, borderRadius: 6, backgroundColor: theme.palette.inkFaint, opacity: 0.45 }} />
               </View>
               <View style={{ flexDirection: 'row', height: 8, gap: 2, borderRadius: 4, overflow: 'hidden' }}>
                 {BAND.map((band, at) => (
@@ -835,7 +920,7 @@ function MonthsLocked(props: { readonly t: Translate; readonly onOpenSubscriptio
             </View>
           ))}
         </View>
-        <LockOverlay label={props.t('subs.monthsLocked')} />
+        <LockOverlay t={props.t} veil={0.86} />
       </Pressable>
     </Block>
   );

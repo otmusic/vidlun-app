@@ -2,50 +2,65 @@ import { BlurView } from 'expo-blur';
 import { StyleSheet, View } from 'react-native';
 
 import { AppText } from './AppText';
-import { Icon, ICON_SIZE } from './Icon';
 import { useTheme } from '../theme/ThemeProvider';
+import { fonts } from '../theme/tokens';
+import type { Translate } from '@/i18n';
 
 /**
  * What stands over a paid part of the app for someone without a
- * subscription (owner's word, 2026-10-23): frosted glass over the shape of
- * the thing, a veil of the card's own paper so the words read against
- * something quiet, and a lock with the way in. The parent clips it and
- * takes the tap.
+ * subscription (owner's word, 2026-10-23): the shape of the thing washed out
+ * under a veil of the card's own paper, a breath of blur so nothing behind
+ * it reads as text, and a line saying it comes with the subscription, with
+ * the way in under it. The parent clips it and takes the tap.
+ *
+ * Faded rather than frosted, and words rather than a lock, since 2026-12-14
+ * (owner's word, after a screenshot of another journal's paid charts): under
+ * heavy frost the shapes melted into a grey cloud that said nothing about
+ * what the subscription opens; washed out, they still look like a chart or a
+ * row of topics.
  */
-export function LockOverlay(props: { readonly label: string }): React.JSX.Element {
+export function LockOverlay(props: {
+  readonly t: Translate;
+  /**
+   * How much of the paper lies over the shapes. Heavier over colour: the
+   * months' mood bands ran into the line set over them (owner's word,
+   * 2026-12-14).
+   */
+  readonly veil?: number;
+}): React.JSX.Element {
   const theme = useTheme();
 
   return (
     <>
       <BlurView
-        intensity={theme.isDark ? 34 : 30}
+        intensity={theme.isDark ? 8 : 6}
         tint={theme.isDark ? 'dark' : 'light'}
         style={StyleSheet.absoluteFill}
       />
       <View
-        style={[StyleSheet.absoluteFill, { backgroundColor: theme.palette.paper, opacity: 0.3 }]}
+        style={[StyleSheet.absoluteFill, { backgroundColor: theme.palette.paper, opacity: props.veil ?? 0.72 }]}
       />
       <View
-        style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center', gap: 12 }]}
+        style={[
+          StyleSheet.absoluteFill,
+          { alignItems: 'center', justifyContent: 'center', gap: 8, paddingHorizontal: 16 },
+        ]}
       >
-        <View
-          style={{
-            width: 44,
-            height: 44,
-            borderRadius: 44,
-            backgroundColor: theme.palette.solid,
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          <Icon name="lock" size={ICON_SIZE.inline} color="onSolid" />
-        </View>
-        <AppText variant="body" color="accentInk">
-          {props.label} ›
+        {/* Semibold, both: over the veil the regular weight read as faint as the shapes under it. */}
+        <AppText variant="body" align="center" style={{ fontFamily: fonts.strong }}>
+          {props.t('subs.lockedLine')}
+        </AppText>
+        <AppText variant="label" color="accentInk" align="center" style={{ fontFamily: fonts.strong }}>
+          {props.t('subs.learnMore')}
         </AppText>
       </View>
     </>
   );
+}
+
+/** What a screen reader says for a locked block, which is one button. */
+export function lockLabel(t: Translate): string {
+  return `${t('subs.lockedLine')}. ${t('subs.learnMore')}`;
 }
 
 /** How long the line stands, picked by the entry's id so the cards do not all look alike. */

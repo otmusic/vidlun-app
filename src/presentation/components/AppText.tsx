@@ -11,6 +11,12 @@ export interface AppTextProps {
   readonly numberOfLines?: number;
   /** Overrides the style's own Dynamic Type cap where a component is tighter still. */
   readonly maxScale?: number;
+  /**
+   * The smallest the text may shrink to, as a share of its size, so one line
+   * fits its box whole instead of ending in an ellipsis. Only with
+   * `numberOfLines`; a tile's name, never a sentence.
+   */
+  readonly shrinkTo?: number;
   readonly style?: StyleProp<TextStyle>;
   readonly children: React.ReactNode;
 }
@@ -22,6 +28,8 @@ export function AppText(props: AppTextProps): React.JSX.Element {
   return (
     <Text
       numberOfLines={props.numberOfLines}
+      adjustsFontSizeToFit={props.shrinkTo !== undefined}
+      minimumFontScale={props.shrinkTo}
       maxFontSizeMultiplier={props.maxScale ?? typeScaleCap[variant]}
       style={[
         theme.type[variant],

@@ -1,5 +1,4 @@
-import { useState } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 
 import type { EmotionCount, VocabularyGrowth } from '@/application/use-cases/GetVocabularyGrowth';
 import type { EmotionVocabulary } from '@/domain/entities/EmotionVocabulary';
@@ -7,8 +6,8 @@ import { type Locale, type Translate } from '@/i18n';
 
 import { AppText } from '../components/AppText';
 import type { EntryDays } from '../components/entryDays';
-import { PeriodSheet } from '../components/PeriodSheet';
-import { periodLabel, type Period } from '../components/periodLabel';
+import { PeriodTitle } from '../components/PeriodTitle';
+import type { Period } from '../components/periodLabel';
 import { RoundBack } from '../components/RoundBack';
 import { useDrawnSides } from '../hooks/useDrawnSides';
 import { useDrawnTop } from '../hooks/useDrawnTop';
@@ -40,7 +39,6 @@ export function VocabularyScreen(props: {
   const theme = useTheme();
   const top = useDrawnTop(70);
   const sides = useDrawnSides();
-  const [pickingPeriod, setPickingPeriod] = useState(false);
   const { growth, t } = props;
 
   const label = (id: string): string => emotionLabel(id, t);
@@ -55,58 +53,17 @@ export function VocabularyScreen(props: {
     >
       {/* Back to the week, which is where this screen is reached from. */}
       <RoundBack t={t} onPress={props.onSeeWeek} />
-      <View
-        style={{
-          flexDirection: 'row',
-          alignItems: 'flex-start',
-          justifyContent: 'space-between',
-          gap: 14,
-          marginBottom: 6,
-        }}
-      >
-        {/* Shrinks before the pill moves: the title may wrap, the margin may not. */}
-        <AppText variant="display" style={{ flexShrink: 1 }}>
-          {t('dict.title')}
-        </AppText>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t('dict.rangeTitle')}
-          onPress={() => {
-            setPickingPeriod(true);
-          }}
-          style={{
-            borderWidth: 1,
-            borderColor: theme.palette.line,
-            backgroundColor: theme.palette.paper,
-            borderRadius: 999,
-            height: 40,
-            paddingHorizontal: 14,
-            justifyContent: 'center',
-          }}
-        >
-          <AppText variant="secondary">
-            {periodLabel(growth, props.locale, { earliest: props.earliest, today: props.today })}
-          </AppText>
-        </Pressable>
-      </View>
-      <Frequencies counts={growth.counts} label={label} colourOf={colourOf} t={t} />
-
-      <PeriodSheet
-        open={pickingPeriod}
+      <PeriodTitle
+        title={t('dict.title')}
         period={{ from: growth.from, to: growth.to }}
+        locale={props.locale}
         today={props.today}
         earliest={props.earliest}
         entryDays={props.entryDays}
-        locale={props.locale}
         t={t}
-        onApply={(period) => {
-          setPickingPeriod(false);
-          props.onPeriodChange(period);
-        }}
-        onClose={() => {
-          setPickingPeriod(false);
-        }}
+        onPeriodChange={props.onPeriodChange}
       />
+      <Frequencies counts={growth.counts} label={label} colourOf={colourOf} t={t} />
     </ScrollView>
   );
 }

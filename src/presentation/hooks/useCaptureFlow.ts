@@ -15,6 +15,8 @@ import type { GetWeekNeighbours } from '@/application/use-cases/GetWeekNeighbour
 import type { FindMoodPatterns } from '@/application/use-cases/FindMoodPatterns';
 import type { GetWeekEmotions } from '@/application/use-cases/GetWeekEmotions';
 import type { GetWeekThemes } from '@/application/use-cases/GetWeekThemes';
+import type { GetTopicCounts, TopicCounts } from '@/application/use-cases/GetTopicCounts';
+import type { GetTopicPage, TopicPage } from '@/application/use-cases/GetTopicPage';
 import type { DeleteEntry, DeletedEntry } from '@/application/use-cases/DeleteEntry';
 import type { FindRecordedEntries } from '@/application/use-cases/FindRecordedEntries';
 import type { FindRecording } from '@/application/use-cases/FindRecording';
@@ -152,6 +154,36 @@ export interface MonthStage {
   readonly voice: MonthVoice | null;
 }
 
+/**
+ * "Your topics": every topic of a period, the whole journal first, behind
+ * the week's topics block (owner's word, 2026-12-14). Built as "Your
+ * emotions" is, with the same period sheet, and drawn as a mosaic.
+ */
+export interface TopicsStage {
+  readonly kind: 'topics';
+  /** The week it was opened from, which its back returns to. */
+  readonly weeksBack: number;
+  /** Null while counted. */
+  readonly counts: TopicCounts | null;
+  /** The oldest entry there is, so the calendar offers nothing emptier. */
+  readonly earliest: Date | null;
+  /** Local midnights of the days with entries, dotted on the calendar. */
+  readonly entryDays: EntryDays;
+}
+
+/**
+ * One topic's page, opened from a tile of "Your topics" (owner's pick,
+ * 2026-12-14). `from` is "Your topics" as it stood, which its back returns
+ * to and whose period the page counts.
+ */
+export interface TopicStage {
+  readonly kind: 'topic';
+  readonly tag: string;
+  readonly from: TopicsStage;
+  /** Null while read. */
+  readonly page: TopicPage | null;
+}
+
 export type CaptureStage =
   | { readonly kind: 'idle' }
   | { readonly kind: 'recording' }
@@ -237,6 +269,8 @@ export type CaptureStage =
   | MonthStage
   /** Every past month with something to read, behind the statistics screen. Null while counted. */
   | { readonly kind: 'months'; readonly months: readonly PastMonth[] | null }
+  | TopicsStage
+  | TopicStage
   /** The other half of the insights screen, and its own screen in the drawing. */
   | {
       readonly kind: 'vocabulary';
@@ -256,9 +290,10 @@ export type CaptureStage =
       readonly from: 'idle' | 'history';
       /**
        * The month it was opened from, as it stood, when it was opened from
-       * the month heard in its own voice: closing goes back there instead.
+       * the month heard in its own voice, or the topic's page it was opened
+       * from: closing goes back there instead.
        */
-      readonly backTo: MonthStage | null;
+      readonly backTo: MonthStage | TopicStage | null;
       readonly entry: MoodEntry;
       /** Null while it is being looked up, and if there is none. */
       readonly recordingUri: string | null;
@@ -341,6 +376,8 @@ export interface CaptureDependencies {
   readonly composeMonthVoice: ComposeMonthVoice;
   readonly getPastMonths: GetPastMonths;
   readonly getWeekThemes: GetWeekThemes;
+  readonly getTopicCounts: GetTopicCounts;
+  readonly getTopicPage: GetTopicPage;
   readonly getWeekEmotions: GetWeekEmotions;
   readonly findMoodPatterns: FindMoodPatterns;
   readonly getVocabularyGrowth: GetVocabularyGrowth;
@@ -532,6 +569,16 @@ export interface CaptureFlow {
   readonly openMonth: () => void;
   /** Every past month, from the statistics screen. */
   readonly openMonths: () => void;
+  /** "Your topics", from the week's topics block; the plans without access to them. */
+  readonly openTopics: () => void;
+  /** Its back: the week it was opened from. */
+  readonly closeTopics: () => void;
+  /** Re-counts the topics over a period the person picked. */
+  readonly showTopicsPeriod: (period: { readonly from: Date; readonly to: Date }) => void;
+  /** A tile of "Your topics", or a topic beside the one open: its own page. */
+  readonly openTopicPage: (tag: string) => void;
+  /** The topic page's back: "Your topics" as it was left. */
+  readonly closeTopicPage: () => void;
   /** One month from that list: its page, or the plans without access to it. */
   readonly openMonthOf: (monthStart: Date) => void;
   /** The month page's back: to the list when it was opened there, home otherwise. */
@@ -1685,6 +1732,92 @@ export function useCaptureFlow(dependencies: CaptureDependencies): CaptureFlow {
       });
   }, [dependencies.getPastMonths, fail]);
 
+  const loadTopics = useCallback(
+    (weeksBack: number, period?: { readonly from: Date; readonly to: Date }) => {
+      setStage((current) =>
+        current.kind === 'topics'
+          ? { ...current, counts: null }
+          : { kind: 'topics', weeksBack, counts: null, earliest: null, entryDays: new Map<number, number | null>() },
+      );
+
+      void Promise.all([dependencies.getTopicCounts.execute(period ?? {}), dependencies.getHistory.execute()])
+        .then(([counts, history]) => {
+          // The start of that day, for the same reason "Your emotions" takes it.
+          const first = history.at(-1)?.entries.at(-1)?.createdAt ?? counts.to;
+          const oldest = new Date(first.getFullYear(), first.getMonth(), first.getDate());
+
+          setStage((current) =>
+            current.kind === 'topics'
+              ? { ...current, counts, earliest: oldest, entryDays: entryDays(history) }
+              : current,
+          );
+        })
+        .catch((error: unknown) => {
+          fail(error, { kind: 'idle' });
+        });
+    },
+    [dependencies.getHistory, dependencies.getTopicCounts, fail],
+  );
+
+  const openTopics = useCallback(() => {
+    if (!dependencies.hasNarrativeAccess) {
+      openSubscription();
+
+      return;
+    }
+
+    loadTopics(stage.kind === 'stats' ? stage.weeksBack : 0);
+  }, [dependencies.hasNarrativeAccess, loadTopics, openSubscription, stage]);
+
+  /**
+   * A topic's page over the period "Your topics" was counting. The counts are
+   * read again with it, so going back after an entry was deleted on the way
+   * shows the tiles as they are now. A page already open for the topic stays
+   * on screen while it is read again.
+   */
+  const loadTopicPage = useCallback(
+    (tag: string, from: TopicsStage) => {
+      const counted = from.counts;
+
+      if (counted === null) {
+        return;
+      }
+
+      const period = { from: counted.from, to: counted.to };
+
+      setStage((current) =>
+        current.kind === 'topic' && current.tag === tag ? current : { kind: 'topic', tag, from, page: null },
+      );
+
+      void Promise.all([
+        dependencies.getTopicPage.execute({ tag, ...period }),
+        dependencies.getTopicCounts.execute(period),
+      ])
+        .then(([page, counts]) => {
+          setStage((current) =>
+            current.kind === 'topic' && current.tag === tag
+              ? { ...current, page, from: { ...current.from, counts } }
+              : current,
+          );
+        })
+        .catch((error: unknown) => {
+          fail(error, from);
+        });
+    },
+    [dependencies.getTopicCounts, dependencies.getTopicPage, fail],
+  );
+
+  const openTopicPage = useCallback(
+    (tag: string) => {
+      const from = stage.kind === 'topics' ? stage : stage.kind === 'topic' ? stage.from : null;
+
+      if (from !== null) {
+        loadTopicPage(tag, from);
+      }
+    },
+    [loadTopicPage, stage],
+  );
+
   const loadVocabulary = useCallback(
     (period?: { readonly from: Date; readonly to: Date }) => {
       setStage((current) =>
@@ -1978,7 +2111,7 @@ export function useCaptureFlow(dependencies: CaptureDependencies): CaptureFlow {
           speech: null,
           voice: null,
           from: current.kind === 'history' ? 'history' : 'idle',
-          backTo: current.kind === 'month' ? current : null,
+          backTo: current.kind === 'month' || current.kind === 'topic' ? current : null,
           found: query === null ? null : (found ?? null),
           playFromMs: null,
         }));
@@ -2192,6 +2325,20 @@ export function useCaptureFlow(dependencies: CaptureDependencies): CaptureFlow {
     openSubscription,
     openMonth,
     openMonths,
+    openTopics,
+    closeTopics: useCallback(() => {
+      loadStats(stage.kind === 'topics' ? stage.weeksBack : 0);
+    }, [loadStats, stage]),
+    openTopicPage,
+    closeTopicPage: useCallback(() => {
+      setStage((current) => (current.kind === 'topic' ? current.from : current));
+    }, []),
+    showTopicsPeriod: useCallback(
+      (period: { readonly from: Date; readonly to: Date }) => {
+        loadTopics(stage.kind === 'topics' ? stage.weeksBack : 0, period);
+      },
+      [loadTopics, stage],
+    ),
     openMonthOf: useCallback(
       (monthStart: Date) => {
         showMonth(monthStart, 'months');
@@ -2323,8 +2470,9 @@ export function useCaptureFlow(dependencies: CaptureDependencies): CaptureFlow {
 
         // A card opened from the month's voice goes back to the month, which
         // is heard again without the entry.
-        const backToMonth = stage.kind === 'detail' && stage.entry.id === id ? stage.backTo : null;
-        const monthStart = backToMonth?.month?.monthStart ?? null;
+        const backTo = stage.kind === 'detail' && stage.entry.id === id ? stage.backTo : null;
+        const monthStart = backTo?.kind === 'month' ? (backTo.month?.monthStart ?? null) : null;
+        const topicPage = backTo?.kind === 'topic' ? backTo : null;
 
         // Reloading rather than dropping the row locally: the streak is
         // counted from what is stored, and it may have just changed. History
@@ -2344,8 +2492,17 @@ export function useCaptureFlow(dependencies: CaptureDependencies): CaptureFlow {
                 return current;
               }
 
-              return current.backTo === null ? { kind: current.from } : { ...current.backTo, voice: null };
+              if (current.backTo === null) {
+                return { kind: current.from };
+              }
+
+              return current.backTo.kind === 'month' ? { ...current.backTo, voice: null } : current.backTo;
             });
+
+            // The topic's page it goes back to is read again without the entry.
+            if (topicPage !== null) {
+              loadTopicPage(topicPage.tag, topicPage.from);
+            }
 
             if (monthStart !== null) {
               const voice = await dependencies.getMonthVoice.execute(monthStart).catch(() => null);
@@ -2361,7 +2518,7 @@ export function useCaptureFlow(dependencies: CaptureDependencies): CaptureFlow {
           })
           .catch(fail);
       },
-      [dependencies.deleteEntry, dependencies.getMonthVoice, refreshAfterDelete, fail, stage],
+      [dependencies.deleteEntry, dependencies.getMonthVoice, loadTopicPage, refreshAfterDelete, fail, stage],
     ),
     undoable,
     undoDelete: useCallback(() => {

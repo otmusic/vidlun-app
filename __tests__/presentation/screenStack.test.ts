@@ -1,6 +1,6 @@
 import { MoodEntry } from '@/domain/entities/MoodEntry';
 import { Confidence } from '@/domain/value-objects/Confidence';
-import type { CaptureStage, MonthStage, TurnStage } from '@/presentation/hooks/useCaptureFlow';
+import type { CaptureStage, MonthStage, TopicStage, TopicsStage, TurnStage } from '@/presentation/hooks/useCaptureFlow';
 import { backKeyOf, nextStack, screenKeyOf } from '@/presentation/screens/screenStack';
 
 function entry(id: string): MoodEntry {
@@ -19,7 +19,7 @@ function entry(id: string): MoodEntry {
 function detail(
   id: string,
   from: 'idle' | 'history' = 'history',
-  backTo: MonthStage | null = null,
+  backTo: MonthStage | TopicStage | null = null,
 ): Extract<CaptureStage, { kind: 'detail' }> {
   return {
     kind: 'detail',
@@ -133,5 +133,38 @@ describe('where a screen goes back to', () => {
     expect(backKeyOf(detail('a', 'history'))).toBe('history');
     expect(backKeyOf(detail('a', 'idle'))).toBe('idle');
     expect(backKeyOf({ kind: 'history' })).toBeNull();
+  });
+
+  it('keeps the week under "Your topics", which goes back to it', () => {
+    const week: CaptureStage = { kind: 'stats', weeksBack: 0, view: null };
+    const topics: CaptureStage = {
+      kind: 'topics',
+      weeksBack: 0,
+      counts: null,
+      earliest: null,
+      entryDays: new Map<number, number | null>(),
+    };
+
+    expect(backKeyOf(topics)).toBe('stats');
+    expect(keys(nextStack([HOME, week], topics))).toEqual(['idle', 'stats', 'topics']);
+  });
+
+  it('keeps "Your topics" under a topic\'s page, and the page under an entry opened from it', () => {
+    const week: CaptureStage = { kind: 'stats', weeksBack: 0, view: null };
+    const topics: TopicsStage = {
+      kind: 'topics',
+      weeksBack: 0,
+      counts: null,
+      earliest: null,
+      entryDays: new Map<number, number | null>(),
+    };
+    const topic: TopicStage = { kind: 'topic', tag: 'work', from: topics, page: null };
+    const card = detail('a', 'idle', topic);
+
+    expect(backKeyOf(topic)).toBe('topics');
+    expect(backKeyOf(card)).toBe('topic');
+    expect(keys(nextStack([week, topics], topic))).toEqual(['stats', 'topics', 'topic']);
+    expect(keys(nextStack([week, topics, topic], card))).toEqual(['topics', 'topic', 'detail:a']);
+    expect(keys(nextStack([week, topics, topic], topics))).toEqual(['stats', 'topics']);
   });
 });

@@ -23,6 +23,8 @@ import { GetWeekSummary } from '../application/use-cases/GetWeekSummary';
 import { GetWeekNeighbours } from '../application/use-cases/GetWeekNeighbours';
 import { GetWeekEmotions } from '../application/use-cases/GetWeekEmotions';
 import { GetWeekThemes } from '../application/use-cases/GetWeekThemes';
+import { GetTopicCounts } from '../application/use-cases/GetTopicCounts';
+import { GetTopicPage } from '../application/use-cases/GetTopicPage';
 import { DeleteEntry } from '../application/use-cases/DeleteEntry';
 import { KnownTopics } from '../application/use-cases/KnownTopics';
 import { FindRecordedEntries } from '../application/use-cases/FindRecordedEntries';
@@ -179,6 +181,8 @@ export interface Container {
   readonly composeMonthVoice: ComposeMonthVoice;
   readonly getPastMonths: GetPastMonths;
   readonly getWeekThemes: GetWeekThemes;
+  readonly getTopicCounts: GetTopicCounts;
+  readonly getTopicPage: GetTopicPage;
   readonly getWeekEmotions: GetWeekEmotions;
   readonly findMoodPatterns: FindMoodPatterns;
   /** The rating request after three good entries running. */
@@ -436,6 +440,8 @@ export function createContainer(dependencies: ContainerDependencies): Container 
     composeMonthVoice: new ComposeMonthVoice(montage),
     getPastMonths: new GetPastMonths(repository, clock),
     getWeekThemes: new GetWeekThemes(repository),
+    getTopicCounts: new GetTopicCounts(repository, clock),
+    getTopicPage: new GetTopicPage(repository, clock),
     getWeekEmotions: new GetWeekEmotions(repository),
     findMoodPatterns: new FindMoodPatterns(repository),
     askForReview: new AskForReview(

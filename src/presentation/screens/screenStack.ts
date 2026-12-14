@@ -6,7 +6,7 @@ import type { CaptureStage } from '../hooks/useCaptureFlow';
  * Only screens that hold nothing playing: a month heard in its own voice, or
  * a card with its take, would go on sounding under the page above them.
  */
-const KEPT_UNDER: ReadonlySet<string> = new Set(['idle', 'history', 'stats', 'months', 'subscription']);
+const KEPT_UNDER: ReadonlySet<string> = new Set(['idle', 'history', 'stats', 'months', 'topics', 'topic', 'subscription']);
 
 /** How many screens are remembered under the top; only the one right under it is drawn. */
 const DEPTH = 3;
@@ -36,12 +36,15 @@ export function backKeyOf(stage: CaptureStage): string | null {
     case 'month':
       return stage.from;
     case 'months':
+    case 'topics':
     case 'vocabulary':
       return 'stats';
+    case 'topic':
+      return 'topics';
     case 'legal':
       return 'subscription';
     case 'detail':
-      return stage.backTo === null ? stage.from : 'month';
+      return stage.backTo === null ? stage.from : stage.backTo.kind;
     default:
       return null;
   }
