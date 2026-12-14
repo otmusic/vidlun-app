@@ -14,6 +14,7 @@ import { Icon } from '../components/Icon';
 import { ModalSheet, SheetClose } from '../components/ModalSheet';
 import { useDrawnSides } from '../hooks/useDrawnSides';
 import { useDrawnTop } from '../hooks/useDrawnTop';
+import { useLargeText } from '../hooks/useLargeText';
 import { useTheme } from '../theme/ThemeProvider';
 import { backupWhen } from './backupWhen';
 
@@ -101,6 +102,7 @@ export function ProfileScreen(props: {
   readonly onEnableLock: () => Promise<boolean>;
 }): React.JSX.Element {
   const theme = useTheme();
+  const large = useLargeText();
   const top = useDrawnTop(70);
   const sides = useDrawnSides();
   const { settings, t } = props;
@@ -316,10 +318,11 @@ export function ProfileScreen(props: {
         </AppText>
         <View
           style={{
-            flexDirection: 'row',
+            // A column of whole words at a large text size, not three halves of them.
+            flexDirection: large ? 'column' : 'row',
             gap: 4,
             padding: 4,
-            borderRadius: 999,
+            borderRadius: large ? 26 : 999,
             backgroundColor: theme.palette.lineSoft,
           }}
         >
@@ -336,7 +339,7 @@ export function ProfileScreen(props: {
                   props.onChange({ ...settings, locale });
                 }}
                 style={{
-                  flex: 1,
+                  flex: large ? undefined : 1,
                   alignItems: 'center',
                   paddingVertical: 12,
                   borderRadius: 999,
@@ -405,6 +408,7 @@ function Theme(props: {
   readonly onChange: (settings: Settings) => void;
 }): React.JSX.Element {
   const theme = useTheme();
+  const large = useLargeText();
   const { settings, t } = props;
 
   const hint = t(
@@ -436,10 +440,11 @@ function Theme(props: {
       </View>
       <View
         style={{
-          flexDirection: 'row',
+          // A column of whole words at a large text size, not three halves of them.
+          flexDirection: large ? 'column' : 'row',
           gap: 4,
           padding: 4,
-          borderRadius: 999,
+          borderRadius: large ? 26 : 999,
           backgroundColor: theme.palette.lineSoft,
         }}
       >
@@ -493,6 +498,7 @@ function Affirmations(props: {
   readonly onOpenSubscription: () => void;
 }): React.JSX.Element {
   const theme = useTheme();
+  const large = useLargeText();
   const { settings, t } = props;
   const on = settings.affirmationsOn;
   const frequency = affirmationFrequencyFor(settings.affirmationFrequency, props.readsAll);
@@ -515,10 +521,11 @@ function Affirmations(props: {
       {on ? (
         <View
           style={{
-            flexDirection: 'row',
+            // A column of whole words at a large text size, not three halves of them.
+            flexDirection: large ? 'column' : 'row',
             gap: 4,
             padding: 4,
-            borderRadius: 999,
+            borderRadius: large ? 26 : 999,
             backgroundColor: theme.palette.lineSoft,
             marginBottom: 18,
           }}
@@ -563,6 +570,7 @@ function Segment(props: {
   readonly glyph?: (colour: string) => React.ReactNode;
 }): React.JSX.Element {
   const theme = useTheme();
+  const large = useLargeText();
   const colour = props.chosen ? theme.palette.ink : theme.palette.inkSoft;
 
   return (
@@ -572,7 +580,7 @@ function Segment(props: {
       accessibilityState={{ selected: props.chosen }}
       onPress={props.onPress}
       style={{
-        flex: 1,
+        flex: large ? undefined : 1,
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'center',
@@ -726,18 +734,21 @@ function Row(props: {
   readonly children: React.ReactNode;
   readonly onPress?: () => void;
 }): React.JSX.Element {
+  // At a large text size the control goes under the words rather than
+  // squeezing them until a word breaks.
+  const large = useLargeText();
   const body = (
     <View
       style={{
-        flexDirection: 'row',
-        alignItems: 'center',
+        flexDirection: large ? 'column' : 'row',
+        alignItems: large ? 'flex-start' : 'center',
         justifyContent: 'space-between',
         gap: 14,
         minHeight: 52,
         paddingVertical: 17,
       }}
     >
-      <View style={{ flex: 1 }}>
+      <View style={large ? { alignSelf: 'stretch' } : { flex: 1 }}>
         <Heading title={props.title} hint={props.hint} />
       </View>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>{props.children}</View>

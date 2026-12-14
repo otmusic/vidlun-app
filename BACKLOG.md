@@ -1958,6 +1958,20 @@ asked for them in the app ("перенеси ці два блоки в дода�
   «Відкрити місяці ›», which opens the plans, as the topics do. Before any
   month has ended there is nothing to lock, so the line that months are to
   come shows to everyone (`monthsSection`).
+- **Large text, again** (owner's screenshots from an iPhone 14 Pro with the
+  text zoomed, the same day). Profile rows broke their names mid-word
+  («Нагадув|ання», «Відновит|и з копії») to leave room for the value or the
+  switch beside them, and the theme and language tracks broke «Системн|а»
+  and «Українськ|а». Reproduced on the 17e (390pt, like the 14 Pro's 393)
+  at `accessibility-extra-large`. `useLargeText` (fontScale 1.3 and up,
+  from the largest ordinary size) now stacks a row's control under its
+  words and turns each choice track into a column of whole words, as the
+  system's own settings do. On the stats, an emotion's count drops under
+  its name when the two do not fit («Задоволення» broke at the last
+  letter), and a quiet week's note grows the plot instead of running over
+  the day names and out of the card. At the default size nothing moves.
+  The onboarding, home and journal held at that size already (the
+  onboarding fix of 2026-11-02 is in those builds).
 
 ---
 

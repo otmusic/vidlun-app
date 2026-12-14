@@ -97,7 +97,10 @@ export function MoodWeekChart(props: {
         onLayout={(event) => {
           setWidth(event.nativeEvent.layout.width);
         }}
-        style={{ height: PLOT_HEIGHT }}
+        // At least the plot's height, and taller when a large text size makes
+        // the quiet week's note longer than the plot, so it never spills over
+        // the day names under it.
+        style={{ minHeight: PLOT_HEIGHT }}
       >
         {width === 0 ? null : (
           <Plot
@@ -362,7 +365,11 @@ function ViewToggle(props: {
   );
 }
 
-/** The quiet week, said over the empty plot, with a way to speak when it is this week. */
+/**
+ * The quiet week, said over the empty plot, with a way to speak when it is
+ * this week. It sits in the flow over the plot's absolute layers, so the plot
+ * grows with it.
+ */
 function Quiet(props: {
   readonly line: string;
   readonly onRecord: (() => void) | null;
@@ -371,15 +378,7 @@ function Quiet(props: {
   const theme = useTheme();
 
   return (
-    <View
-      style={{
-        position: 'absolute',
-        left: AXIS_WIDTH,
-        right: 0,
-        top: 18,
-        alignItems: 'center',
-      }}
-    >
+    <View style={{ paddingLeft: AXIS_WIDTH, paddingTop: 18, alignItems: 'center' }}>
       <View
         style={{
           backgroundColor: theme.palette.paper,
@@ -399,7 +398,7 @@ function Quiet(props: {
             onPress={props.onRecord}
             style={{ minHeight: 44, justifyContent: 'center' }}
           >
-            <AppText variant="label" color="accentInk">
+            <AppText variant="label" color="accentInk" align="center">
               {`${props.t('stats.recordNow')} ›`}
             </AppText>
           </Pressable>

@@ -699,7 +699,8 @@ function WeekEmotions(props: {
 
           return (
             <View key={id} accessible accessibilityLabel={`${label}: ${entries}`} style={{ gap: 6 }}>
-              <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12 }}>
+              {/* At a large text size the count drops under the name rather than breaking it mid-word. */}
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', columnGap: 12 }}>
                 <AppText variant="body" style={{ flexShrink: 1 }}>
                   {label}
                 </AppText>
@@ -866,7 +867,7 @@ function MonthRow(props: {
       }}
       style={{ gap: 8, paddingVertical: 10, borderTopWidth: 1, borderTopColor: theme.palette.lineSoft }}
     >
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12 }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', columnGap: 12 }}>
         <AppText variant="body" style={{ flexShrink: 1 }}>
           {title}
         </AppText>
