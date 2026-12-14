@@ -82,6 +82,9 @@ const TAB_FOR_STAGE: Partial<Record<CaptureFlow['stage']['kind'], Tab>> = {
   idle: 'home',
   history: 'journal',
   settings: 'me',
+  // The week's statistics open from home, so home is the tab they sit under
+  // (owner's word, 2026-12-14).
+  stats: 'home',
 };
 
 export function CaptureFlowScreen(props: CaptureFlowScreenProps): React.JSX.Element {
@@ -600,12 +603,19 @@ function Stage(
           onBack={flow.backHome}
           onEarlierWeek={flow.showEarlierWeek}
           onLaterWeek={flow.showLaterWeek}
-          onOpenVocabulary={flow.openVocabulary}
+          onOpenEmotionsOf={flow.showPeriod}
           onOpenMonths={flow.openMonths}
-          onOpenDay={flow.openHistory}
+          onOpenMonthOf={flow.openMonthOf}
+          today={props.today}
           onOpenSubscription={flow.openSubscription}
           onOpenEntries={flow.openJournalFocus}
           milestones={flow.milestones}
+          chartView={props.settings.moodChart}
+          onChartView={(moodChart) => {
+            props.onSettingsChange({ ...props.settings, moodChart });
+          }}
+          onRecord={flow.startRecording}
+          vocabulary={props.vocabulary}
         />
       );
 

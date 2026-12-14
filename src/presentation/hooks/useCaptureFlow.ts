@@ -13,6 +13,7 @@ import type {
 import type { GetWeekSummary } from '@/application/use-cases/GetWeekSummary';
 import type { GetWeekNeighbours } from '@/application/use-cases/GetWeekNeighbours';
 import type { FindMoodPatterns } from '@/application/use-cases/FindMoodPatterns';
+import type { GetWeekEmotions } from '@/application/use-cases/GetWeekEmotions';
 import type { GetWeekThemes } from '@/application/use-cases/GetWeekThemes';
 import type { DeleteEntry, DeletedEntry } from '@/application/use-cases/DeleteEntry';
 import type { FindRecordedEntries } from '@/application/use-cases/FindRecordedEntries';
@@ -340,6 +341,7 @@ export interface CaptureDependencies {
   readonly composeMonthVoice: ComposeMonthVoice;
   readonly getPastMonths: GetPastMonths;
   readonly getWeekThemes: GetWeekThemes;
+  readonly getWeekEmotions: GetWeekEmotions;
   readonly findMoodPatterns: FindMoodPatterns;
   readonly getVocabularyGrowth: GetVocabularyGrowth;
   readonly getMilestones: GetMilestones;
@@ -536,7 +538,6 @@ export interface CaptureFlow {
   readonly closeMonth: () => void;
   /** The month's takes joined into one file to play, in a mode. */
   readonly composeMonthVoice: (voice: MonthVoice, mode: MonthVoiceMode) => Promise<PlayableMonth | null>;
-  readonly openVocabulary: () => void;
   /** Re-counts the vocabulary over a period the person picked. */
   readonly showPeriod: (period: { readonly from: Date; readonly to: Date }) => void;
   /** One week further back, and one week forward again. Never past this week. */
@@ -1565,8 +1566,12 @@ export function useCaptureFlow(dependencies: CaptureDependencies): CaptureFlow {
       void dependencies.getWeekSummary
         .execute({ containing })
         .then(async (week) => {
-          const [themes, patterns, neighbours] = await Promise.all([
+          const [themes, emotions, patterns, neighbours, months] = await Promise.all([
             dependencies.getWeekThemes.execute({
+              weekStart: week.weekStart,
+              weekEnd: week.weekEnd,
+            }),
+            dependencies.getWeekEmotions.execute({
               weekStart: week.weekStart,
               weekEnd: week.weekEnd,
             }),
@@ -1582,6 +1587,8 @@ export function useCaptureFlow(dependencies: CaptureDependencies): CaptureFlow {
              * journal began.
              */
             dependencies.getWeekNeighbours.execute({ weeksBack }),
+            // The block of months under the week (owner's word, 2026-12-14).
+            dependencies.getPastMonths.execute(),
           ]);
 
           setStage((current) =>
@@ -1593,6 +1600,8 @@ export function useCaptureFlow(dependencies: CaptureDependencies): CaptureFlow {
                   view: {
                     week,
                     themes,
+                    emotions,
+                    months,
                     patterns,
                     weeksBack,
                     earlierWeeksBack: neighbours.earlierWeeksBack,
@@ -2268,9 +2277,6 @@ export function useCaptureFlow(dependencies: CaptureDependencies): CaptureFlow {
     openStats: useCallback(() => {
       loadStats(0);
     }, [loadStats]),
-    openVocabulary: useCallback(() => {
-      loadVocabulary();
-    }, [loadVocabulary]),
     showPeriod: useCallback(
       (period: { readonly from: Date; readonly to: Date }) => {
         loadVocabulary(period);

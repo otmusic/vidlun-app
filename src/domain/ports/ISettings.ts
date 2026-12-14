@@ -8,6 +8,9 @@ import type { AffirmationFrequency } from './IAffirmationReminders';
  */
 export type ThemeChoice = 'system' | 'light' | 'dark';
 
+/** How the week's mood is drawn on the statistics screen: bars or a line. */
+export type MoodChartView = 'bars' | 'line';
+
 export interface Settings {
   /** Whether a confirmed entry keeps the take it came from. */
   readonly keepRecordings: boolean;
@@ -45,6 +48,11 @@ export interface Settings {
    * that still carries it from then must not wake up locked.
    */
   readonly journalLock: boolean;
+  /**
+   * The last way the week's mood was drawn (owner's word, 2026-12-14). Kept so
+   * the chart opens the way it was left rather than resetting every visit.
+   */
+  readonly moodChart: MoodChartView;
 }
 
 /**
@@ -71,6 +79,7 @@ export const DEFAULT_SETTINGS: Settings = {
   // Weekly by default: the owner's first word for it was "every Monday".
   affirmationFrequency: 'weekly',
   journalLock: false,
+  moodChart: 'bars',
 };
 
 /**

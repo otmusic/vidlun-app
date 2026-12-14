@@ -1891,6 +1891,70 @@ design canvas (page "landing") and asked for it in `site/`.
 
 ---
 
+## 3ψψψ++++++++++++++++++++++++++++++++++++++++++++. The week's mood as bars or a line, the tab bar on statistics — 2026-12-14
+
+Owner's words: "давай візьмемо з A та Б і можливість перемикатись над
+вюхами графіків", "додай ще стан якщо нема ще записів", then "додай нижнє
+меню також на цей розділ статистики і давай зробимо поки цей блок з
+настроєм статистики". Drawn first on the canvas "Статистика Vidlun"
+(artboards "Графік · стовпчики", "Графік · лінія", "Графік · без записів").
+
+- **The mood is a card** (`MoodWeekChart`): title "Настрій по днях" (the
+  key said "Емоції по днях", which it never showed), a bars/line switch in
+  the card's corner, the plot, the day names and the five mood words.
+- **One axis for both views** (`moodChartShape`): the five mood dots stand
+  on the left with a faint line at each level, so switching moves nothing
+  but the marks. The views cross-fade (§7.5), at once under Reduce Motion.
+  A day's average sits between levels where it falls; its colour is the
+  nearest mood's.
+- **The line never guesses a quiet day:** days in a row are one solid
+  line, and a dashed bridge joins the days either side of a day without
+  entries, which keeps its dot on the baseline in both views.
+- **The choice is remembered** in the settings (`moodChart`, bars by
+  default), so the chart opens the way it was left.
+- **A week without entries keeps the card.** The plot stays, faded, with
+  "Цього тижня записів ще немає." over it and "Розповісти, як ти сьогодні ›"
+  under that, which starts a take; a past week says "Того тижня записів
+  немає." without the link. The switch stays in place, greyed. This
+  replaces the quiet week's lone line.
+- Milestones keep their label above the day and the hairline through it.
+- **The tab bar floats over statistics too**, with home selected, since
+  the week opens from home; the screen leaves 118 at its foot for it.
+
+**Topics and the week's emotions as cards — the same day.** The owner
+swapped the two blocks' looks on the canvas ("поміняй дизайн місцями") and
+asked for them in the app ("перенеси ці два блоки в додаток"):
+
+- **«Про що був твій тиждень»** is a card titled in the display face, the
+  topics as outlined chips with their count ("робота 2"); the ring and its
+  legend are gone. Still three at most, still paid: unpaid, the title
+  stays readable and made-up chips sit under the frosted glass and the
+  lock.
+- **«Емоції тижня»** is new: a card with the week's five most frequent
+  emotions, a row each with "N записи" and a bar against the most frequent
+  one, counted per entry as "Твої емоції" counts them
+  (`GetWeekEmotions`, sharing `emotionCountsIn`). The bars are the one
+  emotion blue (the rule of 2026-10-01), not the canvas's purples. Its
+  title and chevron open "Твої емоції" on that same week. Free, like the
+  count of the person's own words always was; hidden in a week with no
+  emotions. The canvas's line about new words was left out at the owner's
+  word.
+- **The "Твої емоції" button under the week went** at the owner's word
+  ("прибери кнопку твої емоції"); "Твої місяці" stays. The block's title is
+  the way to "Твої емоції" now, so a week whose entries named no emotion
+  has no way there from this screen.
+- **"Твої місяці" is a block now, and its button went** ("додай твої
+  місяці блок і прибери кнопку твої місяці"), as on the canvas: the two
+  newest finished months, each with its entries and a band of its moods
+  shared out, highest first, in the five mood colours (`PastMonth` gained
+  `moodCounts`). The title leads to every month, a row to that month's
+  page, or to the plans without the subscription. A year is written only
+  for another year. With no finished month yet the block keeps its title
+  and says «Тут з’являться минулі місяці…». It shows under every week, a
+  quiet one too, so the months are never out of reach.
+
+---
+
 ## 3ψψψ+++++++++++++++++++++++++++++++++++++++++++. Five moods, five colours — 2026-12-14
 
 Owner's word: "беремо Г, переноси в застосунок", after two rounds of

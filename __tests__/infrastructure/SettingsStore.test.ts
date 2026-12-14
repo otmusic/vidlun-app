@@ -47,6 +47,7 @@ describe('SettingsStore', () => {
       affirmationsOn: true,
       affirmationFrequency: 'monthly',
       journalLock: true,
+      moodChart: 'line',
     });
 
     expect(await subject.read()).toEqual({
@@ -62,6 +63,7 @@ describe('SettingsStore', () => {
       affirmationsOn: true,
       affirmationFrequency: 'monthly',
       journalLock: true,
+      moodChart: 'line',
     });
   });
 
@@ -117,6 +119,7 @@ describe('SettingsStore', () => {
       affirmationsOn: false,
       affirmationFrequency: 'weekly',
       journalLock: false,
+      moodChart: 'bars',
     });
   });
 
@@ -182,6 +185,19 @@ describe('SettingsStore', () => {
 
     // A closed line belongs to one store version; anything else must not hide it.
     expect((await subject.read()).updateLineClosed).toBeNull();
+  });
+
+  it('opens the mood chart as bars until someone switches it', async () => {
+    const { subject } = setup();
+
+    expect((await subject.read()).moodChart).toBe('bars');
+  });
+
+  it('reads a mood chart view it does not know as bars', async () => {
+    const { store, subject } = setup();
+    await store.setItem('vidlun.settings', JSON.stringify({ moodChart: 'pie' }));
+
+    expect((await subject.read()).moodChart).toBe('bars');
   });
 
   it('reads an affirmation frequency it does not know as weekly', async () => {

@@ -53,12 +53,17 @@ export class GetVocabularyGrowth {
     return {
       from,
       to,
-      counts: countsIn(entries.filter((entry) => entry.createdAt >= from && entry.createdAt < to)),
+      counts: emotionCountsIn(entries.filter((entry) => entry.createdAt >= from && entry.createdAt < to)),
     };
   }
 }
 
-function countsIn(entries: readonly MoodEntry[]): readonly EmotionCount[] {
+/**
+ * Each emotion and the entries it was on, the most frequent first and, at the
+ * same count, the one named most recently first. Shared with the week's
+ * statistics, so the two screens never count the same entries differently.
+ */
+export function emotionCountsIn(entries: readonly MoodEntry[]): readonly EmotionCount[] {
   const counts = new Map<string, number>();
   const newestFirst = [...entries].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
 

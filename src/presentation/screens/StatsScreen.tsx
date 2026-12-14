@@ -1,5 +1,5 @@
 import { Pressable, ScrollView, View } from 'react-native';
-import Svg, { Circle, Path } from 'react-native-svg';
+import Svg, { Path } from 'react-native-svg';
 
 import type { WeekSummary } from '@/application/use-cases/GetWeekSummary';
 import type {
@@ -7,41 +7,40 @@ import type {
   DaysPattern,
   MoodPattern,
 } from '@/application/use-cases/FindMoodPatterns';
+import type { EmotionCount } from '@/application/use-cases/GetVocabularyGrowth';
+import type { PastMonth } from '@/application/use-cases/GetPastMonths';
+import type { EmotionVocabulary } from '@/domain/entities/EmotionVocabulary';
 import type { Theme } from '@/application/use-cases/GetWeekThemes';
 import { countedKey } from '@/i18n/plural';
 import type { Milestone } from '@/domain/entities/Milestone';
+import type { MoodChartView } from '@/domain/ports/ISettings';
 import type { Locale, Translate } from '@/i18n';
 
 import { AppText } from '../components/AppText';
-import { toneFor } from '../components/emotionTone';
-import { Button } from '../components/Button';
 import { LockOverlay } from '../components/LockGlass';
+import { MoodWeekChart } from '../components/MoodWeekChart';
 import { RoundBack } from '../components/RoundBack';
 
 import { useDrawnSides } from '../hooks/useDrawnSides';
 import { useDrawnTop } from '../hooks/useDrawnTop';
 import { useTheme } from '../theme/ThemeProvider';
-import { emotionLabel } from '../components/emotionDisplay';
+import { emotionLabel, emotionTint } from '../components/emotionDisplay';
 import type { JournalFocus } from './journalFilter';
 import { topicsSection } from './weekTopics';
 
-/** Straight off the drawing, not rounded to a grid: the chart is 156 tall. */
-const CHART_HEIGHT = 156;
-
-/** A bar never grows past this, however wide the phone. */
-const BAR_MAX_WIDTH = 26;
-
-/** A day nobody wrote on: a dot on the baseline, never a short bar. */
-const DOT = 5;
+/** Room under the content for the tab bar that floats over it (owner's word, 2026-12-14). */
+const BOTTOM_ROOM = 118;
 
 /** The steps, which stay in place greyed rather than disappearing. */
 const STEP = 34;
 
-const RING = { size: 124, radius: 42, width: 13 } as const;
-
 export interface StatsView {
   readonly week: WeekSummary;
   readonly themes: readonly Theme[];
+  /** The week's emotions, the most frequent first, five at most. */
+  readonly emotions: readonly EmotionCount[];
+  /** Every finished month worth a piece, newest first; the block shows the newest. */
+  readonly months: readonly PastMonth[];
   /** At most two: the month's best or hardest days, then a topic's emotion. */
   readonly patterns: readonly MoodPattern[];
   /** How many weeks back this is. Zero is the current one. */
@@ -71,10 +70,19 @@ export function StatsScreen(props: {
   readonly onBack: () => void;
   readonly onEarlierWeek: () => void;
   readonly onLaterWeek: () => void;
-  readonly onOpenVocabulary: () => void;
+  /** One month's page, from its row in the months block. */
+  readonly onOpenMonthOf: (monthStart: Date) => void;
+  /** For whether a month's name needs its year. */
+  readonly today: Date;
+  /** "Your emotions" over the given days: the week's block opens it on its own week. */
+  readonly onOpenEmotionsOf: (period: { readonly from: Date; readonly to: Date }) => void;
   /** Every past month, each written back (owner's word, 2026-10-06). */
   readonly onOpenMonths: () => void;
-  readonly onOpenDay: () => void;
+  /** The week's mood as bars or a line, remembered in the settings. */
+  readonly chartView: MoodChartView;
+  readonly onChartView: (view: MoodChartView) => void;
+  /** A quiet current week offers to say something now. */
+  readonly onRecord: () => void;
   readonly onOpenSubscription: () => void;
   /** Opens the journal on a pattern's days (owner's word, 2026-10-14). */
   readonly onOpenEntries: (focus: JournalFocus) => void;
@@ -84,6 +92,8 @@ export function StatsScreen(props: {
    * home, and until then they are made nowhere and only shown.
    */
   readonly milestones: readonly Milestone[];
+  /** For the emotions' colours, as "Your emotions" draws them. */
+  readonly vocabulary: EmotionVocabulary;
 }): React.JSX.Element {
   const theme = useTheme();
   const top = useDrawnTop(70);
@@ -93,7 +103,7 @@ export function StatsScreen(props: {
   return (
     <ScrollView
       style={{ flex: 1, backgroundColor: theme.palette.canvas }}
-      contentContainerStyle={{ paddingTop: top, ...sides, paddingBottom: 40 }}
+      contentContainerStyle={{ paddingTop: top, ...sides, paddingBottom: BOTTOM_ROOM }}
     >
       <RoundBack t={t} onPress={props.onBack} />
       {/* "Your week" over the week's dates (owner's word, 2026-10-14); the
@@ -109,31 +119,29 @@ export function StatsScreen(props: {
         onForward={props.onLaterWeek}
       />
 
-      {view === null ? null : view.week.entryCount === 0 ? (
-        /* A quiet week is its own screen in the drawing, not an empty card.
-           No home button under it (owner's word, 2026-10-13): the back
-           arrow above already goes there. */
-        <View style={{ marginTop: 44 }}>
-          <AppText variant="lede" color="inkSoft">
-            {t(view.weeksBack === 0 ? 'stats.quietWeek' : 'stats.quietPast')}
-          </AppText>
-        </View>
-      ) : (
-        <>
-          <View style={{ height: 26 }} />
-          <AppText variant="caption" color="inkFaint" style={{ marginBottom: 14 }}>
-            {t('stats.moodByDay')}
-          </AppText>
-          <Chart
+      {view === null ? null : (
+        /* The mood is a card of its own since 2026-12-14 (owner's word), a
+           quiet week included: the card stays and says so inside it, where
+           a quiet week used to be a line of its own. */
+        <View style={{ marginTop: 26, marginBottom: 26 }}>
+          <MoodWeekChart
             week={view.week}
             milestones={props.milestones}
-            locale={props.locale}
-            onOpenDay={props.onOpenDay}
+            dayLabels={view.week.days.map((day) => weekdayOf(day.date, props.locale))}
+            t={t}
+            view={props.chartView}
+            onView={props.onChartView}
+            quietLine={t(view.weeksBack === 0 ? 'stats.quietWeek' : 'stats.quietPast')}
+            onRecord={view.weeksBack === 0 ? props.onRecord : null}
           />
+        </View>
+      )}
+
+      {view === null || view.week.entryCount === 0 ? null : (
+        <>
           {/* The week's own prose went on 2026-10-01 (owner's word): the month
               says it, on home and the page behind its card. The entry count
               under the chart went the same day. */}
-          <View style={{ height: 26 }} />
           <Pattern
             view={view}
             locale={props.locale}
@@ -146,18 +154,33 @@ export function StatsScreen(props: {
           ) : topicsSection(view) === 'locked' ? (
             <TopicsLocked t={t} onOpenSubscription={props.onOpenSubscription} />
           ) : null}
+          <WeekEmotions
+            emotions={view.emotions}
+            vocabulary={props.vocabulary}
+            locale={props.locale}
+            t={t}
+            onOpen={() => {
+              props.onOpenEmotionsOf({ from: view.week.weekStart, to: view.week.weekEnd });
+            }}
+          />
         </>
       )}
 
       {/*
-        * The ways on to the longer views, under any week, a quiet one too:
-        * a Monday with nothing in it yet must not hide the months.
+        * The months, under any week, a quiet one too: a Monday with nothing
+        * in it yet must not hide them. A block since 2026-12-14 (owner's
+        * word), where two buttons were: "Your emotions" is reached from the
+        * week's emotions now.
         */}
       {view === null ? null : (
-        <View style={{ gap: 10, marginTop: view.week.entryCount === 0 ? 34 : 0 }}>
-          <Button label={t('stats.dictLink')} variant="secondary" onPress={props.onOpenVocabulary} />
-          <Button label={t('stats.monthsLink')} variant="secondary" onPress={props.onOpenMonths} />
-        </View>
+        <Months
+          months={view.months}
+          locale={props.locale}
+          today={props.today}
+          t={t}
+          onOpenAll={props.onOpenMonths}
+          onOpen={props.onOpenMonthOf}
+        />
       )}
     </ScrollView>
   );
@@ -256,94 +279,6 @@ function Step(props: {
     >
       <AppText variant="body">{props.glyph}</AppText>
     </Pressable>
-  );
-}
-
-function Chart(props: {
-  readonly week: WeekSummary;
-  readonly milestones: readonly Milestone[];
-  readonly locale: Locale;
-  readonly onOpenDay: () => void;
-}): React.JSX.Element {
-  const theme = useTheme();
-  /* The drawing's milestone: a label above the day and a hairline down through its bar. */
-  const marked = props.week.days.map((day) => props.milestones.find((m) => m.marks(day.date)) ?? null);
-
-  return (
-    <>
-    {marked.some((m) => m !== null) ? (
-      <View style={{ flexDirection: 'row', gap: 6, marginBottom: 4 }}>
-        {marked.map((milestone, at) => (
-          <AppText
-            key={at}
-            variant="secondary"
-            align="center"
-            style={{ flex: 1, fontSize: 11, lineHeight: 13, fontWeight: '500' }}
-          >
-            {milestone?.label ?? ''}
-          </AppText>
-        ))}
-      </View>
-    ) : null}
-    <View
-      style={{
-        flexDirection: 'row',
-        alignItems: 'stretch',
-        gap: 6,
-        height: CHART_HEIGHT,
-        marginBottom: 8,
-      }}
-    >
-      {props.week.days.map((day, at) => (
-        <View key={day.date.toISOString()} style={{ flex: 1, alignItems: 'center', gap: 9 }}>
-          <View
-            style={{ flex: 1, width: '100%', justifyContent: 'flex-end', alignItems: 'center' }}
-          >
-            {marked[at] === null ? null : (
-              <View
-                style={{
-                  position: 'absolute',
-                  left: '50%',
-                  top: 0,
-                  bottom: -6,
-                  width: 1,
-                  marginLeft: -0.5,
-                  backgroundColor: theme.palette.ink,
-                  opacity: 0.6,
-                }}
-              />
-            )}
-            {day.averageMood === null ? (
-              <View
-                accessibilityLabel={weekdayOf(day.date, props.locale)}
-                style={{
-                  width: DOT,
-                  height: DOT,
-                  borderRadius: DOT,
-                  backgroundColor: theme.palette.line,
-                }}
-              />
-            ) : (
-              <View
-                accessibilityLabel={`${weekdayOf(day.date, props.locale)} ${String(day.averageMood)}`}
-                style={{
-                  width: '100%',
-                  maxWidth: BAR_MAX_WIDTH,
-                  borderRadius: 4,
-                  // Five is the top of the scale, so a 4 stands four fifths tall.
-                  height: `${(day.averageMood / 5) * 100}%`,
-                  backgroundColor: theme.palette[toneFor(day.averageMood)],
-                }}
-              />
-            )}
-          </View>
-          <AppText variant="caption" color="inkFaint">
-            {weekdayOf(day.date, props.locale)}
-          </AppText>
-        </View>
-      ))}
-    </View>
-    </>
   );
 }
 
@@ -549,96 +484,134 @@ function PatternWords(props: {
 }
 
 /**
- * What the shapes under the frosted glass take from the paid card: a ring of
- * three slices and their rows. Made up, so no topic, count or share of the
- * person's week is behind the blur — it only says that something is there.
+ * What the shapes under the frosted glass take from the paid card: a few
+ * chips of made-up widths, so no topic or count of the person's week is
+ * behind the blur — it only says that something is there.
  */
-const LOCKED_SHARES = [0.45, 0.33, 0.22] as const;
-const LOCKED_ROWS = ['72%', '56%', '40%'] as const;
-const LOCKED_RING = 88;
+const LOCKED_CHIPS = [92, 64, 116, 78] as const;
 
 /** Where the locked pattern's two sentences would be: three lines and a short one. */
 const LOCKED_LINES = ['94%', '86%', '90%', '46%'] as const;
 
 /**
- * What the topics section looks like unpaid: the paid card's shape under
- * frosted glass, with a lock and the way in over it, so the section says
- * plainly that a subscription opens it (owner's word, 2026-10-23).
+ * A block of the week (owner's word, 2026-12-14): a card with its title in the
+ * display face, and a chevron when the title leads somewhere.
+ */
+function Block(props: {
+  readonly title: string;
+  readonly onOpen?: () => void;
+  /** Between the title and what follows; rows that carry their own padding take less. */
+  readonly gap?: number;
+  readonly children: React.ReactNode;
+}): React.JSX.Element {
+  const theme = useTheme();
+  const heading = (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+      <AppText variant="display" style={{ flex: 1, fontSize: 18, lineHeight: 23, letterSpacing: -0.3 }}>
+        {props.title}
+      </AppText>
+      {props.onOpen === undefined ? null : (
+        <Svg width={18} height={18} viewBox="0 0 24 24" fill="none">
+          <Path
+            d="M9 6l6 6-6 6"
+            stroke={theme.palette.inkFaint}
+            strokeWidth={1.8}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </Svg>
+      )}
+    </View>
+  );
+
+  return (
+    <View
+      style={{
+        borderWidth: 1,
+        borderColor: theme.palette.line,
+        backgroundColor: theme.palette.paper,
+        borderRadius: theme.radii.card,
+        padding: 20,
+        marginBottom: 26,
+        gap: props.gap ?? 16,
+      }}
+    >
+      {props.onOpen === undefined ? (
+        heading
+      ) : (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={props.title}
+          hitSlop={8}
+          onPress={props.onOpen}
+          style={{ minHeight: 32, justifyContent: 'center' }}
+        >
+          {heading}
+        </Pressable>
+      )}
+      {props.children}
+    </View>
+  );
+}
+
+/** A topic or a made-up shape of one: an outlined pill, as topics are on the journal's cards. */
+function Chip(props: { readonly children: React.ReactNode; readonly label?: string }): React.JSX.Element {
+  const theme = useTheme();
+
+  return (
+    <View
+      accessible={props.label !== undefined}
+      accessibilityLabel={props.label}
+      style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 6,
+        borderWidth: 1,
+        borderColor: theme.palette.line,
+        borderRadius: theme.radii.pill,
+        paddingVertical: 8,
+        paddingHorizontal: 14,
+      }}
+    >
+      {props.children}
+    </View>
+  );
+}
+
+/**
+ * What the topics block looks like unpaid: the paid block's chips under
+ * frosted glass, with a lock and the way in over them, so the block says
+ * plainly that a subscription opens it (owner's word, 2026-10-23). The title
+ * stays readable; only what is behind it is hidden.
  */
 function TopicsLocked(props: {
   readonly t: Translate;
   readonly onOpenSubscription: () => void;
 }): React.JSX.Element {
   const theme = useTheme();
-  const circumference = 2 * Math.PI * RING.radius;
-  let travelled = 0;
 
   return (
-    <View style={{ marginBottom: 28 }}>
-      <AppText variant="caption" color="inkFaint" style={{ marginBottom: 14 }}>
-        {props.t('stats.topicsTitle')}
-      </AppText>
+    <Block title={props.t('stats.topicsTitle')}>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={props.t('stats.readAll')}
         onPress={props.onOpenSubscription}
-        style={{
-          borderWidth: 1,
-          borderColor: theme.palette.line,
-          backgroundColor: theme.palette.paper,
-          borderRadius: 22,
-          overflow: 'hidden',
-        }}
+        style={{ minHeight: 108, borderRadius: 14, overflow: 'hidden', justifyContent: 'center' }}
       >
         <View
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
-          style={{ flexDirection: 'row', alignItems: 'center', gap: 22, padding: 22 }}
+          style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}
         >
-          <Svg width={LOCKED_RING} height={LOCKED_RING} viewBox="0 0 100 100">
-            {LOCKED_SHARES.map((share, at) => {
-              const length = share * circumference;
-              const offset = -travelled;
-
-              travelled += length;
-
-              return (
-                <Circle
-                  key={share}
-                  cx={50}
-                  cy={50}
-                  r={RING.radius}
-                  fill="none"
-                  stroke={themeColour(theme.palette, at)}
-                  strokeWidth={RING.width}
-                  strokeDasharray={`${length} ${circumference - length}`}
-                  strokeDashoffset={offset}
-                  transform="rotate(-90 50 50)"
-                />
-              );
-            })}
-          </Svg>
-          <View style={{ flex: 1, gap: 14 }}>
-            {LOCKED_ROWS.map((width, at) => (
-              <View key={width} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-                <View
-                  style={{
-                    width: 10,
-                    height: 10,
-                    borderRadius: 3,
-                    backgroundColor: themeColour(theme.palette, at),
-                  }}
-                />
-                <View
-                  style={{ height: 11, width, borderRadius: 6, backgroundColor: theme.palette.skeleton }}
-                />
-              </View>
-            ))}
-          </View>
+          {LOCKED_CHIPS.map((width) => (
+            <Chip key={width}>
+              <View style={{ width: width - 28, height: 11, borderRadius: 6, backgroundColor: theme.palette.skeleton }} />
+            </Chip>
+          ))}
         </View>
         <LockOverlay label={props.t('stats.readAll')} />
       </Pressable>
-    </View>
+    </Block>
   );
 }
 
@@ -664,111 +637,201 @@ function Bulb(props: { readonly colour: string }): React.JSX.Element {
 }
 
 /**
- * A ring and a legend rather than bars: the question is what share of the week
- * each thing took. The words carry the meaning, the ring carries the
- * proportion, and both come from the person's own tags.
+ * What the week was about, as chips with a count each (owner's word,
+ * 2026-12-14; a ring and its legend before). The words are the person's own
+ * tags, so they are written as said.
  */
 function Themes(props: {
   readonly themes: readonly Theme[];
   readonly locale: Locale;
   readonly t: Translate;
 }): React.JSX.Element | null {
-  const theme = useTheme();
-
   if (props.themes.length === 0) {
     return null;
   }
 
-  const total = props.themes.reduce((sum, each) => sum + each.entryCount, 0);
-  const circumference = 2 * Math.PI * RING.radius;
-  let travelled = 0;
-
   return (
-    <View style={{ marginBottom: 28 }}>
-      <AppText variant="caption" color="inkFaint" style={{ marginBottom: 14 }}>
-        {props.t('stats.topicsTitle')}
-      </AppText>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 24 }}>
-        <View style={{ width: RING.size, height: RING.size }}>
-          <Svg width={RING.size} height={RING.size} viewBox="0 0 100 100">
-            <Circle
-              cx={50}
-              cy={50}
-              r={RING.radius}
-              fill="none"
-              stroke={theme.palette.skeleton}
-              strokeWidth={RING.width}
-            />
-            {props.themes.map((each, at) => {
-              const length = (each.entryCount / total) * circumference;
-              const offset = -travelled;
-
-              travelled += length;
-
-              return (
-                <Circle
-                  key={each.tag}
-                  cx={50}
-                  cy={50}
-                  r={RING.radius}
-                  fill="none"
-                  stroke={themeColour(theme.palette, at)}
-                  strokeWidth={RING.width}
-                  strokeDasharray={`${length} ${circumference - length}`}
-                  strokeDashoffset={offset}
-                  // Twelve o'clock, so the first slice starts where a reader looks.
-                  transform="rotate(-90 50 50)"
-                />
-              );
-            })}
-          </Svg>
-          <View
-            style={{
-              position: 'absolute',
-              width: RING.size,
-              height: RING.size,
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
+    <Block title={props.t('stats.topicsTitle')}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+        {props.themes.map((each) => (
+          <Chip
+            key={each.tag}
+            label={`${each.tag}: ${String(each.entryCount)} ${props.t(countedKey('stats.mention', each.entryCount, props.locale))}`}
           >
-            <AppText variant="kicker">{String(total)}</AppText>
-            <AppText variant="caption" color="inkSoft">
-              {props.t(countedKey('stats.mention', total, props.locale))}
+            <AppText variant="body">{each.tag}</AppText>
+            <AppText variant="body" color="inkFaint">
+              {String(each.entryCount)}
             </AppText>
-          </View>
-        </View>
-        <View style={{ flex: 1, gap: 11 }}>
-          {props.themes.map((each, at) => (
-            <View key={each.tag} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-              <View
-                style={{
-                  width: 10,
-                  height: 10,
-                  borderRadius: 3,
-                  backgroundColor: themeColour(theme.palette, at),
-                }}
-              />
-              <AppText variant="body">{each.tag}</AppText>
-              <AppText variant="body" color="inkSoft" style={{ marginLeft: 'auto' }}>
-                {String(each.entryCount)}
-              </AppText>
-            </View>
-          ))}
-        </View>
+          </Chip>
+        ))}
       </View>
-    </View>
+    </Block>
   );
 }
 
 /**
- * Themes are not feelings, so they take interface accents rather than the
- * emotion palette: an emotion colour here would say the week's topics had a
- * mood of their own.
+ * The week's emotions as rows with a bar each, measured against the most
+ * frequent one (owner's word, 2026-12-14), in each emotion's own colour, as
+ * "Your emotions" draws them. Its title leads to that screen.
  */
-function themeColour(palette: ReturnType<typeof useTheme>['palette'], at: number): string {
-  const wheel = [palette.accent, palette.warm, palette.lime];
+function WeekEmotions(props: {
+  readonly emotions: readonly EmotionCount[];
+  readonly vocabulary: EmotionVocabulary;
+  readonly locale: Locale;
+  readonly t: Translate;
+  readonly onOpen: () => void;
+}): React.JSX.Element | null {
+  const theme = useTheme();
+  const most = props.emotions[0]?.count ?? 0;
 
-  return wheel[at % wheel.length] ?? palette.accent;
+  if (most === 0) {
+    return null;
+  }
+
+  return (
+    <Block title={props.t('stats.emotionsTitle')} onOpen={props.onOpen}>
+      <View style={{ gap: 14 }}>
+        {props.emotions.map(({ id, count }) => {
+          const label = emotionLabel(id, props.t);
+          const entries = `${String(count)} ${props.t(countedKey('feed.entry', count, props.locale))}`;
+
+          return (
+            <View key={id} accessible accessibilityLabel={`${label}: ${entries}`} style={{ gap: 6 }}>
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12 }}>
+                <AppText variant="body" style={{ flexShrink: 1 }}>
+                  {label}
+                </AppText>
+                <AppText variant="body" color="inkSoft">
+                  {entries}
+                </AppText>
+              </View>
+              <View style={{ height: 8, borderRadius: 4, backgroundColor: theme.palette.range, overflow: 'hidden' }}>
+                <View
+                  style={{
+                    width: `${(count / most) * 100}%`,
+                    height: '100%',
+                    borderRadius: 4,
+                    backgroundColor: emotionTint(id, props.vocabulary, theme) ?? theme.palette.inkSoft,
+                  }}
+                />
+              </View>
+            </View>
+          );
+        })}
+      </View>
+    </Block>
+  );
+}
+
+/** The newest months the block shows; the rest are one tap away, behind its title. */
+const MONTHS_SHOWN = 2;
+
+/** The mood band's order, the highest first, as the drawing reads it left to right. */
+const BAND = [
+  { level: 5, tone: 'mood5', label: 'mood.5' },
+  { level: 4, tone: 'mood4', label: 'mood.4' },
+  { level: 3, tone: 'mood3', label: 'mood.3' },
+  { level: 2, tone: 'mood2', label: 'mood.2' },
+  { level: 1, tone: 'mood1', label: 'mood.1' },
+] as const;
+
+/**
+ * "Your months" as a block under the week (owner's word, 2026-12-14): the
+ * newest finished months, each with its entries and a band of how its moods
+ * were shared out. The title leads to every month, a row to that month's
+ * page, which without the subscription is the plans, as from home's card.
+ */
+function Months(props: {
+  readonly months: readonly PastMonth[];
+  readonly locale: Locale;
+  readonly today: Date;
+  readonly t: Translate;
+  readonly onOpenAll: () => void;
+  readonly onOpen: (monthStart: Date) => void;
+}): React.JSX.Element {
+  const { t } = props;
+
+  if (props.months.length === 0) {
+    return (
+      <Block title={t('months.title')}>
+        <AppText variant="secondary" color="inkSoft">
+          {t('months.empty')}
+        </AppText>
+      </Block>
+    );
+  }
+
+  return (
+    <Block title={t('months.title')} onOpen={props.onOpenAll} gap={8}>
+      <View>
+        {props.months.slice(0, MONTHS_SHOWN).map((month) => (
+          <MonthRow
+            key={month.monthStart.getTime()}
+            month={month}
+            locale={props.locale}
+            today={props.today}
+            t={t}
+            onOpen={props.onOpen}
+          />
+        ))}
+      </View>
+    </Block>
+  );
+}
+
+function MonthRow(props: {
+  readonly month: PastMonth;
+  readonly locale: Locale;
+  readonly today: Date;
+  readonly t: Translate;
+  readonly onOpen: (monthStart: Date) => void;
+}): React.JSX.Element {
+  const theme = useTheme();
+  const { month, t } = props;
+  const title = monthName(month.monthStart, props.locale, props.today);
+  const count = `${String(month.entryCount)} ${t(countedKey('feed.entry', month.entryCount, props.locale))}`;
+  const shares = BAND.map((band) => ({ ...band, count: month.moodCounts[band.level - 1] ?? 0 })).filter(
+    (band) => band.count > 0,
+  );
+  // The band is said in words too: colour is never the only carrier of meaning.
+  const spoken = shares.map((band) => `${t(band.label)} ${String(band.count)}`).join(', ');
+
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={spoken === '' ? `${title}, ${count}` : `${title}, ${count}: ${spoken}`}
+      onPress={() => {
+        props.onOpen(month.monthStart);
+      }}
+      style={{ gap: 8, paddingVertical: 10, borderTopWidth: 1, borderTopColor: theme.palette.lineSoft }}
+    >
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12 }}>
+        <AppText variant="body" style={{ flexShrink: 1 }}>
+          {title}
+        </AppText>
+        <AppText variant="body" color="inkSoft">
+          {count}
+        </AppText>
+      </View>
+      {shares.length === 0 ? null : (
+        <View style={{ flexDirection: 'row', height: 8, gap: 2, borderRadius: 4, overflow: 'hidden' }}>
+          {shares.map((band) => (
+            <View key={band.level} style={{ flex: band.count, backgroundColor: theme.palette[band.tone] }} />
+          ))}
+        </View>
+      )}
+    </Pressable>
+  );
+}
+
+/** The month's own name, capitalised; its year only when it is not this one. */
+function monthName(start: Date, locale: Locale, today: Date): string {
+  const name = start.toLocaleDateString(locale, { month: 'long' });
+  const capitalised = `${name.charAt(0).toLocaleUpperCase(locale)}${name.slice(1)}`;
+
+  // Joined by hand, as "Your months" does: with a year, Ukrainian puts the
+  // month's name in the genitive and adds an abbreviation after the year.
+  return start.getFullYear() === today.getFullYear() ? capitalised : `${capitalised} ${String(start.getFullYear())}`;
 }
 
 function rangeOf(week: WeekSummary, locale: Locale): string {

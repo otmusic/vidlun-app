@@ -278,6 +278,7 @@ function Vidlun(props: {
       composeMonthVoice: container.composeMonthVoice,
       getPastMonths: container.getPastMonths,
       getWeekThemes: container.getWeekThemes,
+      getWeekEmotions: container.getWeekEmotions,
       findMoodPatterns: container.findMoodPatterns,
       getVocabularyGrowth: container.getVocabularyGrowth,
       getMilestones: container.getMilestones,

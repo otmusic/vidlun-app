@@ -1,0 +1,79 @@
+import { MOOD_SCORE_MAX, MOOD_SCORE_MIN } from '@/domain/value-objects/MoodScore';
+
+/**
+ * The geometry of the week's mood chart, shared by its bars and its line so
+ * that switching between them moves nothing but the marks (owner's word,
+ * 2026-12-14). Kept apart from the component so it can be tested in Node.
+ */
+
+/** The column the five mood dots stand in, left of the days. */
+export const AXIS_WIDTH = 22;
+
+/** The plot's height. 156 is the drawing's chart height, kept. */
+export const PLOT_HEIGHT = 156;
+
+/** Where the top mood sits, below the plot's top edge. */
+const TOP = 10;
+
+/** Where the lowest mood sits; bars start lower, at the baseline. */
+const LOWEST = 134;
+
+/** The bars' foot and the line a day without entries is a dot on. */
+export const BASELINE = 150;
+
+/** How far down the plot a mood sits; a day's average falls between levels. */
+export function levelOf(mood: number): number {
+  const step = (LOWEST - TOP) / (MOOD_SCORE_MAX - MOOD_SCORE_MIN);
+
+  return TOP + (MOOD_SCORE_MAX - mood) * step;
+}
+
+/** The middle of a day's column, right of the mood dots. */
+export function dayCentre(at: number, days: number, width: number): number {
+  const column = (width - AXIS_WIDTH) / days;
+
+  return AXIS_WIDTH + column * (at + 0.5);
+}
+
+/**
+ * Days in a row are one solid line; a day without entries breaks it, and the
+ * days on either side are joined by a dashed bridge instead, so the line never
+ * pretends to know how a day nobody wrote about went.
+ */
+export function lineRuns(moods: readonly (number | null)[]): {
+  readonly runs: readonly (readonly number[])[];
+  readonly bridges: readonly (readonly [number, number])[];
+} {
+  const runs: number[][] = [];
+  let current: number[] = [];
+
+  moods.forEach((mood, at) => {
+    if (mood === null) {
+      if (current.length > 0) {
+        runs.push(current);
+        current = [];
+      }
+
+      return;
+    }
+
+    current.push(at);
+  });
+
+  if (current.length > 0) {
+    runs.push(current);
+  }
+
+  const bridges: [number, number][] = [];
+
+  for (let at = 1; at < runs.length; at += 1) {
+    const before = runs[at - 1];
+    const after = runs[at];
+
+    if (before !== undefined && after !== undefined) {
+      bridges.push([before[before.length - 1] ?? 0, after[0] ?? 0]);
+    }
+  }
+
+  return { runs, bridges };
+}

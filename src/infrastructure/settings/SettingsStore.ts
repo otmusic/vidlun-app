@@ -85,6 +85,7 @@ function merge(parsed: unknown): Settings {
       typeof record['journalLock'] === 'boolean'
         ? record['journalLock']
         : DEFAULT_SETTINGS.journalLock,
+    moodChart: chartOr(record['moodChart']),
   };
 }
 
@@ -109,6 +110,10 @@ function frequencyOr(value: unknown): AffirmationFrequency {
 /** A closed update line is a dotted version or nothing; anything else hides no line. */
 function versionOr(value: unknown): string | null {
   return typeof value === 'string' && /^\d+(\.\d+)*$/.test(value) ? value : null;
+}
+
+function chartOr(value: unknown): Settings['moodChart'] {
+  return value === 'bars' || value === 'line' ? value : DEFAULT_SETTINGS.moodChart;
 }
 
 function minuteOr(value: unknown, fallback: number): number {
