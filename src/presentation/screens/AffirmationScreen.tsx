@@ -19,6 +19,7 @@ import {
 } from '../components/AffirmationCharm';
 import { SheetClose } from '../components/ModalSheet';
 import { useTheme } from '../theme/ThemeProvider';
+import type { AffirmationSharing } from './AffirmationShareSheet';
 import { AffirmationBloom, type BloomOrigin } from './AffirmationBloom';
 import { AFFIRMATION_CHOICES as CHOICES, drawCards } from './affirmationDraw';
 import { scatter, type Spot } from './affirmationScatter';
@@ -124,6 +125,7 @@ export function AffirmationScreen(props: {
   /** A tick under the finger as the choice is made. */
   readonly onFlip: () => void;
   readonly onClose: () => void;
+  readonly sharing: AffirmationSharing;
 }): React.JSX.Element {
   const { t, kept } = props;
   const window = useWindowDimensions();
@@ -137,6 +139,7 @@ export function AffirmationScreen(props: {
           caption={affirmationCaption(kept.frequency, t)}
           origin={{ x: window.width / 2, y: window.height / 2, size: KEPT_BLOOM_SIZE }}
           t={t}
+          sharing={props.sharing}
           onClose={props.onClose}
         />
       </View>
@@ -154,6 +157,7 @@ function FivePicks(props: {
   readonly onKeep: (choice: AffirmationChoice) => void;
   readonly onFlip: () => void;
   readonly onClose: () => void;
+  readonly sharing: AffirmationSharing;
 }): React.JSX.Element {
   const theme = useTheme();
   const { t } = props;
@@ -260,6 +264,7 @@ function FivePicks(props: {
           caption={affirmationCaption(props.frequency, t)}
           origin={picked.origin}
           t={t}
+          sharing={props.sharing}
           onClose={props.onClose}
         />
       )}

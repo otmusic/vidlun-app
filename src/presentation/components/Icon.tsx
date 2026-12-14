@@ -29,7 +29,10 @@ export type IconName =
   | 'plus'
   | 'filter'
   | 'search'
-  | 'x-circle';
+  | 'x-circle'
+  | 'share'
+  | 'download'
+  | 'copy';
 
 /** §7.4: 16–20 inline, 24 at most. Anything larger is a glyph, not an icon. */
 export const ICON_SIZE = { inline: 18, action: 22, glyph: 24 } as const;

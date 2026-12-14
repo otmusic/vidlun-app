@@ -15,15 +15,11 @@ import { removeFromCache } from './cache';
  */
 export class ShareSheetFileSharer implements IFileSharer {
   async share(filename: string, contents: string): Promise<boolean> {
-    const file = new File(Paths.cache, filename);
+    return this.shareFile(writeToCache(filename, contents, 'utf8'));
+  }
 
-    if (file.exists) {
-      file.delete();
-    }
-
-    file.write(contents);
-
-    return this.shareFile(file.uri);
+  async sharePng(filename: string, base64Png: string): Promise<boolean> {
+    return this.shareFile(writeToCache(filename, base64Png, 'base64'));
   }
 
   async shareFile(uri: string): Promise<boolean> {
@@ -35,4 +31,17 @@ export class ShareSheetFileSharer implements IFileSharer {
       removeFromCache(uri);
     }
   }
+}
+
+/** A fresh file in the cache under `filename`, holding `contents`; its URI. */
+export function writeToCache(filename: string, contents: string, encoding: 'utf8' | 'base64'): string {
+  const file = new File(Paths.cache, filename);
+
+  if (file.exists) {
+    file.delete();
+  }
+
+  file.write(contents, { encoding });
+
+  return file.uri;
 }

@@ -1,11 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Animated, Easing, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 
 import type { Translate } from '@/i18n';
 
 import { AppText } from '../components/AppText';
 import { SheetClose } from '../components/ModalSheet';
 import { charmTint, Face, type BloomOrigin, type Charm } from '../components/AffirmationCharm';
+import { mix } from '../components/colourMix';
+import { Icon } from '../components/Icon';
+import { AffirmationShareSheet, type AffirmationSharing } from './AffirmationShareSheet';
 import { useTheme } from '../theme/ThemeProvider';
 import { Screen } from './Screen';
 
@@ -32,6 +35,8 @@ export function AffirmationBloom(props: {
    * screen underneath; otherwise the next screen simply takes its place.
    */
   readonly fadeOnClose?: boolean;
+  /** Where sharing goes; without it the page has no share button. */
+  readonly sharing?: AffirmationSharing;
   readonly onClose: () => void;
 }): React.JSX.Element {
   const theme = useTheme();
@@ -43,6 +48,7 @@ export function AffirmationBloom(props: {
   const [revealed, setRevealed] = useState(theme.reduceMotion);
   const leaving = useRef(false);
   const tint = charmTint(props.charm.tint, theme.isDark);
+  const [sharing, setSharing] = useState(false);
 
   useEffect(() => {
     if (theme.reduceMotion) {
@@ -147,9 +153,44 @@ export function AffirmationBloom(props: {
             </AppText>
             {/* No "done" button (owner's word, 2026-11-16): the X at the top closes it. */}
             <View style={{ flex: 1.4 }} />
+            {props.sharing === undefined ? null : (
+              /* At the bottom, in the thumb's reach (owner's word, 2026-12-14). */
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => {
+                  setSharing(true);
+                }}
+                style={({ pressed }) => ({
+                  alignSelf: 'center',
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: 10,
+                  minHeight: 52,
+                  paddingHorizontal: 26,
+                  borderRadius: 999,
+                  backgroundColor: mix(tint.fill, '#FFFFFF', theme.isDark ? 0.12 : 0.6),
+                  opacity: pressed ? 0.8 : 1,
+                })}
+              >
+                <Icon name="share" size={20} color="ink" />
+                <AppText variant="label">{t('affirmation.share')}</AppText>
+              </Pressable>
+            )}
           </Screen>
         </Animated.View>
       ) : null}
+      {props.sharing === undefined ? null : (
+        <AffirmationShareSheet
+          open={sharing}
+          charm={props.charm}
+          text={props.text}
+          t={t}
+          sharing={props.sharing}
+          onClose={() => {
+            setSharing(false);
+          }}
+        />
+      )}
     </Animated.View>
   );
 }

@@ -16,7 +16,7 @@ export type CharmShape = 'circle' | 'cloud' | 'flower' | 'heart' | 'star';
 export const CHARM_SHAPES: readonly CharmShape[] = ['circle', 'cloud', 'flower', 'heart', 'star'];
 
 /** Where each shape's body sits in its box, so the face sits on the body and not the box. */
-const FACE_SHIFT: Readonly<Record<CharmShape, number>> = {
+export const FACE_SHIFT: Readonly<Record<CharmShape, number>> = {
   circle: 0,
   cloud: 0.1,
   flower: 0,
@@ -175,6 +175,18 @@ export function Face(props: {
   readonly color: string;
   readonly size: number;
 }): React.JSX.Element {
+  return (
+    <Svg width={props.size} height={props.size} viewBox="0 0 40 40">
+      <FaceMarks face={props.face} color={props.color} />
+    </Svg>
+  );
+}
+
+/**
+ * The face's strokes with no canvas of their own, in its 40-point box, for
+ * drawing it into a larger picture such as the affirmation's shared image.
+ */
+export function FaceMarks(props: { readonly face: CharmFace; readonly color: string }): React.JSX.Element {
   const stroke = {
     stroke: props.color,
     strokeWidth: 2.6,
@@ -184,7 +196,7 @@ export function Face(props: {
   };
 
   return (
-    <Svg width={props.size} height={props.size} viewBox="0 0 40 40">
+    <>
       <FaceEyes face={props.face} color={props.color} stroke={stroke} />
       <FaceMouth face={props.face} color={props.color} stroke={stroke} />
       {props.face === 'blush' ? (
@@ -193,7 +205,7 @@ export function Face(props: {
           <Ellipse cx={31.5} cy={23} rx={3.6} ry={2.2} fill={props.color} opacity={0.25} />
         </>
       ) : null}
-    </Svg>
+    </>
   );
 }
 
@@ -276,7 +288,8 @@ function FaceMouth(props: FacePart): React.JSX.Element {
 }
 
 /** Drawn from circles alone, so every shape keeps the same soft edge. */
-function ShapeOf(props: { readonly shape: CharmShape; readonly fill: string }): React.JSX.Element {
+/** A shape's body in its 100-point box, in one fill. */
+export function ShapeOf(props: { readonly shape: CharmShape; readonly fill: string }): React.JSX.Element {
   if (props.shape === 'cloud') {
     return (
       <>

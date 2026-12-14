@@ -56,6 +56,14 @@
       ],
       "expo-localization",
       "expo-notifications",
+      [
+        "expo-media-library",
+        {
+          "photosPermission": false,
+          "savePhotosPermission": "Vidlun saves an affirmation’s picture to your photos when you tap Save. It never looks at your library.",
+          "granularPermissions": ["photo"]
+        }
+      ],
       "@bacons/apple-targets",
       [
         "./plugins/withBundledModel",

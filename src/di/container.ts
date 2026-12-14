@@ -40,7 +40,9 @@ import type { IAffirmationReminders } from '../domain/ports/IAffirmationReminder
 import type { INotificationTaps } from '../domain/ports/INotificationTaps';
 import type { IReminders } from '../domain/ports/IReminders';
 import type { ITranscriptionService } from '../domain/ports/ITranscriptionService';
+import type { IClipboard } from '../domain/ports/IClipboard';
 import type { IFileSharer } from '../domain/ports/IFileSharer';
+import type { IPhotoLibrary } from '../domain/ports/IPhotoLibrary';
 import type { ILeftoverFiles } from '../domain/ports/ILeftoverFiles';
 import type { IBackupLedger } from '../domain/ports/IBackupLedger';
 import { GetMonthSummary } from '../application/use-cases/GetMonthSummary';
@@ -56,6 +58,8 @@ import { removeFromCache } from '../infrastructure/files/cache';
 import { CacheLeftovers } from '../infrastructure/files/CacheLeftovers';
 import { DocumentFilePicker } from '../infrastructure/files/DocumentFilePicker';
 import { ShareSheetFileSharer } from '../infrastructure/files/ShareSheetFileSharer';
+import { MediaLibraryPhotos } from '../infrastructure/files/MediaLibraryPhotos';
+import { ExpoClipboard } from '../infrastructure/system/ExpoClipboard';
 import { JournalCodec } from '../infrastructure/persistence/JournalCodec';
 import { CachedNarrativeGenerator } from '../infrastructure/analysis/CachedNarrativeGenerator';
 import { ClaudeNarrativeGenerator } from '../infrastructure/analysis/ClaudeNarrativeGenerator';
@@ -201,6 +205,9 @@ export interface Container {
   readonly backUpJournal: BackUpJournal;
   readonly restoreJournal: RestoreJournal;
   readonly fileSharer: IFileSharer;
+  /** Where the affirmation's picture is saved and its words copied from its share sheet. */
+  readonly photoLibrary: IPhotoLibrary;
+  readonly clipboard: IClipboard;
   /** Backups and picked copies an earlier session left in the cache. */
   readonly leftoverFiles: ILeftoverFiles;
   /** Moves the files written before protection was asked for; once per install. */
@@ -455,6 +462,8 @@ export function createContainer(dependencies: ContainerDependencies): Container 
       new DocumentFilePicker(),
     ),
     fileSharer: new ShareSheetFileSharer(),
+    photoLibrary: new MediaLibraryPhotos(),
+    clipboard: new ExpoClipboard(),
     leftoverFiles: new CacheLeftovers(),
     protectAppData: () => protectAppDataOnce(nativeBackup, AsyncStorage),
     backupLedger: new AsyncStorageBackupLedger(AsyncStorage),

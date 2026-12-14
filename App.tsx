@@ -706,6 +706,7 @@ function Vidlun(props: {
       lastBackup={lastBackup}
       onRestore={restoreJournal}
       onFeedback={(text) => container.feedback.send(text)}
+      affirmationSharing={container}
       inUkraine={container.inUkraine}
       lockMethod={lock.method}
       onEnableLock={enableLock}

@@ -32,6 +32,7 @@ import { RecordingScreen } from './RecordingScreen';
 import { ReflectionScreen } from './ReflectionScreen';
 import { AffirmationScreen, affirmationCaption } from './AffirmationScreen';
 import { AffirmationBloom, type BloomOrigin } from './AffirmationBloom';
+import type { AffirmationSharing } from './AffirmationShareSheet';
 import { charmOf, type Charm } from '../components/AffirmationCharm';
 import type { KeptAffirmation } from '@/domain/entities/KeptAffirmation';
 import { GroundingScreen } from './GroundingScreen';
@@ -66,6 +67,8 @@ export interface CaptureFlowScreenProps {
   readonly onRestore: () => void;
   /** Mails a note to support; rejects when it could not be delivered. */
   readonly onFeedback: (text: string) => Promise<void>;
+  /** Where an affirmation's picture and words are shared, saved and copied. */
+  readonly affirmationSharing: AffirmationSharing;
   /** Whether the phone looks to be in Ukraine, for the grounding's helpline. */
   readonly inUkraine: () => boolean;
   /** What opens this phone, which names the lock row in "Me". */
@@ -205,6 +208,7 @@ export function CaptureFlowScreen(props: CaptureFlowScreenProps): React.JSX.Elem
           origin={affirmationFrom}
           t={props.t}
           fadeOnClose
+          sharing={props.affirmationSharing}
           onClose={() => {
             setAffirmationFrom(null);
           }}
@@ -557,6 +561,7 @@ function Stage(
           }}
           onFlip={flow.noticed}
           onClose={flow.closeAffirmation}
+          sharing={props.affirmationSharing}
         />
       );
 

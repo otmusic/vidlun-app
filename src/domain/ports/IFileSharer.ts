@@ -12,4 +12,6 @@ export interface IFileSharer {
   share(filename: string, contents: string): Promise<boolean>;
   /** Shares a file made only to be handed over, such as a packed backup. */
   shareFile(uri: string): Promise<boolean>;
+  /** Writes a PNG, given as base64, under `filename` and shares it as a picture. */
+  sharePng(filename: string, base64Png: string): Promise<boolean>;
 }

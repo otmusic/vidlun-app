@@ -1891,6 +1891,43 @@ design canvas (page "landing") and asked for it in `site/`.
 
 ---
 
+## 3ψψψ+++++++++++++++++++++++++++++++++++++++++++++. Sharing an affirmation — 2026-12-14
+
+Owner's words: "давай пропрацюємо дизайн шарінгу" (with a reference of
+another app's quote-of-the-day sheet), then "давай візьмемо A тільки
+кнопку шарінгу перенеси як в Б" and "будуй, додавай пакети". Drawn first
+on the canvas "Шарінг афірмації Vidlun" (artboards Main, SheetA, CardSquare,
+CardStory).
+
+- **Where.** A «Поділитися» pill at the bottom of the affirmation's page,
+  in the thumb's reach, translucent white over the affirmation's colour.
+  It is there wherever the page opens: after a pick, for the kept one,
+  and from the journal.
+- **The sheet** (`AffirmationShareSheet`, on `ModalSheet`): the picture as
+  it will be sent, «Квадрат» or «Сторіз», then three tiles —
+  «Поділитися» (the system sheet with the PNG), «Зберегти» (into Photos)
+  and «Копіювати текст». A «Вимкнути афірмації» row under them was built
+  and taken out the same day at the owner's word ("ось це видали");
+  the switch in «Я» is the way to turn them off.
+  At a large text size the tiles become rows. What happened is said in a
+  line under the tiles («Збережено у Фото», «Текст скопійовано»), and a
+  refused Photos access offers «Відкрити Параметри».
+- **The picture** is the affirmation's colour, its shape as a pale mark
+  with its face, the words in Plex and the wordmark with vidlun.app; always
+  in the light tint, whatever the phone's theme, since it goes to other
+  people. 1080×1080 or 1080×1920, the same on any phone: it is drawn with
+  react-native-svg at 1080/scale points and read back with `toDataURL`.
+  SVG does not wrap, so an unseen line of text at the picture's width
+  breaks the words first, a size smaller each time they run past five
+  lines (square) or seven (story) (`affirmationCard.ts`, tested).
+- **Two packages**, at the owner's word: `expo-clipboard` and
+  `expo-media-library` (its legacy API, add-only: the app asks for
+  `NSPhotoLibraryAddUsageDescription` and never for reading the library;
+  the full-access string is removed by the config plugin). The texts are
+  in `app.json`, `locales/*.json` and, by hand, in `ios/`.
+
+---
+
 ## 3ψψψ++++++++++++++++++++++++++++++++++++++++++++. The week's mood as bars or a line, the tab bar on statistics — 2026-12-14
 
 Owner's words: "давай візьмемо з A та Б і можливість перемикатись над
