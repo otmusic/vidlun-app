@@ -69,6 +69,8 @@
   "affirmation.copy": "Copy text",
   "affirmation.saved": "Saved to Photos",
   "affirmation.copied": "Text copied",
+  "affirmation.savedShort": "Saved",
+  "affirmation.copiedShort": "Copied",
   "affirmation.photosDenied": "Vidlun can’t reach Photos. You can allow it in Settings.",
   "affirmation.openSettings": "Open Settings",
   "affirmation.shareFailed": "That didn’t work. Try again.",

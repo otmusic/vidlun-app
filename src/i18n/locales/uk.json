@@ -69,6 +69,8 @@
   "affirmation.copy": "Копіювати текст",
   "affirmation.saved": "Збережено у Фото",
   "affirmation.copied": "Текст скопійовано",
+  "affirmation.savedShort": "Збережено",
+  "affirmation.copiedShort": "Скопійовано",
   "affirmation.photosDenied": "Немає доступу до Фото. Його можна дати в Параметрах.",
   "affirmation.openSettings": "Відкрити Параметри",
   "affirmation.shareFailed": "Не вийшло. Спробуй ще раз.",

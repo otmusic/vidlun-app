@@ -32,9 +32,14 @@ const FORMAT_LABELS: Readonly<Record<CardFormat, TranslationKey>> = {
   story: 'affirmation.formatStory',
 };
 
-/** What the line under the tiles says after the last thing done. */
+/** What the last thing done came to. */
 type Outcome = 'saved' | 'copied' | 'denied' | 'failed';
 
+/**
+ * What a screen reader hears, and, for what went wrong, the line under the
+ * tiles. Saved and copied are said on the tile itself (owner's word,
+ * 2026-12-14), so they leave no line.
+ */
 const OUTCOME_LINES: Readonly<Record<Outcome, TranslationKey>> = {
   saved: 'affirmation.saved',
   copied: 'affirmation.copied',
@@ -47,7 +52,9 @@ const OUTCOME_LINES: Readonly<Record<Outcome, TranslationKey>> = {
  * opened from a button at the bottom of the page as in B): the picture it is
  * shared as, square or story, then share it, save it to Photos or copy the
  * words. The row that turned affirmations off went at the owner's word the
- * same day; the switch in Me does that.
+ * same day; the switch in Me does that. The three tiles look alike, none
+ * drawn as if already chosen, and the one that saved or copied says so in
+ * its own name (owner's word, 2026-12-14).
  *
  * The picture is drawn twice: small for the preview, and unseen at the size
  * it is sent at, so it comes out the same 1080 pixels across on any phone.
@@ -66,13 +73,19 @@ export function AffirmationShareSheet(props: {
   const [format, setFormat] = useState<CardFormat>('square');
   const [measured, setMeasured] = useState<Partial<Record<CardFormat, CardWords>>>({});
   const [busy, setBusy] = useState(false);
-  const [outcome, setOutcome] = useState<Outcome | null>(null);
+  /** Only what went wrong; saved and copied show on their tiles. */
+  const [trouble, setTrouble] = useState<'denied' | 'failed' | null>(null);
+  /** The formats saved to Photos since the sheet opened: the other format is another picture. */
+  const [saved, setSaved] = useState<ReadonlySet<CardFormat>>(new Set());
+  const [copied, setCopied] = useState(false);
   const picture = useRef<Svg>(null);
   const words = measured[format];
 
   useEffect(() => {
     if (!props.open) {
-      setOutcome(null);
+      setTrouble(null);
+      setSaved(new Set());
+      setCopied(false);
     }
   }, [props.open]);
 
@@ -81,7 +94,16 @@ export function AffirmationShareSheet(props: {
   }, [props.text]);
 
   const say = (next: Outcome): void => {
-    setOutcome(next);
+    if (next === 'saved') {
+      setSaved((current) => new Set(current).add(format));
+      setTrouble(null);
+    } else if (next === 'copied') {
+      setCopied(true);
+      setTrouble(null);
+    } else {
+      setTrouble(next);
+    }
+
     AccessibilityInfo.announceForAccessibility(t(OUTCOME_LINES[next]));
   };
 
@@ -177,7 +199,7 @@ export function AffirmationShareSheet(props: {
                 accessibilityState={{ selected: chosen }}
                 onPress={() => {
                   setFormat(each);
-                  setOutcome(null);
+                  setTrouble(null);
                 }}
                 style={{
                   minHeight: 40,
@@ -199,7 +221,6 @@ export function AffirmationShareSheet(props: {
           <Tile
             icon="share"
             label={t('affirmation.share')}
-            primary
             large={large}
             disabled={!ready || busy}
             onPress={() => {
@@ -212,7 +233,7 @@ export function AffirmationShareSheet(props: {
           />
           <Tile
             icon="download"
-            label={t('affirmation.save')}
+            label={t(saved.has(format) ? 'affirmation.savedShort' : 'affirmation.save')}
             large={large}
             disabled={!ready || busy}
             onPress={() => {
@@ -221,7 +242,7 @@ export function AffirmationShareSheet(props: {
           />
           <Tile
             icon="copy"
-            label={t('affirmation.copy')}
+            label={t(copied ? 'affirmation.copiedShort' : 'affirmation.copy')}
             large={large}
             disabled={busy}
             onPress={() => {
@@ -234,12 +255,12 @@ export function AffirmationShareSheet(props: {
           />
         </View>
 
-        {outcome === null ? null : (
+        {trouble === null ? null : (
           <View accessibilityLiveRegion="polite" style={{ alignItems: 'center', gap: 2, marginTop: -6 }}>
             <AppText variant="secondary" color="inkSoft" align="center">
-              {t(OUTCOME_LINES[outcome])}
+              {t(OUTCOME_LINES[trouble])}
             </AppText>
-            {outcome === 'denied' ? (
+            {trouble === 'denied' ? (
               <Pressable
                 accessibilityRole="link"
                 onPress={() => {
@@ -288,13 +309,11 @@ export function AffirmationShareSheet(props: {
 function Tile(props: {
   readonly icon: IconName;
   readonly label: string;
-  readonly primary?: boolean;
   readonly large: boolean;
   readonly disabled: boolean;
   readonly onPress: () => void;
 }): React.JSX.Element {
   const theme = useTheme();
-  const primary = props.primary === true;
 
   return (
     <Pressable
@@ -314,14 +333,14 @@ function Tile(props: {
         paddingBottom: 12,
         paddingHorizontal: props.large ? 18 : 8,
         borderRadius: theme.radii.tile,
-        borderWidth: primary ? 0 : 1,
+        borderWidth: 1,
         borderColor: theme.palette.line,
-        backgroundColor: primary ? theme.palette.solid : theme.palette.paper,
+        backgroundColor: theme.palette.paper,
         opacity: props.disabled ? 0.5 : pressed ? 0.8 : 1,
       })}
     >
-      <Icon name={props.icon} size={22} color={primary ? 'onSolid' : 'ink'} />
-      <AppText variant="secondary" color={primary ? 'onSolid' : 'ink'} align={props.large ? 'left' : 'center'}>
+      <Icon name={props.icon} size={22} color="ink" />
+      <AppText variant="secondary" color="ink" align={props.large ? 'left' : 'center'}>
         {props.label}
       </AppText>
     </Pressable>
