@@ -1952,6 +1952,12 @@ asked for them in the app ("перенеси ці два блоки в дода�
   for another year. With no finished month yet the block keeps its title
   and says «Тут з’являться минулі місяці…». It shows under every week, a
   quiet one too, so the months are never out of reach.
+- **The months block is paid** ("на твої місяці також наклади оверлей бо
+  це платна функція"): without the subscription its title stays readable
+  and two made-up month rows sit under the frosted glass with the lock and
+  «Відкрити місяці ›», which opens the plans, as the topics do. Before any
+  month has ended there is nothing to lock, so the line that months are to
+  come shows to everyone (`monthsSection`).
 
 ---
 

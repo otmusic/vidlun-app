@@ -26,7 +26,7 @@ import { useDrawnTop } from '../hooks/useDrawnTop';
 import { useTheme } from '../theme/ThemeProvider';
 import { emotionLabel, emotionTint } from '../components/emotionDisplay';
 import type { JournalFocus } from './journalFilter';
-import { topicsSection } from './weekTopics';
+import { monthsSection, topicsSection } from './weekTopics';
 
 /** Room under the content for the tab bar that floats over it (owner's word, 2026-12-14). */
 const BOTTOM_ROOM = 118;
@@ -174,12 +174,14 @@ export function StatsScreen(props: {
         */}
       {view === null ? null : (
         <Months
+          section={monthsSection(view)}
           months={view.months}
           locale={props.locale}
           today={props.today}
           t={t}
           onOpenAll={props.onOpenMonths}
           onOpen={props.onOpenMonthOf}
+          onOpenSubscription={props.onOpenSubscription}
         />
       )}
     </ScrollView>
@@ -742,16 +744,18 @@ const BAND = [
  * page, which without the subscription is the plans, as from home's card.
  */
 function Months(props: {
+  readonly section: 'open' | 'locked' | 'empty';
   readonly months: readonly PastMonth[];
   readonly locale: Locale;
   readonly today: Date;
   readonly t: Translate;
   readonly onOpenAll: () => void;
   readonly onOpen: (monthStart: Date) => void;
+  readonly onOpenSubscription: () => void;
 }): React.JSX.Element {
   const { t } = props;
 
-  if (props.months.length === 0) {
+  if (props.section === 'empty') {
     return (
       <Block title={t('months.title')}>
         <AppText variant="secondary" color="inkSoft">
@@ -759,6 +763,10 @@ function Months(props: {
         </AppText>
       </Block>
     );
+  }
+
+  if (props.section === 'locked') {
+    return <MonthsLocked t={t} onOpenSubscription={props.onOpenSubscription} />;
   }
 
   return (
@@ -775,6 +783,59 @@ function Months(props: {
           />
         ))}
       </View>
+    </Block>
+  );
+}
+
+/**
+ * Where the locked block's months would be: a name, a count and a band of
+ * made-up shares each, so nothing of the person's months is behind the glass.
+ */
+const LOCKED_MONTHS = [
+  { name: 92, count: 70, shares: [2, 5, 4, 2, 1] },
+  { name: 76, count: 82, shares: [1, 3, 6, 3, 2] },
+] as const;
+
+/**
+ * The months block unpaid (owner's word, 2026-12-14): the title stays
+ * readable, the rows sit under frosted glass with the lock and the way in,
+ * as the topics do. The months are a paid part, and so was every month's
+ * page behind them.
+ */
+function MonthsLocked(props: { readonly t: Translate; readonly onOpenSubscription: () => void }): React.JSX.Element {
+  const theme = useTheme();
+
+  return (
+    <Block title={props.t('months.title')} gap={8}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={props.t('subs.monthsLocked')}
+        onPress={props.onOpenSubscription}
+        style={{ minHeight: 120, borderRadius: 14, overflow: 'hidden', justifyContent: 'center' }}
+      >
+        <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+          {LOCKED_MONTHS.map((month) => (
+            <View
+              key={month.name}
+              style={{ gap: 10, paddingVertical: 12, borderTopWidth: 1, borderTopColor: theme.palette.lineSoft }}
+            >
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                <View style={{ width: month.name, height: 11, borderRadius: 6, backgroundColor: theme.palette.skeleton }} />
+                <View style={{ width: month.count, height: 11, borderRadius: 6, backgroundColor: theme.palette.skeleton }} />
+              </View>
+              <View style={{ flexDirection: 'row', height: 8, gap: 2, borderRadius: 4, overflow: 'hidden' }}>
+                {BAND.map((band, at) => (
+                  <View
+                    key={band.level}
+                    style={{ flex: month.shares[at] ?? 1, backgroundColor: theme.palette[band.tone] }}
+                  />
+                ))}
+              </View>
+            </View>
+          ))}
+        </View>
+        <LockOverlay label={props.t('subs.monthsLocked')} />
+      </Pressable>
     </Block>
   );
 }

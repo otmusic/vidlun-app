@@ -221,6 +221,7 @@
   "subs.manageBtn": "Manage in the App Store",
   "subs.cancel": "Cancel subscription",
   "subs.patternLocked": "Unlock the pattern",
+  "subs.monthsLocked": "Unlock your months",
   "subs.entryLocked": "Read with a subscription",
   "buy.errTitle": "Payment didn’t go through",
   "buy.errBody": "The payment was declined or the connection dropped. You weren’t charged.",
