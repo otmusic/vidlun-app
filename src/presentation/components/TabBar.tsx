@@ -13,6 +13,12 @@ export type Tab = 'home' | 'journal' | 'me';
 
 export const TABS: readonly Tab[] = ['home', 'journal', 'me'];
 
+/**
+ * The room a screen leaves under its content for the bar floating over it,
+ * so the last card scrolls clear of it.
+ */
+export const TAB_BAR_ROOM = 118;
+
 const LABELS: Record<Tab, TranslationKey> = {
   home: 'tab.home',
   journal: 'tab.journal',

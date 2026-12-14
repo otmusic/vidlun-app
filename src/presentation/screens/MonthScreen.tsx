@@ -7,6 +7,7 @@ import type { MonthVoice, MonthVoiceMode } from '@/domain/entities/MonthVoice';
 import type { Locale, Translate } from '@/i18n';
 
 import { AppText } from '../components/AppText';
+import { TAB_BAR_ROOM } from '../components/TabBar';
 import { MonthVoicePlayer } from '../components/MonthVoicePlayer';
 import { RoundBack } from '../components/RoundBack';
 import { useDrawnSides } from '../hooks/useDrawnSides';
@@ -42,7 +43,7 @@ export function MonthScreen(props: {
   return (
     <ScrollView
       style={{ flex: 1, backgroundColor: theme.palette.canvas }}
-      contentContainerStyle={{ paddingTop: top, ...sides, paddingBottom: 40, gap: 26 }}
+      contentContainerStyle={{ paddingTop: top, ...sides, paddingBottom: TAB_BAR_ROOM, gap: 26 }}
     >
       <RoundBack t={props.t} onPress={props.onBack} />
       {props.month === null ? null : (

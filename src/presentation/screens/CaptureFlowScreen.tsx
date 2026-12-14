@@ -13,13 +13,14 @@ import { Animated, Linking, View, useWindowDimensions } from 'react-native';
 import { wordsOffered, wordsWithoutReading } from '../components/emotionTone';
 import { FeedbackSheet } from '../components/FeedbackSheet';
 import { MilestoneSheet } from '../components/MilestoneSheet';
-import { TabBar, type Tab } from '../components/TabBar';
+import { TabBar } from '../components/TabBar';
 import { Toast, type ToastLine } from '../components/Toast';
 import { UndoToast } from '../components/UndoToast';
 import type { CaptureFlow, CaptureStage, Notice } from '../hooks/useCaptureFlow';
 import { SwipeBack } from '../components/SwipeBack';
 import { EntryDetailScreen } from './EntryDetailScreen';
 import { nextStack, screenKeyOf } from './screenStack';
+import { tabFor } from './tabFor';
 import { useTheme } from '../theme/ThemeProvider';
 import { HistoryScreen } from './HistoryScreen';
 import { HomeScreen } from './HomeScreen';
@@ -79,21 +80,8 @@ export interface CaptureFlowScreenProps {
   readonly onEnableLock: () => Promise<boolean>;
 }
 
-/**
- * Which tab the bar shows lit. The stages the bar is absent from are not in
- * here at all, so a stage that forgets to answer cannot light the wrong one.
- */
-const TAB_FOR_STAGE: Partial<Record<CaptureFlow['stage']['kind'], Tab>> = {
-  idle: 'home',
-  history: 'journal',
-  settings: 'me',
-  // The week's statistics open from home, so home is the tab they sit under
-  // (owner's word, 2026-12-14).
-  stats: 'home',
-};
-
 export function CaptureFlowScreen(props: CaptureFlowScreenProps): React.JSX.Element {
-  const tab = TAB_FOR_STAGE[props.flow.stage.kind];
+  const tab = tabFor(props.flow.stage);
   /*
    * The sheets are held here, above the tab bar, rather than inside the
    * screens that open them: they cover the bar while open, and drawing
@@ -187,7 +175,7 @@ export function CaptureFlowScreen(props: CaptureFlowScreenProps): React.JSX.Elem
           </Layer>
         );
       })}
-      {tab === undefined ? null : (
+      {tab === null ? null : (
         <TabBar
           active={tab}
           t={props.t}

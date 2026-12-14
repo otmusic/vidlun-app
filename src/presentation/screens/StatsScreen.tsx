@@ -17,6 +17,7 @@ import type { MoodChartView } from '@/domain/ports/ISettings';
 import type { Locale, Translate } from '@/i18n';
 
 import { AppText } from '../components/AppText';
+import { TAB_BAR_ROOM } from '../components/TabBar';
 import { LockOverlay, lockLabel } from '../components/LockGlass';
 import { MoodWeekChart } from '../components/MoodWeekChart';
 import { RoundBack } from '../components/RoundBack';
@@ -27,9 +28,6 @@ import { useTheme } from '../theme/ThemeProvider';
 import { emotionLabel, emotionTint } from '../components/emotionDisplay';
 import type { JournalFocus } from './journalFilter';
 import { monthsSection, quietLineKey, topicsSection } from './weekTopics';
-
-/** Room under the content for the tab bar that floats over it (owner's word, 2026-12-14). */
-const BOTTOM_ROOM = 118;
 
 /** The steps, which stay in place greyed rather than disappearing. */
 const STEP = 34;
@@ -105,7 +103,7 @@ export function StatsScreen(props: {
   return (
     <ScrollView
       style={{ flex: 1, backgroundColor: theme.palette.canvas }}
-      contentContainerStyle={{ paddingTop: top, ...sides, paddingBottom: BOTTOM_ROOM }}
+      contentContainerStyle={{ paddingTop: top, ...sides, paddingBottom: TAB_BAR_ROOM }}
     >
       <RoundBack t={t} onPress={props.onBack} />
       {/* "Your week" over the week's dates (owner's word, 2026-10-14); the

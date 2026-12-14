@@ -7,6 +7,7 @@ import type { Locale, Translate } from '@/i18n';
 import { countedKey } from '@/i18n/plural';
 
 import { AppText } from '../components/AppText';
+import { TAB_BAR_ROOM } from '../components/TabBar';
 import { mix } from '../components/colourMix';
 import type { EntryDays } from '../components/entryDays';
 import { Icon } from '../components/Icon';
@@ -66,7 +67,7 @@ export function TopicsScreen(props: {
   return (
     <ScrollView
       style={{ flex: 1, backgroundColor: theme.palette.canvas }}
-      contentContainerStyle={{ paddingTop: top, ...sides, paddingBottom: 40 }}
+      contentContainerStyle={{ paddingTop: top, ...sides, paddingBottom: TAB_BAR_ROOM }}
     >
       <RoundBack t={t} onPress={props.onBack} />
       <PeriodTitle

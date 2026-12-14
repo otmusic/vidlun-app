@@ -6,6 +6,7 @@ import type { Locale, Translate } from '@/i18n';
 import { countedKey } from '@/i18n/plural';
 
 import { AppText } from '../components/AppText';
+import { TAB_BAR_ROOM } from '../components/TabBar';
 import { dayWordOf } from '../components/dayWord';
 import { periodLabel } from '../components/periodLabel';
 import { RoundBack } from '../components/RoundBack';
@@ -53,7 +54,7 @@ export function TopicScreen(props: {
   return (
     <ScrollView
       style={{ flex: 1, backgroundColor: theme.palette.canvas }}
-      contentContainerStyle={{ paddingTop: top, ...sides, paddingBottom: 40 }}
+      contentContainerStyle={{ paddingTop: top, ...sides, paddingBottom: TAB_BAR_ROOM }}
     >
       <RoundBack t={t} onPress={props.onBack} />
       <View style={{ gap: 6, marginBottom: 18 }}>

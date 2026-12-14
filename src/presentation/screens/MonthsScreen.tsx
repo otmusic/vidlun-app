@@ -5,6 +5,7 @@ import type { Locale, Translate } from '@/i18n';
 import { countedKey } from '@/i18n/plural';
 
 import { AppText } from '../components/AppText';
+import { TAB_BAR_ROOM } from '../components/TabBar';
 import { RoundBack } from '../components/RoundBack';
 import { useDrawnSides } from '../hooks/useDrawnSides';
 import { useDrawnTop } from '../hooks/useDrawnTop';
@@ -32,7 +33,7 @@ export function MonthsScreen(props: {
   return (
     <ScrollView
       style={{ flex: 1, backgroundColor: theme.palette.canvas }}
-      contentContainerStyle={{ paddingTop: top, ...sides, paddingBottom: 40, gap: 14 }}
+      contentContainerStyle={{ paddingTop: top, ...sides, paddingBottom: TAB_BAR_ROOM, gap: 14 }}
     >
       <RoundBack t={props.t} onPress={props.onBack} />
       <AppText variant="display" style={{ marginTop: 12, marginBottom: 12 }}>

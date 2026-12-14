@@ -11,6 +11,7 @@ import type { Locale, Translate } from '@/i18n';
 import { countedKey } from '@/i18n/plural';
 
 import { AppText } from '../components/AppText';
+import { TAB_BAR_ROOM } from '../components/TabBar';
 import { CountPill } from '../components/CountPill';
 import { JournalFilterSheet } from '../components/JournalFilterSheet';
 import { EntryCard } from '../components/EntryCard';
@@ -33,9 +34,6 @@ import {
   type JournalFilter,
   type JournalFocus,
 } from './journalFilter';
-
-/** The bar floats over this screen, so the last card needs room under it. */
-const BOTTOM_ROOM = 118;
 
 /**
  * The journal: every entry as a card, newest first.
@@ -207,7 +205,7 @@ export function HistoryScreen(props: {
         renderItem={renderRow}
         ItemSeparatorComponent={Gap}
         style={{ flex: 1, backgroundColor: theme.palette.canvas }}
-        contentContainerStyle={{ paddingTop: top, ...sides, paddingBottom: BOTTOM_ROOM }}
+        contentContainerStyle={{ paddingTop: top, ...sides, paddingBottom: TAB_BAR_ROOM }}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
         initialNumToRender={8}

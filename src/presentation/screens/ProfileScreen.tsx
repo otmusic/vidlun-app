@@ -9,6 +9,7 @@ import type { Settings, ThemeChoice } from '@/domain/ports/ISettings';
 import type { Locale, Translate, TranslationKey } from '@/i18n';
 
 import { AppText } from '../components/AppText';
+import { TAB_BAR_ROOM } from '../components/TabBar';
 import { Button } from '../components/Button';
 import { Icon } from '../components/Icon';
 import { ModalSheet, SheetClose } from '../components/ModalSheet';
@@ -17,9 +18,6 @@ import { useDrawnTop } from '../hooks/useDrawnTop';
 import { useLargeText } from '../hooks/useLargeText';
 import { useTheme } from '../theme/ThemeProvider';
 import { backupWhen } from './backupWhen';
-
-/** The bar floats over this screen, so the last row needs room under it. */
-const BOTTOM_ROOM = 118;
 
 /** The drawing's order: what you choose, then what chooses for you. */
 const THEME_CHOICES: readonly ThemeChoice[] = ['light', 'dark', 'system'];
@@ -119,7 +117,7 @@ export function ProfileScreen(props: {
   return (
     <ScrollView
       style={{ flex: 1, backgroundColor: theme.palette.canvas }}
-      contentContainerStyle={{ paddingTop: top, ...sides, paddingBottom: BOTTOM_ROOM }}
+      contentContainerStyle={{ paddingTop: top, ...sides, paddingBottom: TAB_BAR_ROOM }}
     >
       <AppText variant="display" style={{ marginBottom: 22 }}>
         {t('profile.title')}

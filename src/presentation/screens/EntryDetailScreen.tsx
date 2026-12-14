@@ -10,6 +10,7 @@ import type { VoiceHeard } from '@/domain/value-objects/VoiceCue';
 import { type Locale, type Translate } from '@/i18n';
 
 import { AppText } from '../components/AppText';
+import { TAB_BAR_ROOM } from '../components/TabBar';
 import { BackButton } from '../components/BackButton';
 import { TapTarget } from '../components/Button';
 import { Chip } from '../components/Chip';
@@ -91,7 +92,7 @@ export function EntryDetailScreen(props: {
       contentContainerStyle={{
         paddingTop: top,
         ...sides,
-        paddingBottom: 40,
+        paddingBottom: TAB_BAR_ROOM,
         gap: 14,
       }}
     >

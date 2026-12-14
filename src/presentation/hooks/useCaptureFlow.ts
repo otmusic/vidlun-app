@@ -1168,6 +1168,23 @@ export function useCaptureFlow(dependencies: CaptureDependencies): CaptureFlow {
   useEffect(checkForUpdate, [checkForUpdate]);
 
   /*
+   * The month's voice joined into one file goes once the month is left by any
+   * way out, the tab bar's included (owner's word, 2026-12-14: the bar is on
+   * the month page now), and stays while an entry opened from the month is
+   * read, because the way back returns to it.
+   */
+  const onMonth = stage.kind === 'month' || (stage.kind === 'detail' && stage.backTo?.kind === 'month');
+  const wasOnMonth = useRef(onMonth);
+
+  useEffect(() => {
+    if (wasOnMonth.current && !onMonth) {
+      void dependencies.composeMonthVoice.forget();
+    }
+
+    wasOnMonth.current = onMonth;
+  }, [dependencies.composeMonthVoice, onMonth]);
+
+  /*
    * Worked out as the saved screen shows and spent on the way home: the
    * rating request is never put inside an entry (2026-10-30), and the saved
    * screen is still the entry's.
@@ -2346,9 +2363,6 @@ export function useCaptureFlow(dependencies: CaptureDependencies): CaptureFlow {
       [showMonth],
     ),
     closeMonth: useCallback(() => {
-      // The month's voice joined into one file goes with the page.
-      void dependencies.composeMonthVoice.forget();
-
       if (stage.kind === 'month' && stage.from === 'months') {
         openMonths();
 
@@ -2357,7 +2371,7 @@ export function useCaptureFlow(dependencies: CaptureDependencies): CaptureFlow {
 
       setStage({ kind: 'idle' });
       reloadHome();
-    }, [dependencies.composeMonthVoice, openMonths, reloadHome, stage]),
+    }, [openMonths, reloadHome, stage]),
     composeMonthVoice: useCallback(
       (voice: MonthVoice, mode: MonthVoiceMode) => dependencies.composeMonthVoice.execute(voice, mode),
       [dependencies.composeMonthVoice],

@@ -5,6 +5,7 @@ import type { EmotionVocabulary } from '@/domain/entities/EmotionVocabulary';
 import { type Locale, type Translate } from '@/i18n';
 
 import { AppText } from '../components/AppText';
+import { TAB_BAR_ROOM } from '../components/TabBar';
 import type { EntryDays } from '../components/entryDays';
 import { PeriodTitle } from '../components/PeriodTitle';
 import type { Period } from '../components/periodLabel';
@@ -49,7 +50,7 @@ export function VocabularyScreen(props: {
   return (
     <ScrollView
       style={{ flex: 1, backgroundColor: theme.palette.canvas }}
-      contentContainerStyle={{ paddingTop: top, ...sides, paddingBottom: 40 }}
+      contentContainerStyle={{ paddingTop: top, ...sides, paddingBottom: TAB_BAR_ROOM }}
     >
       {/* Back to the week, which is where this screen is reached from. */}
       <RoundBack t={t} onPress={props.onSeeWeek} />
