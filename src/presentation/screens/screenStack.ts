@@ -45,6 +45,8 @@ export function backKeyOf(stage: CaptureStage): string | null {
       return 'subscription';
     case 'detail':
       return stage.backTo === null ? stage.from : stage.backTo.kind;
+    case 'letter':
+      return stage.from;
     default:
       return null;
   }

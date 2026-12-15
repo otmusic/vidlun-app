@@ -6,6 +6,7 @@ import { affirmationFrequencyFor, readsInFull, type Entitlement } from '@/domain
 import type { AffirmationFrequency } from '@/domain/ports/IAffirmationReminders';
 import type { LockMethod } from '@/domain/ports/IScreenLock';
 import type { Settings, ThemeChoice } from '@/domain/ports/ISettings';
+import type { LetterShelf } from '@/application/use-cases/GetFutureLetters';
 import type { Locale, Translate, TranslationKey } from '@/i18n';
 
 import { AppText } from '../components/AppText';
@@ -18,6 +19,10 @@ import { useDrawnTop } from '../hooks/useDrawnTop';
 import { useLargeText } from '../hooks/useLargeText';
 import { useTheme } from '../theme/ThemeProvider';
 import { backupWhen } from './backupWhen';
+import { LetterCard } from '../components/LetterCard';
+import type { LetterChoice } from '../hooks/useLetterFlow';
+import { letterDay, letterMeta } from './letterWords';
+import { LetterWhenSheet } from './LetterWhenSheet';
 
 /** The drawing's order: what you choose, then what chooses for you. */
 const THEME_CHOICES: readonly ThemeChoice[] = ['light', 'dark', 'system'];
@@ -98,6 +103,11 @@ export function ProfileScreen(props: {
   readonly lockMethod: LockMethod;
   /** Asks for Face ID once; resolves false when it failed or the phone has no lock to use. */
   readonly onEnableLock: () => Promise<boolean>;
+  /** The letters to one's future self; null until they are read. */
+  readonly letters: LetterShelf | null;
+  readonly onStartLetter: (choice: LetterChoice, by: 'voice' | 'text') => void;
+  readonly onOpenLetter: (id: string) => void;
+  readonly onDeleteLetter: (id: string) => void;
 }): React.JSX.Element {
   const theme = useTheme();
   const large = useLargeText();
@@ -105,6 +115,7 @@ export function ProfileScreen(props: {
   const sides = useDrawnSides();
   const { settings, t } = props;
   const [pickingTime, setPickingTime] = useState(false);
+  const [pickingLetterDay, setPickingLetterDay] = useState(false);
   /*
    * The lock switch while Face ID is being asked. The native switch flips
    * itself on at the tap; if the ask fails the setting stays false, and a
@@ -134,6 +145,32 @@ export function ProfileScreen(props: {
           <Pill label={t('profile.groundingAction')} />
         </Row>
       </Section>
+
+      {/* A letter to one's future self (owner's word, 2026-12-15), after the grounding, as drawn. */}
+      <Letters
+        letters={props.letters}
+        today={props.today}
+        locale={settings.locale}
+        t={t}
+        onWrite={() => {
+          setPickingLetterDay(true);
+        }}
+        onOpen={props.onOpenLetter}
+        onDelete={props.onDeleteLetter}
+      />
+      <LetterWhenSheet
+        open={pickingLetterDay}
+        today={props.today}
+        locale={settings.locale}
+        t={t}
+        onClose={() => {
+          setPickingLetterDay(false);
+        }}
+        onStart={(choice, by) => {
+          setPickingLetterDay(false);
+          props.onStartLetter(choice, by);
+        }}
+      />
 
       <Section>
         {/*
@@ -636,6 +673,114 @@ function ThemeGlyph(props: {
 }
 
 /** The drawing's row action: an ink ring with the verb inside, never filled. */
+/**
+ * The letter's card. With nothing waiting it offers one; a sealed letter
+ * says only that it is written and when it opens, and is deleted by a long
+ * press; on its day it is opened from here. An opened letter stays as a row
+ * under the offer, the newest of them.
+ */
+function Letters(props: {
+  readonly letters: LetterShelf | null;
+  readonly today: Date;
+  readonly locale: Locale;
+  readonly t: Translate;
+  readonly onWrite: () => void;
+  readonly onOpen: (id: string) => void;
+  readonly onDelete: (id: string) => void;
+}): React.JSX.Element | null {
+  const theme = useTheme();
+  const { letters, t } = props;
+
+  if (letters === null) {
+    return null;
+  }
+
+  const { sealed, due, opened } = letters;
+
+  if (due !== null) {
+    return (
+      <Section>
+        <LetterCard
+          framed={false}
+          title={t('letter.fromYou')}
+          meta={letterMeta(due, props.today, props.locale, t)}
+          action={t('letter.open')}
+          onOpen={() => {
+            props.onOpen(due.id);
+          }}
+        />
+      </Section>
+    );
+  }
+
+  if (sealed !== null) {
+    const confirm = (): void => {
+      Alert.alert(t('letter.deleteTitle'), t('letter.deleteBody'), [
+        { text: t('common.cancel'), style: 'cancel' },
+        {
+          text: t('letter.delete'),
+          style: 'destructive',
+          onPress: () => {
+            props.onDelete(sealed.id);
+          },
+        },
+      ]);
+    };
+
+    return (
+      <Section>
+        <Pressable
+          accessibilityRole="text"
+          accessibilityLabel={`${t('letter.written')}, ${t('letter.opensOn', { date: letterDay(sealed.opensOn, props.locale) })}`}
+          accessibilityHint={t('letter.holdToDelete')}
+          accessibilityActions={[{ name: 'longpress', label: t('letter.deleteTitle') }]}
+          onAccessibilityAction={confirm}
+          onLongPress={confirm}
+          style={{ flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 52, paddingVertical: 17 }}
+        >
+          <Icon name="mail" size={20} color="ink" />
+          <View style={{ flex: 1 }}>
+            <Heading
+              title={t('letter.written')}
+              hint={t('letter.opensOn', { date: letterDay(sealed.opensOn, props.locale) })}
+            />
+          </View>
+        </Pressable>
+      </Section>
+    );
+  }
+
+  return (
+    <Section>
+      <Row title={t('letter.title')} hint={t('letter.hint')} onPress={props.onWrite}>
+        <Pill label={t('letter.write')} />
+      </Row>
+      {opened === null ? null : (
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => {
+            props.onOpen(opened.id);
+          }}
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 12,
+            minHeight: 52,
+            paddingVertical: 14,
+            borderTopWidth: 1,
+            borderTopColor: theme.palette.line,
+          }}
+        >
+          <AppText variant="secondary" color="inkSoft" style={{ flex: 1 }}>
+            {t('letter.openedRow', { date: letterDay(opened.writtenAt, props.locale) })}
+          </AppText>
+          <Icon name="chevron-right" size={18} color="inkFaint" />
+        </Pressable>
+      )}
+    </Section>
+  );
+}
+
 function Pill(props: { readonly label: string }): React.JSX.Element {
   const theme = useTheme();
 

@@ -1,28 +1,9 @@
 import * as Notifications from 'expo-notifications';
 
-import type { NotificationCenter, NotificationKind } from './NotificationCenter';
+import type { NotificationCenter } from './NotificationCenter';
+import { AFFIRMATION_ID, kindOf, LETTER_ID, OPENS_AFFIRMATION, OPENS_LETTER } from './notificationKinds';
 
-/**
- * Every affirmation notification carries this identifier and this data; the
- * identifier is how it is told apart from the reminders when either kind is
- * cancelled, the data how a tap on it is told apart.
- */
-export const AFFIRMATION_ID = 'affirmation';
-export const OPENS_AFFIRMATION = { opens: 'affirmation' } as const;
-
-/*
- * Reminders scheduled before the affirmation existed carry the phone's own
- * random identifiers, so anything that is not the affirmation counts as a
- * reminder: cancelling the reminders must still clear those.
- */
-function kindOf(identifier: string): NotificationKind {
-  // The one repeating rule of 1.9, and the mornings scheduled one by one since.
-  return identifier === AFFIRMATION_ID || identifier.startsWith(`${AFFIRMATION_ID}-`)
-    ? 'affirmation'
-    : 'reminder';
-}
-
-/** The phone's own notifications, as the reminders and the affirmation need them. */
+/** The phone's own notifications, as the reminders, the affirmation and the letter need them. */
 export function expoNotificationCenter(): NotificationCenter {
   /*
    * Without a handler iOS shows nothing while the app is on screen, and the
@@ -78,6 +59,13 @@ export function expoNotificationCenter(): NotificationCenter {
       await Notifications.scheduleNotificationAsync({
         identifier: `${AFFIRMATION_ID}-${date.getTime()}`,
         content: { title: text.title, body: text.body, data: OPENS_AFFIRMATION },
+        trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date },
+      });
+    },
+    async scheduleLetter(date, text) {
+      await Notifications.scheduleNotificationAsync({
+        identifier: `${LETTER_ID}-${date.getTime()}`,
+        content: { title: text.title, body: text.body, data: OPENS_LETTER },
         trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date },
       });
     },

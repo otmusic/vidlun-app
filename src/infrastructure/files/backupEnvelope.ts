@@ -1,3 +1,5 @@
+import type { FutureLetter } from '../../domain/entities/FutureLetter';
+import { fromStoredLetter, type StoredLetter } from '../persistence/futureLetterMapper';
 import { UnreadableExportError } from '../persistence/JournalCodec';
 
 /**
@@ -26,15 +28,33 @@ export interface EnvelopeVoice {
 export interface Envelope {
   readonly json: string;
   readonly voices: readonly EnvelopeVoice[];
+  /** The letters to one's future self (2026-12-15); empty in a file made before them. */
+  readonly letters: readonly FutureLetter[];
+  /** Where each letter's voice is, by the letter's id. */
+  readonly letterVoices: readonly EnvelopeVoice[];
 }
 
-/** The hidden file's text: the codec's journal whole, and each voice's path beside it. */
-export function writeEnvelope(json: string, voices: ReadonlyMap<string, string>): string {
+/** The letters as the hidden file carries them, and where each one's voice was put. */
+export interface EnvelopeLetters {
+  readonly letters: readonly StoredLetter[];
+  readonly voices: ReadonlyMap<string, string>;
+}
+
+/**
+ * The hidden file's text: the codec's journal whole, each voice's path
+ * beside it, and the letters when there are any. They are new keys rather
+ * than a new version, so a backup made now still opens in a build that
+ * knows nothing of letters: it reads the journal and passes the rest by.
+ */
+export function writeEnvelope(json: string, voices: ReadonlyMap<string, string>, letters?: EnvelopeLetters): string {
   return JSON.stringify({
     kind: KIND,
     version: VERSION,
     journal: JSON.parse(json) as unknown,
     voices: Object.fromEntries(voices),
+    ...(letters === undefined || letters.letters.length === 0
+      ? {}
+      : { letters: letters.letters, letterVoices: Object.fromEntries(letters.voices) }),
   });
 }
 
@@ -56,12 +76,30 @@ export function readEnvelope(text: string): Envelope | null {
     throw new UnreadableExportError('the backup was made by a newer version');
   }
 
-  const listed = isRecord(parsed['voices']) ? Object.entries(parsed['voices']) : [];
-  const voices = listed.flatMap(([entryId, path]) =>
+  const listedLetters: unknown = parsed['letters'];
+  const letters = Array.isArray(listedLetters)
+    ? (listedLetters as readonly unknown[]).flatMap((value) => {
+        const letter = fromStoredLetter(value);
+
+        return letter === null ? [] : [letter];
+      })
+    : [];
+
+  return {
+    json: JSON.stringify(parsed['journal'] ?? null),
+    voices: voicesIn(parsed['voices']),
+    letters,
+    letterVoices: voicesIn(parsed['letterVoices']),
+  };
+}
+
+/** The voices a map names, each one whose id or path could reach outside the backup dropped. */
+function voicesIn(value: unknown): readonly EnvelopeVoice[] {
+  const listed = isRecord(value) ? Object.entries(value) : [];
+
+  return listed.flatMap(([entryId, path]) =>
     typeof path === 'string' && ENTRY_ID.test(entryId) && staysInside(path) ? [{ entryId, path }] : [],
   );
-
-  return { json: JSON.stringify(parsed['journal'] ?? null), voices };
 }
 
 /** A path under the backup's folder: relative, plain, and never climbing out. */

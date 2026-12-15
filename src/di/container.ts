@@ -54,6 +54,11 @@ import { GetMonthMood } from '../application/use-cases/GetMonthMood';
 import { ComposeMonthVoice } from '../application/use-cases/ComposeMonthVoice';
 import { ImportJournal } from '../application/use-cases/ImportJournal';
 import { BackUpJournal } from '../application/use-cases/BackUpJournal';
+import { DeleteFutureLetter } from '../application/use-cases/DeleteFutureLetter';
+import { GetFutureLetters } from '../application/use-cases/GetFutureLetters';
+import { OpenFutureLetter } from '../application/use-cases/OpenFutureLetter';
+import { RenewLetterNotice } from '../application/use-cases/RenewLetterNotice';
+import { SealFutureLetter } from '../application/use-cases/SealFutureLetter';
 import { RestoreJournal } from '../application/use-cases/RestoreJournal';
 import { CompactRecordings } from '../application/use-cases/CompactRecordings';
 import { ProxyAuth, attestedFetch } from '../infrastructure/attest/ProxyAuth';
@@ -78,7 +83,8 @@ import {
 import { ExpoMicrophonePermission } from '../infrastructure/audio/ExpoMicrophonePermission';
 import { AsyncStorageMoodEntryRepository } from '../infrastructure/persistence/AsyncStorageMoodEntryRepository';
 import { AsyncStorageRevisionLog } from '../infrastructure/persistence/AsyncStorageRevisionLog';
-import { FileRecordingStore } from '../infrastructure/persistence/FileRecordingStore';
+import { FileRecordingStore, LETTER_VOICES } from '../infrastructure/persistence/FileRecordingStore';
+import { AsyncStorageFutureLetters } from '../infrastructure/persistence/AsyncStorageFutureLetters';
 import { NativeBackupArchive } from '../infrastructure/files/NativeBackupArchive';
 import { protectAppDataOnce } from '../infrastructure/files/DataProtection';
 import { detectLocale, deviceInUkraine } from '../infrastructure/settings/deviceLocale';
@@ -106,6 +112,7 @@ import { ExpoReminders } from '../infrastructure/system/ExpoReminders';
 import { expoNotificationCenter } from '../infrastructure/system/expoNotificationCenter';
 import { ExpoAffirmationReminders } from '../infrastructure/system/ExpoAffirmationReminders';
 import { ExpoNotificationTaps } from '../infrastructure/system/ExpoNotificationTaps';
+import { ExpoLetterNotice } from '../infrastructure/system/ExpoLetterNotice';
 import { SystemClock } from '../infrastructure/system/SystemClock';
 import { EverythingFree } from '../infrastructure/purchases/EverythingFree';
 import { FakePurchases } from '../infrastructure/purchases/FakePurchases';
@@ -210,6 +217,13 @@ export interface Container {
   readonly forgetMilestone: ForgetMilestone;
   /** The backup: one ZIP to read anywhere, with every kept voice, that Vidlun restores from. */
   readonly backUpJournal: BackUpJournal;
+  /** Letters to one's future self (2026-12-15): apart from the journal, one sealed at a time. */
+  readonly sealFutureLetter: SealFutureLetter;
+  readonly getFutureLetters: GetFutureLetters;
+  readonly openFutureLetter: OpenFutureLetter;
+  readonly deleteFutureLetter: DeleteFutureLetter;
+  /** Sets the sealed letter's morning again, for one that came back from a backup. */
+  readonly renewLetterNotice: RenewLetterNotice;
   readonly restoreJournal: RestoreJournal;
   readonly fileSharer: IFileSharer;
   /** Where the affirmation's picture is saved and its words copied from its share sheet. */
@@ -370,6 +384,11 @@ export function createContainer(dependencies: ContainerDependencies): Container 
   const installedVersion = Constants.expoConfig?.version ?? null;
   const revisionLog = new AsyncStorageRevisionLog(AsyncStorage);
   const recordings = new FileRecordingStore(nativeBackup);
+  // A folder of their own, so nothing that reads the journal's voices finds a sealed letter.
+  const letterVoices = new FileRecordingStore(nativeBackup, LETTER_VOICES);
+  const letters = new AsyncStorageFutureLetters(AsyncStorage);
+  const letterNotice = new ExpoLetterNotice(notificationCenter);
+  const letterShelf = { letters, voices: letterVoices };
   const montage = new NativeVoiceMontage({ lengths: montageLengths, compose: composeMontage });
   const backupArchive = new NativeBackupArchive(nativeBackup);
   const milestones = new AsyncStorageMilestones(AsyncStorage);
@@ -429,6 +448,8 @@ export function createContainer(dependencies: ContainerDependencies): Container 
      */
     forgetAllRecordings: async () => {
       await recordings.discardBefore(clock.now());
+      // A letter's voice too: the switch is about the voice, and a letter keeps its words.
+      await letterVoices.discardBefore(clock.now());
       await voiceReadings.clear();
       await recordingLengths.clear();
     },
@@ -463,14 +484,20 @@ export function createContainer(dependencies: ContainerDependencies): Container 
     purchases: SELLING ? purchasesFor(readRevenueCatKey()) : new EverythingFree(),
     selling: SELLING,
     getVocabularyGrowth: new GetVocabularyGrowth(repository, clock),
-    backUpJournal: new BackUpJournal(repository, new JournalCodec(), recordings, backupArchive, clock),
+    backUpJournal: new BackUpJournal(repository, new JournalCodec(), recordings, backupArchive, clock, letterShelf),
     restoreJournal: new RestoreJournal(
       new ImportJournal(repository, new JournalCodec()),
       repository,
       recordings,
       backupArchive,
       new DocumentFilePicker(),
+      letterShelf,
     ),
+    sealFutureLetter: new SealFutureLetter(letters, letterVoices, letterNotice, clock, idGenerator),
+    getFutureLetters: new GetFutureLetters(letters, clock),
+    openFutureLetter: new OpenFutureLetter(letters, letterVoices, clock),
+    deleteFutureLetter: new DeleteFutureLetter(letters, letterVoices, letterNotice),
+    renewLetterNotice: new RenewLetterNotice(letters, letterNotice, clock),
     fileSharer: new ShareSheetFileSharer(),
     photoLibrary: new MediaLibraryPhotos(),
     clipboard: new ExpoClipboard(),

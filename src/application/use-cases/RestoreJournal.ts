@@ -1,7 +1,8 @@
-import type { IBackupArchive, PickedFile } from '../../domain/ports/IBackupArchive';
+import type { BackupLetters, IBackupArchive, PickedFile } from '../../domain/ports/IBackupArchive';
 import type { IFilePicker } from '../../domain/ports/IFilePicker';
 import type { IMoodEntryRepository } from '../../domain/ports/IMoodEntryRepository';
 import type { IRecordingStore } from '../../domain/ports/IRecordingStore';
+import type { LetterShelfSource } from './BackUpJournal';
 import type { ImportJournal, ImportOutcome } from './ImportJournal';
 
 export interface RestoreOutcome extends ImportOutcome {
@@ -30,6 +31,8 @@ export class RestoreJournal {
     private readonly recordings: IRecordingStore,
     private readonly archive: IBackupArchive,
     private readonly picker: IFilePicker,
+    /** Where letters to one's future self come back to; null where there is nowhere. */
+    private readonly letterShelf: LetterShelfSource | null = null,
   ) {}
 
   /** Null when the person closed the picker without choosing a file. */
@@ -51,6 +54,8 @@ export class RestoreJournal {
     try {
       const opened = await this.archive.open(file);
       const outcome = await this.importJournal.execute(opened.json);
+
+      await this.restoreLetters(opened.letters, keepRecordings);
 
       if (!keepRecordings || opened.recordings.length === 0) {
         return { ...outcome, recordings: 0 };
@@ -79,6 +84,42 @@ export class RestoreJournal {
       return { ...outcome, recordings: restored };
     } finally {
       await this.archive.close();
+    }
+  }
+
+  /**
+   * The letters come back as the entries do: one already here is left as it
+   * is. A letter's voice comes with it unless keeping recordings is off, and
+   * then the letter is its words alone, as it would have been written.
+   */
+  private async restoreLetters(backup: BackupLetters | undefined, keepRecordings: boolean): Promise<void> {
+    if (this.letterShelf === null || backup === undefined || backup.letters.length === 0) {
+      return;
+    }
+
+    const here = new Set((await this.letterShelf.letters.findAll()).map((letter) => letter.id));
+
+    for (const letter of backup.letters) {
+      if (here.has(letter.id)) {
+        continue;
+      }
+
+      const voice = backup.voices.find((each) => each.entryId === letter.id);
+      let hasRecording = false;
+
+      if (keepRecordings && voice !== undefined) {
+        try {
+          await this.letterShelf.voices.keep(letter.id, voice.uri);
+          hasRecording = true;
+        } catch {
+          // The letter's words still come back.
+        }
+      }
+
+      // A spoken letter nothing was made out of is its voice; without the voice there is nothing to open.
+      if (hasRecording || letter.text.length > 0) {
+        await this.letterShelf.letters.save({ ...letter, hasRecording });
+      }
     }
   }
 }

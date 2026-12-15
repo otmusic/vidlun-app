@@ -1,6 +1,7 @@
 import type { MoodEntry } from '../../domain/entities/MoodEntry';
-import type { BackupVoice, IBackupArchive } from '../../domain/ports/IBackupArchive';
+import type { BackupLetters, BackupRecording, BackupVoice, IBackupArchive } from '../../domain/ports/IBackupArchive';
 import type { IClock } from '../../domain/ports/IClock';
+import type { IFutureLetters } from '../../domain/ports/IFutureLetters';
 import type { IJournalCodec } from '../../domain/ports/IJournalCodec';
 import type { IMoodEntryRepository } from '../../domain/ports/IMoodEntryRepository';
 import type { IRecordingStore } from '../../domain/ports/IRecordingStore';
@@ -13,6 +14,12 @@ export interface BackupLabels extends MarkdownLabels {
   readonly journalName: string;
   /** The words of each link to a voice, `export.voice`. */
   readonly voiceLabel: string;
+}
+
+/** Where the letters to one's future self are kept, and their voices. */
+export interface LetterShelfSource {
+  readonly letters: IFutureLetters;
+  readonly voices: IRecordingStore;
 }
 
 export interface BackupOutcome {
@@ -41,6 +48,8 @@ export class BackUpJournal {
     private readonly recordings: IRecordingStore,
     private readonly archive: IBackupArchive,
     private readonly clock: IClock,
+    /** The letters to one's future self and their voices (2026-12-15); null where there are none to carry. */
+    private readonly letterShelf: LetterShelfSource | null = null,
   ) {}
 
   /** Null when the journal is empty: there is nothing to keep yet. */
@@ -66,6 +75,7 @@ export class BackUpJournal {
           pathOf: (entryId) => placed.get(entryId) ?? null,
         }),
       onProgress,
+      letters: await this.lettersOf(),
     });
 
     return {
@@ -73,6 +83,31 @@ export class BackUpJournal {
       entryCount: oldestFirst.length,
       recordingCount: written.recordingCount,
     };
+  }
+
+  /** Every letter, sealed ones included: a backup that lost a letter would lose it for good. */
+  private async lettersOf(): Promise<BackupLetters | undefined> {
+    if (this.letterShelf === null) {
+      return undefined;
+    }
+
+    const letters = await this.letterShelf.letters.findAll();
+
+    if (letters.length === 0) {
+      return undefined;
+    }
+
+    const voices: BackupRecording[] = [];
+
+    for (const letter of this.archive.carriesAudio ? letters : []) {
+      const uri = await this.letterShelf.voices.find(letter.id);
+
+      if (uri !== null) {
+        voices.push({ entryId: letter.id, uri });
+      }
+    }
+
+    return { letters, voices };
   }
 
   private async voicesOf(entries: readonly MoodEntry[]): Promise<readonly BackupVoice[]> {

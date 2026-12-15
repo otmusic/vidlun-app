@@ -1891,6 +1891,63 @@ design canvas (page "landing") and asked for it in `site/`.
 
 ---
 
+## 3ψψψ++++++++++++++++++++++++++++++++++++++++++++++. A letter to one's future self — 2026-12-15
+
+Owner's words: "будуй лист собі в майбутнє", after the canvas row on
+«Головна і запис» (LetterMe, LetterWhen, LetterRecording,
+LetterCloseAnim, LetterSealed, LetterMeWaiting, LetterHome,
+LetterOpenAnim, LetterOpen). Four questions were put and not answered;
+they were built as recommended and are listed last.
+
+- **Where it starts.** A card in «Я» after the grounding: «Лист собі в
+  майбутнє», «Записати». The sheet asks «Коли відкрити?»: in a month, in
+  half a year, in a year (picked to start with), or a day of one's own
+  from tomorrow to ten years on (`LetterWhenSheet`; the drawing stops at
+  the «Обрати день» row, so the calendar is the period sheet's, turned
+  forward). «Записати» turns the sheet to «Як записати?» with two tiles,
+  «Голосом» and «Текстом» (board LetterHow; owner's word the same day, in
+  place of a quiet «або текстом» link under the button).
+- **The take** is the recording screen with the opening day in the pill
+  and the question under the bars ("Що хочеш сказати собі через рік?").
+  The text screen carries the same day and question. The words are
+  recognised after the stop, as an entry's are.
+- **Sealed.** The letter goes into the envelope on screen
+  (`LetterSealedScreen`, the board LetterCloseAnim: 2.9 s, the seal lands
+  on the house curve with a success haptic; a tap finishes it; Reduce
+  Motion shows it sealed). While the words are still being recognised the
+  letter waits over the open envelope. The words under it are laid out
+  from the first frame and only faded in, so the envelope never moves
+  (it jumped up by half a screen when they arrived, seen on the 17e).
+- **Waiting.** «Я» says only «Лист записано» and «Відкриється 15 грудня
+  2027». Nothing of it is in the journal, the statistics, the streak or
+  the analysis: letters are their own store (`vidlun.futureLetters`) and
+  their voices their own folder (`letter-voices`). One letter waits at a
+  time.
+- **Its day.** A notification at 10:00 (its own kind, `letter-…`, so the
+  reminders' rescheduling never removes it); a tap opens the letter, or
+  waits for home when an entry is being made. Home shows «Лист від тебе ·
+  Записано рік тому · 0:48 · Відкрити» in the latest entry's place, and so
+  does «Я».
+- **Opened.** The envelope opens on screen the first time (LetterOpenAnim:
+  the seal goes, the flap lifts, the letter rises and opens out into the
+  player card; a tap skips it). The page has the voice with its words lit
+  as they are said, the day it was written, and «Відкрито …»; a typed
+  letter shows its words in a card, and its sheet in the envelope has
+  lines and no bars. Afterwards «Я» keeps a row «Відкритий лист · 15
+  грудня 2025 ›» (the day it was written) under the offer.
+- **Backups** carry the letters in the hidden file's new keys and their
+  voices in a hidden `.letters/` folder, so a sealed letter cannot be read
+  by opening the ZIP. No new version: an older build reads the journal
+  and passes the letters by. A restore brings them back and asks for
+  their morning again.
+- **Decided without an answer** (the owner did not reply, 2026-12-15):
+  with «Зберігати аудіо» off a letter keeps its words only (a voice-only
+  letter is then not kept); the free minute applies to a letter's take as
+  to an entry's; a sealed letter is deleted by a long press on its card
+  («Видалити лист?»); an opened one is reached from the row in «Я».
+
+---
+
 ## 3ψψψ+++++++++++++++++++++++++++++++++++++++++++++. Sharing an affirmation — 2026-12-14
 
 Owner's words: "давай пропрацюємо дизайн шарінгу" (with a reference of

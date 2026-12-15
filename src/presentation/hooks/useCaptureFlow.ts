@@ -69,6 +69,7 @@ import type { MarkMilestone } from '@/application/use-cases/MarkMilestone';
 import type { MilestoneSheetState } from '../components/MilestoneSheet';
 import { withinDeadline } from '../withinDeadline';
 import type { IMicrophonePermission, PermissionStatus } from '@/domain/ports/IMicrophonePermission';
+import { useLetterFlow, type LetterDependencies, type LetterFlow, type LetterStage } from './useLetterFlow';
 
 /**
  * The card's steps (owner's word, 2026-11-23): the words and their topics,
@@ -284,6 +285,7 @@ export type CaptureStage =
    * rather than a remembered origin.
    */
   | { readonly kind: 'legal'; readonly doc: LegalDocumentKind }
+  | LetterStage
   | StatsStage
   | MonthStage
   /** Every past month with something to read, behind the statistics screen. Null while counted. */
@@ -353,7 +355,7 @@ export type NoticeBody =
   /** The take held no words: nothing to read, and saying so plainly beats an error. */
   | { readonly kind: 'silent' };
 
-export interface CaptureDependencies {
+export interface CaptureDependencies extends LetterDependencies {
   readonly recorder: IAudioRecorder;
   readonly haptics: IHaptics;
   readonly transcribeTake: TranscribeTake;
@@ -421,7 +423,7 @@ export interface CaptureDependencies {
   readonly affirmationKeys: readonly string[];
 }
 
-export interface CaptureFlow {
+export interface CaptureFlow extends LetterFlow {
   readonly stage: CaptureStage;
   /** The line over the screen, if one is showing. */
   readonly notice: Notice | null;
@@ -642,6 +644,10 @@ const VOICE_PATIENCE_MS = 1_500;
 const MAKING_AN_ENTRY: ReadonlySet<CaptureStage['kind']> = new Set([
   'recording',
   'writing',
+  // A letter being spoken, typed or sealed is the same: the tap waits for home.
+  'letterRecording',
+  'letterWriting',
+  'letterSealed',
   'processing',
   'turn',
   'reflecting',
@@ -1173,6 +1179,9 @@ export function useCaptureFlow(dependencies: CaptureDependencies): CaptureFlow {
     },
     [notify],
   );
+
+  const letterFlow = useLetterFlow(dependencies, { stage, setStage, fail, setMicStatus });
+  const { reloadLetters, openDueLetter } = letterFlow;
 
   const [update, setUpdate] = useState<StoreRelease | null>(null);
   const updateCheckedAt = useRef<number | null>(null);
@@ -1976,6 +1985,7 @@ export function useCaptureFlow(dependencies: CaptureDependencies): CaptureFlow {
   }, [save, stage]);
 
   return {
+    ...letterFlow,
     stage,
     notice,
     dismissNotice: useCallback(() => {
@@ -1985,7 +1995,11 @@ export function useCaptureFlow(dependencies: CaptureDependencies): CaptureFlow {
     update,
     checkForUpdate,
     home,
-    reloadHome,
+    // The letters too: a sealed one's day can come while the app sits open overnight.
+    reloadHome: useCallback(() => {
+      reloadHome();
+      reloadLetters();
+    }, [reloadHome, reloadLetters]),
     hearUnheard,
     measureVoices,
     startRecording,
@@ -2104,6 +2118,16 @@ export function useCaptureFlow(dependencies: CaptureDependencies): CaptureFlow {
 
       showAffirmation();
     }, [showAffirmation]),
+    // A letter's notification tapped mid-entry leaves the entry be: the letter waits on home.
+    openDueLetter: useCallback(() => {
+      if (MAKING_AN_ENTRY.has(stageKind.current)) {
+        reloadLetters();
+
+        return;
+      }
+
+      openDueLetter();
+    }, [openDueLetter, reloadLetters]),
     // From home's button (owner's word, 2026-11-16), so closing goes home.
     pickAffirmation: showAffirmation,
     closeAffirmation: useCallback(() => {

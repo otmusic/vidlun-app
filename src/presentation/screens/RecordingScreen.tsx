@@ -135,6 +135,13 @@ export function RecordingScreen(props: {
   readonly locale: Locale;
   /** The day the take is for when it is not today: a missed yesterday. */
   readonly about: Date | null;
+  /**
+   * The line in the pill under the clock, when the take is not an entry: a
+   * letter's "Opens 15 December 2027". Takes the place of the day's name.
+   */
+  readonly pill?: string;
+  /** The line under the bars in place of "take your time": a letter's question. */
+  readonly hint?: string;
   /** Seconds, after which the take stops itself. The paid minute count is longer. */
   readonly limitSeconds: number;
   /** True when the shorter limit applies and is worth saying out loud. */
@@ -333,7 +340,7 @@ export function RecordingScreen(props: {
               {formatElapsed(elapsed)}
             </AppText>
           </Breathing>
-          {props.about === null ? null : (
+          {props.about === null && props.pill === undefined ? null : (
             /* The day by name, so a take for yesterday cannot be mistaken for today's. */
             <View
               style={{
@@ -345,7 +352,7 @@ export function RecordingScreen(props: {
               }}
             >
               <AppText variant="secondary" color="ink" align="center">
-                {fullDayOf(props.about, props.locale)}
+                {props.pill ?? (props.about === null ? '' : fullDayOf(props.about, props.locale))}
               </AppText>
             </View>
           )}
@@ -372,7 +379,7 @@ export function RecordingScreen(props: {
 
         <View style={{ alignItems: 'center', gap: 18, width: '100%' }}>
           <View style={{ width: '100%', maxWidth: 260 }}>
-            <CrossFade swap={swap} first={t('recording.hint')} second={t('recording.resumeHint')} />
+            <CrossFade swap={swap} first={props.hint ?? t('recording.hint')} second={t('recording.resumeHint')} />
           </View>
           <View style={{ flexDirection: 'row', alignItems: 'flex-start', width: '100%' }}>
             <SideButton

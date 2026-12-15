@@ -14,7 +14,8 @@ import { Confidence } from '@/domain/value-objects/Confidence';
 import { MoodScore } from '@/domain/value-objects/MoodScore';
 import { InMemoryMoodEntryRepository } from '@/infrastructure/persistence/InMemoryMoodEntryRepository';
 import { JournalCodec } from '@/infrastructure/persistence/JournalCodec';
-import { FixedClock, InMemoryRecordingStore } from './fakes';
+import type { FutureLetter } from '@/domain/entities/FutureLetter';
+import { FixedClock, InMemoryFutureLetters, InMemoryRecordingStore } from './fakes';
 
 const NOW = new Date(2026, 10, 18, 12, 0);
 const FILE: PickedFile = { uri: 'file:///picked/Vidlun backup.zip', name: 'Vidlun backup.zip' };
@@ -414,5 +415,147 @@ describe('restoring with the voice', () => {
     expect(archive.closed).toBe(0);
     expect(picker.discarded).toEqual([]);
     expect(recordings.kept.size).toBe(0);
+  });
+});
+
+describe('the letters to one\'s future self in a backup', () => {
+  const sealed: FutureLetter = {
+    id: 'letter-sealed',
+    writtenAt: new Date(2026, 10, 1, 21, 0),
+    opensOn: new Date(2027, 10, 1),
+    source: 'voice',
+    text: 'Hello from November.',
+    durationMs: 48_000,
+    hasRecording: true,
+    openedAt: null,
+  };
+  const typed: FutureLetter = {
+    ...sealed,
+    id: 'letter-typed',
+    source: 'text',
+    durationMs: null,
+    hasRecording: false,
+    openedAt: new Date(2026, 10, 15, 10, 0),
+  };
+
+  async function shelfWith(letters: readonly FutureLetter[], voices: Record<string, string> = {}) {
+    const shelf = { letters: new InMemoryFutureLetters(), voices: new InMemoryRecordingStore() };
+
+    for (const each of letters) {
+      await shelf.letters.save(each);
+    }
+
+    for (const [id, uri] of Object.entries(voices)) {
+      await shelf.voices.keep(id, uri);
+    }
+
+    return shelf;
+  }
+
+  it('carries every letter, sealed ones included, with the voices it has', async () => {
+    const shelf = await shelfWith([sealed, typed], { 'letter-sealed': 'file:///letter-voices/letter-sealed.m4a' });
+    const archive = new FakeBackupArchive();
+    const subject = new BackUpJournal(
+      await journalOf([entry('one', new Date(2026, 10, 2, 9, 0))]),
+      new JournalCodec(),
+      new InMemoryRecordingStore(),
+      archive,
+      new FixedClock(NOW),
+      shelf,
+    );
+
+    await subject.execute(LABELS);
+
+    expect(archive.written?.letters).toEqual({
+      letters: [sealed, typed],
+      voices: [{ entryId: 'letter-sealed', uri: 'file:///letter-voices/letter-sealed.m4a' }],
+    });
+    // A letter is not an entry: it is in neither the journal nor its voices.
+    expect(archive.written?.voices).toEqual([]);
+    expect(archive.markdown).not.toContain('Hello from November.');
+  });
+
+  it('carries the letters without their voices in a backup made without audio', async () => {
+    const shelf = await shelfWith([sealed], { 'letter-sealed': 'file:///letter-voices/letter-sealed.m4a' });
+    const archive = new FakeBackupArchive();
+
+    archive.carriesAudio = false;
+    await new BackUpJournal(
+      await journalOf([entry('one', new Date(2026, 10, 2, 9, 0))]),
+      new JournalCodec(),
+      new InMemoryRecordingStore(),
+      archive,
+      new FixedClock(NOW),
+      shelf,
+    ).execute(LABELS);
+
+    expect(archive.written?.letters).toEqual({ letters: [sealed], voices: [] });
+  });
+
+  async function restoreLetters(
+    opened: OpenedBackup,
+    here: readonly FutureLetter[],
+    keepRecordings = true,
+  ): Promise<Awaited<ReturnType<typeof shelfWith>>> {
+    const shelf = await shelfWith(here);
+    const archive = new FakeBackupArchive();
+    const repository = await journalOf([]);
+
+    archive.opened = opened;
+    await new RestoreJournal(
+      new ImportJournal(repository, new JournalCodec()),
+      repository,
+      new InMemoryRecordingStore(),
+      archive,
+      new FakeFilePicker(FILE),
+      shelf,
+    ).execute(keepRecordings);
+
+    return shelf;
+  }
+
+  const EMPTY_JOURNAL = new JournalCodec().encode([], NOW);
+
+  it('brings the letters back with their voices, and leaves one already here as it is', async () => {
+    const changedHere = { ...typed, text: 'Already on this phone.' };
+    const shelf = await restoreLetters(
+      {
+        json: EMPTY_JOURNAL,
+        recordings: [],
+        letters: {
+          letters: [sealed, typed],
+          voices: [{ entryId: 'letter-sealed', uri: 'file:///unpacked/.letters/letter-sealed.m4a' }],
+        },
+      },
+      [changedHere],
+    );
+
+    expect(shelf.letters.all.get('letter-sealed')).toEqual(sealed);
+    expect(shelf.voices.kept.get('letter-sealed')).toBe('file:///unpacked/.letters/letter-sealed.m4a');
+    expect(shelf.letters.all.get('letter-typed')).toEqual(changedHere);
+  });
+
+  it('brings a letter back as its words alone while keeping recordings is off', async () => {
+    const wordless = { ...sealed, id: 'letter-wordless', text: '' };
+    const shelf = await restoreLetters(
+      {
+        json: EMPTY_JOURNAL,
+        recordings: [],
+        letters: {
+          letters: [sealed, wordless],
+          voices: [
+            { entryId: 'letter-sealed', uri: 'file:///unpacked/.letters/letter-sealed.m4a' },
+            { entryId: 'letter-wordless', uri: 'file:///unpacked/.letters/letter-wordless.m4a' },
+          ],
+        },
+      },
+      [],
+      false,
+    );
+
+    expect(shelf.letters.all.get('letter-sealed')).toEqual({ ...sealed, hasRecording: false });
+    expect(shelf.voices.kept.size).toBe(0);
+    // Its voice was all it had.
+    expect(shelf.letters.all.has('letter-wordless')).toBe(false);
   });
 });

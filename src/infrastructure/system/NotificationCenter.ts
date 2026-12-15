@@ -1,9 +1,10 @@
 /**
- * Which of the app's two kinds of notification something is. They are
- * scheduled and cancelled apart: the evening reminder is rebuilt every time
- * the app opens, and cancelling everything then took the affirmation with it.
+ * Which of the app's kinds of notification something is. They are scheduled
+ * and cancelled apart: the evening reminder is rebuilt every time the app
+ * opens, and cancelling everything then took the affirmation with it. The
+ * letter's morning (2026-12-15) must survive both.
  */
-export type NotificationKind = 'reminder' | 'affirmation';
+export type NotificationKind = 'reminder' | 'affirmation' | 'letter';
 
 export interface NotificationText {
   readonly title: string;
@@ -24,4 +25,6 @@ export interface NotificationCenter {
   scheduleAt(date: Date, text: NotificationText): Promise<void>;
   /** One morning's affirmation; tapping it opens the cards. */
   scheduleAffirmation(date: Date, text: NotificationText): Promise<void>;
+  /** The morning a sealed letter opens; tapping it opens the letter. */
+  scheduleLetter(date: Date, text: NotificationText): Promise<void>;
 }

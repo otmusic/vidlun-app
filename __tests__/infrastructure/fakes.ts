@@ -178,6 +178,8 @@ export class FakeNotificationCenter implements NotificationCenter {
   pending: Date[] = [];
   /** The affirmation mornings scheduled, in order. */
   affirmations: Date[] = [];
+  /** The letter mornings scheduled, in order. */
+  letters: Date[] = [];
   /** What each scheduled notification said, in the order they were scheduled. */
   texts: NotificationText[] = [];
   allows = true;
@@ -193,8 +195,10 @@ export class FakeNotificationCenter implements NotificationCenter {
 
     if (kind === 'reminder') {
       this.pending = [];
-    } else {
+    } else if (kind === 'affirmation') {
       this.affirmations = [];
+    } else {
+      this.letters = [];
     }
   }
 
@@ -207,6 +211,12 @@ export class FakeNotificationCenter implements NotificationCenter {
   async scheduleAffirmation(date: Date, text: NotificationText): Promise<void> {
     await Promise.resolve();
     this.affirmations.push(date);
+    this.texts.push(text);
+  }
+
+  async scheduleLetter(date: Date, text: NotificationText): Promise<void> {
+    await Promise.resolve();
+    this.letters.push(date);
     this.texts.push(text);
   }
 }

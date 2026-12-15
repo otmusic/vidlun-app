@@ -73,6 +73,23 @@ describe('the screens kept under the one on top', () => {
     expect(keys(nextStack([HOME], detail('a', 'idle')))).toEqual(['idle', 'detail:a']);
   });
 
+  it('keeps home under a letter opened from it, and nothing under one opened in "Me"', () => {
+    const letter = {
+      id: 'l',
+      writtenAt: new Date(2025, 11, 15, 21, 0),
+      opensOn: new Date(2026, 11, 15),
+      source: 'text',
+      text: 'Hello.',
+      durationMs: null,
+      hasRecording: false,
+      openedAt: new Date(2026, 11, 15, 10, 0),
+    } as const;
+    const opened = { kind: 'letter', letter, firstTime: false, recordingUri: null, speech: null } as const;
+
+    expect(keys(nextStack([HOME], { ...opened, from: 'idle' }))).toEqual(['idle', 'letter']);
+    expect(keys(nextStack([{ kind: 'settings' }], { ...opened, from: 'settings' }))).toEqual(['letter']);
+  });
+
   it('starts again when a screen is opened that does not go back to the top one', () => {
     expect(keys(nextStack([HISTORY], { kind: 'settings' }))).toEqual(['settings']);
     // An entry opened from home has home as its way back, not the journal.

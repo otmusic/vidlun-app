@@ -10,6 +10,9 @@ import { CorruptStoredEntryError, SAFE_ID } from './moodEntryMapper';
  */
 const RECORDINGS = 'recordings';
 
+/** The letters to one's future self, in a folder of their own. */
+export const LETTER_VOICES = 'letter-voices';
+
 /**
  * Cache, on purpose: a voice held for the seconds a deletion can be undone
  * (owner's word, 2026-11-19) must not outlive them. Whatever is left here
@@ -37,11 +40,23 @@ export interface AudioCompressor {
 }
 
 export class FileRecordingStore implements IRecordingStore {
-  private readonly directory = new Directory(Paths.document, RECORDINGS);
+  private readonly directory: Directory;
   /** The compaction running now, so a second call joins it instead of racing it. */
   private compacting: Promise<void> | null = null;
 
-  constructor(private readonly compressor: AudioCompressor | null) {}
+  /**
+   * `folder` keeps the letters' voices apart from the journal's
+   * (2026-12-15): everything that reads this store's list — the voice
+   * measured, the month heard, the backup's journal — must not find a
+   * sealed letter in it, and switching keeping recordings off reaches both
+   * folders by name.
+   */
+  constructor(
+    private readonly compressor: AudioCompressor | null,
+    folder: string = RECORDINGS,
+  ) {
+    this.directory = new Directory(Paths.document, folder);
+  }
 
   async keep(entryId: string, sourceUri: string): Promise<void> {
     this.ensureDirectory();

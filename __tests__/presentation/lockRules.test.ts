@@ -26,6 +26,13 @@ describe('the journal lock', () => {
   it('keeps typing behind the door, since only a take from outside skips it', () => {
     expect(opensWhileLocked('writing')).toBe(false);
   });
+
+  it("lets a letter's take reach its seal, and keeps an opened letter behind the door", () => {
+    expect(opensWhileLocked('letterRecording')).toBe(true);
+    expect(opensWhileLocked('letterSealed')).toBe(true);
+    expect(opensWhileLocked('letterWriting')).toBe(false);
+    expect(opensWhileLocked('letter')).toBe(false);
+  });
 });
 
 describe('an absence measured twice', () => {

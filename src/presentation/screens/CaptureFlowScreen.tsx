@@ -48,6 +48,9 @@ import { MonthScreen } from './MonthScreen';
 import { MonthsScreen } from './MonthsScreen';
 import { VocabularyScreen } from './VocabularyScreen';
 import { TextEntryScreen } from './TextEntryScreen';
+import { LetterScreen } from './LetterScreen';
+import { LetterSealedScreen } from './LetterSealedScreen';
+import { letterDay as letterDayOf, letterMeta, letterNoticeText, letterQuestionKey } from './letterWords';
 
 export interface CaptureFlowScreenProps {
   readonly flow: CaptureFlow;
@@ -339,6 +342,10 @@ function swipeBackFor(flow: CaptureFlow): (() => void) | null {
       return flow.openSubscription;
     case 'detail':
       return flow.closeEntry;
+    case 'letterWriting':
+      return flow.leaveLetter;
+    case 'letter':
+      return flow.closeLetter;
     default:
       return null;
   }
@@ -423,6 +430,8 @@ function Stage(
     readsAll === true,
   );
 
+  const dueLetter = flow.letters?.due ?? null;
+
   switch (flow.stage.kind) {
     case 'recording': {
       // A minute free, five paid. The cap is a product decision, not audio's.
@@ -444,6 +453,75 @@ function Stage(
         />
       );
     }
+
+    case 'letterRecording': {
+      const paid = entitlement !== 'none';
+
+      return (
+        <RecordingScreen
+          t={t}
+          locale={props.locale}
+          about={null}
+          pill={t('letter.opensOn', { date: letterDayOf(flow.stage.choice.opensOn, props.locale) })}
+          hint={t(letterQuestionKey(flow.stage.choice.delay))}
+          limitSeconds={paid ? 300 : 60}
+          showsLimit={!paid}
+          onStop={flow.stopRecording}
+          onPause={flow.pauseRecording}
+          onResume={flow.resumeRecording}
+          onCancel={flow.leaveLetter}
+          level={flow.voiceLevel}
+          interrupted={flow.recordingInterrupted}
+        />
+      );
+    }
+
+    case 'letterWriting':
+      return (
+        <TextEntryScreen
+          t={t}
+          locale={props.locale}
+          about={null}
+          letter={{
+            kicker: t('letter.opensOn', { date: letterDayOf(flow.stage.choice.opensOn, props.locale) }),
+            title: t(letterQuestionKey(flow.stage.choice.delay)),
+            send: t('letter.seal'),
+          }}
+          onSubmit={flow.submitLetter}
+          onRecord={flow.micStatus === 'denied' ? null : flow.recordLetterInstead}
+          onBack={flow.leaveLetter}
+        />
+      );
+
+    case 'letterSealed':
+      return (
+        <LetterSealedScreen
+          opensOn={flow.stage.opensOn}
+          durationMs={flow.stage.durationMs}
+          sealed={flow.stage.letter !== null}
+          locale={props.locale}
+          t={t}
+          onSealed={flow.letterSealed}
+          onHome={flow.leaveSealedLetter}
+        />
+      );
+
+    case 'letter':
+      return (
+        <LetterScreen
+          key={flow.stage.letter.id}
+          letter={flow.stage.letter}
+          recordingUri={flow.stage.recordingUri}
+          speech={flow.stage.speech}
+          firstTime={flow.stage.firstTime}
+          locale={props.locale}
+          today={props.today}
+          t={t}
+          onOpening={flow.letterOpening}
+          onDelete={flow.deleteLetter}
+          onBack={flow.closeLetter}
+        />
+      );
 
     case 'writing':
       return (
@@ -601,6 +679,14 @@ function Stage(
           onGround={flow.openGrounding}
           lockMethod={props.lockMethod}
           onEnableLock={props.onEnableLock}
+          letters={flow.letters}
+          onStartLetter={(choice, by) => {
+            flow.startLetter(choice, by, letterNoticeText(props.today, props.locale, t));
+          }}
+          onOpenLetter={(id) => {
+            flow.openLetter(id, 'settings');
+          }}
+          onDeleteLetter={flow.deleteLetter}
         />
       );
 
@@ -843,6 +929,12 @@ function Stage(
           onCloseUpdate={() => {
             if (flow.update !== null) {
               props.onSettingsChange({ ...props.settings, updateLineClosed: flow.update.version });
+            }
+          }}
+          dueLetter={dueLetter === null ? null : { meta: letterMeta(dueLetter, props.today, props.locale, t) }}
+          onOpenLetter={() => {
+            if (dueLetter !== null) {
+              flow.openLetter(dueLetter.id, 'idle');
             }
           }}
         />

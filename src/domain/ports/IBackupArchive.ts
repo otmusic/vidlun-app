@@ -1,3 +1,5 @@
+import type { FutureLetter } from '../entities/FutureLetter';
+
 /** One entry's recording on its way out of a backup: whose it is, and where the file is now. */
 export interface BackupRecording {
   readonly entryId: string;
@@ -18,10 +20,23 @@ export interface PickedFile {
   readonly name: string;
 }
 
+/**
+ * Letters to one's future self on their way into or out of a backup
+ * (2026-12-15). They travel out of sight, in the hidden file and a hidden
+ * folder beside it, so opening the backup does not open a sealed letter.
+ */
+export interface BackupLetters {
+  readonly letters: readonly FutureLetter[];
+  /** Their voices, by letter id: where each file is now. */
+  readonly voices: readonly BackupRecording[];
+}
+
 /** What a backup held: the journal, and the recordings that travelled with it. */
 export interface OpenedBackup {
   readonly json: string;
   readonly recordings: readonly BackupRecording[];
+  /** Absent in a backup made before letters existed. */
+  readonly letters?: BackupLetters;
 }
 
 /** The backup file, written: where it is and how many recordings made it in. */
@@ -46,6 +61,8 @@ export interface BackupInput {
   readonly render: (placed: ReadonlyMap<string, string>) => string;
   /** Called after each voice is packed, so a long backup can say how far it is. */
   readonly onProgress?: (done: number, total: number) => void;
+  /** The letters to one's future self, with their voices; absent when there are none. */
+  readonly letters?: BackupLetters;
 }
 
 /**

@@ -17,6 +17,7 @@ import { EntryRow, SwipeGroup } from '../components/EntryRow';
 import { LockedLine } from '../components/LockGlass';
 import type { BloomOrigin, Charm } from '../components/AffirmationCharm';
 import { RecordButton } from '../components/RecordButton';
+import { LetterCard } from '../components/LetterCard';
 import type { EmotionVocabulary } from '@/domain/entities/EmotionVocabulary';
 
 import { WeekStrip } from '../components/WeekStrip';
@@ -76,6 +77,9 @@ export interface HomeScreenProps {
   readonly onAffirmation: (origin: BloomOrigin) => void;
   /** Home is drawn under another screen, kept for a swipe back: nothing on it moves or sounds. */
   readonly covered?: boolean;
+  /** A letter to one's future self whose day has come, with its line; null on every other day. */
+  readonly dueLetter: { readonly meta: string } | null;
+  readonly onOpenLetter: () => void;
 }
 
 export function HomeScreen(props: HomeScreenProps): React.JSX.Element {
@@ -329,7 +333,22 @@ export function HomeScreen(props: HomeScreenProps): React.JSX.Element {
         * the journal tab is where entries live — and nothing at all while
         * there are none.
         */}
-      {recent.length === 0 ? null : (
+      {/*
+        * On a letter's day the letter takes the latest entry's place (canvas
+        * board LetterHome, 2026-12-15): one thing under the button, not two.
+        */}
+      {props.dueLetter === null ? null : (
+        <View style={{ marginTop: 22 }}>
+          <LetterCard
+            framed
+            title={props.t('letter.fromYou')}
+            meta={props.dueLetter.meta}
+            action={props.t('letter.open')}
+            onOpen={props.onOpenLetter}
+          />
+        </View>
+      )}
+      {recent.length === 0 || props.dueLetter !== null ? null : (
         <SwipeGroup>
           <View style={{ gap: 12, marginTop: 6 }}>
             {recent.map((entry) => (

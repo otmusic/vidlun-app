@@ -1,3 +1,6 @@
+import type { FutureLetter } from '@/domain/entities/FutureLetter';
+import type { IFutureLetters } from '@/domain/ports/IFutureLetters';
+import type { ILetterNotice } from '@/domain/ports/ILetterNotice';
 import type { IRecordingStore } from '@/domain/ports/IRecordingStore';
 import type { VoiceCue } from '@/domain/value-objects/VoiceCue';
 import type { MoodEntry } from '@/domain/entities/MoodEntry';
@@ -213,6 +216,50 @@ export class InMemoryRecordingStore implements IRecordingStore {
 
   compact(): Promise<void> {
     this.compacted += 1;
+
+    return Promise.resolve();
+  }
+}
+
+/** The letters to one's future self, kept in a list. */
+export class InMemoryFutureLetters implements IFutureLetters {
+  readonly all = new Map<string, FutureLetter>();
+
+  findAll(): Promise<readonly FutureLetter[]> {
+    return Promise.resolve([...this.all.values()]);
+  }
+
+  save(letter: FutureLetter): Promise<void> {
+    this.all.set(letter.id, letter);
+
+    return Promise.resolve();
+  }
+
+  delete(id: string): Promise<void> {
+    this.all.delete(id);
+
+    return Promise.resolve();
+  }
+}
+
+/** Notes each morning asked for and each cancel; answers as the person did. */
+export class FakeLetterNotice implements ILetterNotice {
+  readonly scheduled: { readonly at: Date; readonly title: string; readonly body: string }[] = [];
+  cancelled = 0;
+  granted = true;
+
+  schedule(at: Date, text: { readonly title: string; readonly body: string }): Promise<boolean> {
+    if (!this.granted) {
+      return Promise.resolve(false);
+    }
+
+    this.scheduled.push({ at, ...text });
+
+    return Promise.resolve(true);
+  }
+
+  cancel(): Promise<void> {
+    this.cancelled += 1;
 
     return Promise.resolve();
   }

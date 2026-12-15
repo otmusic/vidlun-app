@@ -12,6 +12,9 @@ const COUNTED = [
   'stats.patternBestAll',
   'topics.inEntries',
   'topic.togetherSpoken',
+  'letter.agoDay',
+  'letter.agoMonth',
+  'letter.agoYear',
 ];
 
 describe('counted words', () => {

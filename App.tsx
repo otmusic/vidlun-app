@@ -32,6 +32,7 @@ import { CaptureFlowScreen } from '@/presentation/screens/CaptureFlowScreen';
 import { LockCover, LockScreen } from '@/presentation/screens/LockScreen';
 import { opensWhileLocked } from '@/presentation/screens/lockRules';
 import type { BackupProgress } from '@/presentation/screens/ProfileScreen';
+import { letterNoticeText } from '@/presentation/screens/letterWords';
 import type { RestoreOutcome } from '@/application/use-cases/RestoreJournal';
 import { OnboardingScreen } from '@/presentation/screens/OnboardingScreen';
 import { Screen } from '@/presentation/screens/Screen';
@@ -301,6 +302,10 @@ function Vidlun(props: {
       keepAffirmation: container.keepAffirmation,
       dealAffirmations: container.dealAffirmations,
       affirmationKeys,
+      sealFutureLetter: container.sealFutureLetter,
+      getFutureLetters: container.getFutureLetters,
+      openFutureLetter: container.openFutureLetter,
+      deleteFutureLetter: container.deleteFutureLetter,
     }),
     [affirmationFrequency, affirmationKeys, container, props.settings.keepRecordings, readStatus, readsAll, recorder],
   );
@@ -406,10 +411,10 @@ function Vidlun(props: {
     t,
   ]);
 
-  // A tap on the affirmation opens the cards, the tap that launched the app included.
+  // A tap on the affirmation opens the cards, on a letter's morning the letter, the tap that launched the app included.
   useEffect(
-    () => container.notificationTaps.listen(flow.openAffirmation),
-    [container.notificationTaps, flow.openAffirmation],
+    () => container.notificationTaps.listen({ affirmation: flow.openAffirmation, letter: flow.openDueLetter }),
+    [container.notificationTaps, flow.openAffirmation, flow.openDueLetter],
   );
 
   /*
@@ -502,12 +507,16 @@ function Vidlun(props: {
         // What came back shows at once, and its voices are measured; it used to wait for a relaunch.
         flow.reloadHome();
         flow.measureVoices();
+        // A sealed letter that came back gets its morning on this phone too.
+        void container.renewLetterNotice
+          .execute((letter) => letterNoticeText(letter.writtenAt, locale, t))
+          .catch(() => false);
         Alert.alert(t('profile.restoredTitle'), restoredMessage(outcome, t));
       } catch {
         Alert.alert(t('profile.importBadTitle'), t('profile.importBadBody'));
       }
     })();
-  }, [container, flow.measureVoices, flow.reloadHome, keepRecordings, t]);
+  }, [container, flow.measureVoices, flow.reloadHome, keepRecordings, locale, t]);
 
   /*
    * "Record in Vidlun" from a widget, Siri, the Control Center or the Action

@@ -1,5 +1,7 @@
 import { ENVELOPE_NAME, readEnvelope, writeEnvelope } from '@/infrastructure/files/backupEnvelope';
+import { toStoredLetter } from '@/infrastructure/persistence/futureLetterMapper';
 import { UnreadableExportError } from '@/infrastructure/persistence/JournalCodec';
+import type { FutureLetter } from '@/domain/entities/FutureLetter';
 
 const JOURNAL = JSON.stringify({ app: 'vidlun', format: 1, exportedAt: '2026-11-23T10:00:00.000Z', entries: [] });
 
@@ -14,11 +16,18 @@ describe('the hidden file a backup restores from', () => {
     expect(readEnvelope(text)).toEqual({
       json: JOURNAL,
       voices: [{ entryId: 'entry-1', path: 'audio/2026-11-18 21-10.m4a' }],
+      letters: [],
+      letterVoices: [],
     });
   });
 
   it('reads a journal with no voices', () => {
-    expect(readEnvelope(writeEnvelope(JOURNAL, new Map()))).toEqual({ json: JOURNAL, voices: [] });
+    expect(readEnvelope(writeEnvelope(JOURNAL, new Map()))).toEqual({
+      json: JOURNAL,
+      voices: [],
+      letters: [],
+      letterVoices: [],
+    });
   });
 
   it('leaves text that is not one to the codec, such as a backup from before 1.10', () => {
@@ -51,5 +60,49 @@ describe('the hidden file a backup restores from', () => {
     });
 
     expect(readEnvelope(text)?.voices).toEqual([{ entryId: 'kept', path: 'audio/kept.m4a' }]);
+  });
+
+  it('carries a sealed letter and where its voice sits, apart from the journal', () => {
+    const letter: FutureLetter = {
+      id: 'letter-1',
+      writtenAt: new Date('2026-12-15T19:30:00.000Z'),
+      opensOn: new Date(2027, 11, 15),
+      source: 'voice',
+      text: 'Hello from December.',
+      durationMs: 48_000,
+      hasRecording: true,
+      openedAt: null,
+    };
+    const text = writeEnvelope(JOURNAL, new Map(), {
+      letters: [toStoredLetter(letter)],
+      voices: new Map([['letter-1', '.letters/letter-1.m4a']]),
+    });
+    const read = readEnvelope(text);
+
+    expect(read?.letters).toEqual([letter]);
+    expect(read?.letterVoices).toEqual([{ entryId: 'letter-1', path: '.letters/letter-1.m4a' }]);
+    expect(read?.voices).toEqual([]);
+  });
+
+  it('leaves the letters out of a backup that has none, as one made before them', () => {
+    const text = writeEnvelope(JOURNAL, new Map(), { letters: [], voices: new Map() });
+
+    expect(JSON.parse(text)).not.toHaveProperty('letters');
+  });
+
+  it('drops a letter it cannot read and keeps the rest', () => {
+    const text = JSON.stringify({
+      kind: 'vidlun-backup',
+      version: 1,
+      journal: {},
+      voices: {},
+      letters: [
+        { id: '../x', writtenAt: '2026-12-15T19:30:00.000Z', opensOn: '2027-12-15', source: 'text', text: 'a', durationMs: null, hasRecording: false, openedAt: null },
+        { id: 'fine', writtenAt: '2026-12-15T19:30:00.000Z', opensOn: '2027-12-15', source: 'text', text: 'b', durationMs: null, hasRecording: false, openedAt: null },
+        'not a letter',
+      ],
+    });
+
+    expect(readEnvelope(text)?.letters.map((letter) => letter.id)).toEqual(['fine']);
   });
 });

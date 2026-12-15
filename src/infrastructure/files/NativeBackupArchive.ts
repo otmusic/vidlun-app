@@ -8,8 +8,9 @@ import type {
   PickedFile,
   WrittenBackup,
 } from '../../domain/ports/IBackupArchive';
+import { toStoredLetter } from '../persistence/futureLetterMapper';
 import { UnreadableExportError } from '../persistence/JournalCodec';
-import { ENVELOPE_NAME, readEnvelope, writeEnvelope } from './backupEnvelope';
+import { ENVELOPE_NAME, readEnvelope, writeEnvelope, type Envelope } from './backupEnvelope';
 
 /** The native packer; see `modules/vidlun-backup`. Null where it was not built in. */
 export interface BackupPacker {
@@ -26,6 +27,11 @@ export const OUT = 'backup-out';
 export const OPENED = 'backup-opened';
 
 const AUDIO = 'audio';
+/**
+ * The letters' voices, in a folder Files and Finder do not show, like the
+ * hidden file: a sealed letter stays sealed for whoever opens the backup.
+ */
+const LETTERS = '.letters';
 /** What an Apple Archive backup held: `journal.json`, and `audio/<entry id>.m4a`. */
 const ARCHIVED_JOURNAL = 'journal.json';
 const ARCHIVED_RECORDING = /^([A-Za-z0-9_-]+)\.m4a$/;
@@ -94,8 +100,18 @@ export class NativeBackupArchive implements IBackupArchive {
         audio.delete();
       }
 
+      const letterVoices = await this.packLetterVoices(input, folder);
+
       new File(folder, input.journalName).write(input.render(placed));
-      new File(folder, ENVELOPE_NAME).write(writeEnvelope(input.json, placed));
+      new File(folder, ENVELOPE_NAME).write(
+        writeEnvelope(
+          input.json,
+          placed,
+          input.letters === undefined
+            ? undefined
+            : { letters: input.letters.letters.map(toStoredLetter), voices: letterVoices },
+        ),
+      );
 
       const target = new File(out, `${input.folderName}.zip`);
 
@@ -105,6 +121,38 @@ export class NativeBackupArchive implements IBackupArchive {
     } finally {
       staging.delete();
     }
+  }
+
+  /** The letters' voices into the hidden folder; one that will not copy stays out. */
+  private async packLetterVoices(input: BackupInput, folder: Directory): Promise<ReadonlyMap<string, string>> {
+    const packed = new Map<string, string>();
+    const voices = input.letters?.voices ?? [];
+
+    if (this.packer === null || voices.length === 0) {
+      return packed;
+    }
+
+    const letters = new Directory(folder, LETTERS);
+
+    letters.create({ intermediates: true });
+
+    for (const voice of voices) {
+      try {
+        const target = new File(letters, `${voice.entryId}.m4a`);
+
+        if (voice.uri.endsWith('.m4a')) {
+          await new File(voice.uri).copy(target);
+        } else {
+          await this.packer.compressAudio(voice.uri, target.uri);
+        }
+
+        packed.set(voice.entryId, `${LETTERS}/${voice.entryId}.m4a`);
+      } catch {
+        // The letter still travels; only its voice stays behind.
+      }
+    }
+
+    return packed;
   }
 
   async open(file: PickedFile): Promise<OpenedBackup> {
@@ -141,7 +189,13 @@ export class NativeBackupArchive implements IBackupArchive {
  * Mac shows and a person might pick. Neither brings recordings.
  */
 function fromJson(text: string): OpenedBackup {
-  return { json: readEnvelope(text)?.json ?? text, recordings: [] };
+  const envelope = readEnvelope(text);
+
+  return {
+    json: envelope?.json ?? text,
+    recordings: [],
+    letters: { letters: envelope?.letters ?? [], voices: [] },
+  };
 }
 
 async function openZip(packer: BackupPacker, file: PickedFile, opened: Directory): Promise<OpenedBackup> {
@@ -158,13 +212,20 @@ async function openZip(packer: BackupPacker, file: PickedFile, opened: Directory
     throw new UnreadableExportError('the file holds no journal');
   }
 
-  const recordings = envelope.voices.flatMap((voice) => {
+  return {
+    json: envelope.json,
+    recordings: filesIn(folder, envelope.voices),
+    letters: { letters: envelope.letters, voices: filesIn(folder, envelope.letterVoices) },
+  };
+}
+
+/** The voices the hidden file names that are really there. */
+function filesIn(folder: Directory, voices: Envelope['voices']): readonly BackupRecording[] {
+  return voices.flatMap((voice) => {
     const found = new File(folder, ...voice.path.split('/'));
 
     return found.exists ? [{ entryId: voice.entryId, uri: found.uri }] : [];
   });
-
-  return { json: envelope.json, recordings };
 }
 
 /**

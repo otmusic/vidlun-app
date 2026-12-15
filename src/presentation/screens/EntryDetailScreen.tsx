@@ -336,7 +336,8 @@ const QUOTE_SLOT = '\u0000';
  * (§7.2: 16), with a searched word lit in the accent and the word being said
  * lit in the mood's colour as it plays.
  */
-function Transcript(props: {
+/** The words, the searched ones lit and the one being said lit in the voice's colour; the letter's page reads them too. */
+export function Transcript(props: {
   readonly text: string;
   readonly found: readonly TextMatch[];
   readonly spoken: TextMatch | null;

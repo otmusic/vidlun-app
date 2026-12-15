@@ -39,6 +39,9 @@ const OPEN_WHILE_LOCKED: ReadonlySet<CaptureFlow['stage']['kind']> = new Set([
   'saving',
   'saved',
   'grounding',
+  // A letter's take and its sealing show only the day it opens, never what was said.
+  'letterRecording',
+  'letterSealed',
 ]);
 
 export function opensWhileLocked(stage: CaptureFlow['stage']['kind']): boolean {
