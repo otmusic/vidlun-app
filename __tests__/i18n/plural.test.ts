@@ -9,7 +9,6 @@ const COUNTED = [
   'stats.mention',
   'stats.patternHardestAll',
   'stats.patternBestAll',
-  'topics.total',
   'topics.inEntries',
   'topic.togetherSpoken',
 ];

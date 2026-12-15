@@ -62,7 +62,6 @@ export function TopicsScreen(props: {
   const tiled = counts.topics.slice(0, MOSAIC_TILES);
   const rest = counts.topics.slice(MOSAIC_TILES);
   const most = counts.topics[0]?.entryCount ?? 0;
-  const total = `${t(countedKey('topics.total', counts.entryCount, props.locale), { n: counts.entryCount })} ${t('topics.tileOpens')}`;
 
   return (
     <ScrollView
@@ -86,13 +85,7 @@ export function TopicsScreen(props: {
         </AppText>
       ) : (
         <View style={{ gap: 14, marginTop: 8 }}>
-          <AppText variant="body" color="inkSoft">
-            {t('topics.bigger')}
-          </AppText>
           <Mosaic topics={tiled} locale={props.locale} t={t} onOpen={props.onOpen} />
-          <AppText variant="secondary" color="inkFaint" style={{ fontSize: 13, lineHeight: 19 }}>
-            {total}
-          </AppText>
           {rest.length === 0 ? null : (
             <View style={{ marginTop: 10 }}>
               <AppText variant="secondary" color="inkSoft" style={{ marginBottom: 4 }}>
