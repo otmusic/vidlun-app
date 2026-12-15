@@ -205,8 +205,13 @@ export interface TopicStage {
 
 export type CaptureStage =
   | { readonly kind: 'idle' }
-  | { readonly kind: 'recording' }
-  | { readonly kind: 'writing' }
+  /**
+   * `about` is the day a take or a text is for when that is not today: the
+   * evening of a missed yesterday. The screens name it; the entry is dated by
+   * `backfillAt`, set in the same place.
+   */
+  | { readonly kind: 'recording'; readonly about: Date | null }
+  | { readonly kind: 'writing'; readonly about: Date | null }
   | { readonly kind: 'processing' }
   /**
    * A take recorded before the phone could hear, kept until it can. The
@@ -435,6 +440,11 @@ export interface CaptureFlow {
   /** Asks the store again, at most every few hours. App calls it on coming to the front. */
   readonly checkForUpdate: () => void;
   readonly startRecording: () => void;
+  /**
+   * From the text screen: the same entry, told by voice instead (owner's
+   * word, 2026-12-15), for the day the text screen was opened for.
+   */
+  readonly recordInstead: () => void;
   readonly stopRecording: () => void;
   /** Holds the take while the person is asked whether to leave it. */
   readonly pauseRecording: () => void;
@@ -1533,14 +1543,14 @@ export function useCaptureFlow(dependencies: CaptureDependencies): CaptureFlow {
    */
   const startingTake = useRef(false);
 
-  const startRecording = useCallback(() => {
+  const beginTake = useCallback((about: Date | null) => {
     if (!withinDailyLimit() || startingTake.current) {
       return;
     }
 
     startingTake.current = true;
 
-    backfillAt.current = null;
+    backfillAt.current = about;
     dependencies.haptics.tap();
 
     /*
@@ -1566,7 +1576,7 @@ export function useCaptureFlow(dependencies: CaptureDependencies): CaptureFlow {
           return;
         }
 
-        setStage({ kind: 'recording' });
+        setStage({ kind: 'recording', about });
         record();
       })
       .catch((error: unknown) => {
@@ -1575,7 +1585,11 @@ export function useCaptureFlow(dependencies: CaptureDependencies): CaptureFlow {
       .finally(() => {
         startingTake.current = false;
       });
-  }, [dependencies, fail, record]);
+  }, [dependencies, fail, record, withinDailyLimit]);
+
+  const startRecording = useCallback(() => {
+    beginTake(null);
+  }, [beginTake]);
 
   const continueParked = useCallback(() => {
     setStage({ kind: 'processing' });
@@ -1975,6 +1989,9 @@ export function useCaptureFlow(dependencies: CaptureDependencies): CaptureFlow {
     hearUnheard,
     measureVoices,
     startRecording,
+    recordInstead: useCallback(() => {
+      beginTake(stage.kind === 'writing' ? stage.about : null);
+    }, [beginTake, stage]),
     stopRecording: useCallback(() => {
       dependencies.recorder.stop();
     }, [dependencies.recorder]),
@@ -2045,7 +2062,7 @@ export function useCaptureFlow(dependencies: CaptureDependencies): CaptureFlow {
       }
 
       backfillAt.current = null;
-      setStage({ kind: 'writing' });
+      setStage({ kind: 'writing', about: null });
     }, [withinDailyLimit]),
     startYesterday: useCallback(() => {
       if (!withinDailyLimit()) {
@@ -2054,8 +2071,10 @@ export function useCaptureFlow(dependencies: CaptureDependencies): CaptureFlow {
 
       const now = dependencies.clock.now();
 
-      backfillAt.current = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1, 21, 0);
-      setStage({ kind: 'writing' });
+      const yesterdayEvening = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1, 21, 0);
+
+      backfillAt.current = yesterdayEvening;
+      setStage({ kind: 'writing', about: yesterdayEvening });
     }, [dependencies.clock, withinDailyLimit]),
     submitText: useCallback(
       (text: string) => {

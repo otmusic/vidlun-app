@@ -61,7 +61,7 @@ describe('the tab bar', () => {
   it('stays off the subscription, the documents opened from it, and speaking', () => {
     expect(tabFor(whenPlansAsked(1))).toBeNull();
     expect(tabFor({ kind: 'legal', doc: 'terms' })).toBeNull();
-    expect(tabFor({ kind: 'recording' })).toBeNull();
+    expect(tabFor({ kind: 'recording', about: null })).toBeNull();
     expect(tabFor({ kind: 'processing' })).toBeNull();
   });
 });

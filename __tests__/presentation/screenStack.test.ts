@@ -69,7 +69,7 @@ describe('the screens kept under the one on top', () => {
   });
 
   it('keeps home under the screens whose way back is home', () => {
-    expect(keys(nextStack([HOME], { kind: 'writing' }))).toEqual(['idle', 'writing']);
+    expect(keys(nextStack([HOME], { kind: 'writing', about: null }))).toEqual(['idle', 'writing']);
     expect(keys(nextStack([HOME], detail('a', 'idle')))).toEqual(['idle', 'detail:a']);
   });
 
@@ -130,13 +130,13 @@ describe('the card while its answer is written', () => {
   });
 
   it('still shows the processing screen once a take is stopped', () => {
-    expect(keys(nextStack([{ kind: 'recording' }], { kind: 'processing' }))).toEqual(['processing']);
+    expect(keys(nextStack([{ kind: 'recording', about: null }], { kind: 'processing' }))).toEqual(['processing']);
   });
 });
 
 describe('where a screen goes back to', () => {
   it('names the screen the back button and the swipe go to', () => {
-    expect(backKeyOf({ kind: 'writing' })).toBe('idle');
+    expect(backKeyOf({ kind: 'writing', about: null })).toBe('idle');
     expect(backKeyOf(detail('a', 'history'))).toBe('history');
     expect(backKeyOf(detail('a', 'idle'))).toBe('idle');
     expect(backKeyOf({ kind: 'history' })).toBeNull();

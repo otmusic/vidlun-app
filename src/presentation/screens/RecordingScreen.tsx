@@ -2,9 +2,10 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Animated, AppState, Easing, Pressable, View } from 'react-native';
 import { Path, Rect, Svg } from 'react-native-svg';
 
-import type { Translate } from '@/i18n';
+import type { Locale, Translate } from '@/i18n';
 
 import { AppText } from '../components/AppText';
+import { fullDayOf } from '../components/dayWord';
 import { useDrawnSides } from '../hooks/useDrawnSides';
 import { useDrawnTop } from '../hooks/useDrawnTop';
 import { useTheme } from '../theme/ThemeProvider';
@@ -131,6 +132,9 @@ const PRESSED = 0.94;
  */
 export function RecordingScreen(props: {
   readonly t: Translate;
+  readonly locale: Locale;
+  /** The day the take is for when it is not today: a missed yesterday. */
+  readonly about: Date | null;
   /** Seconds, after which the take stops itself. The paid minute count is longer. */
   readonly limitSeconds: number;
   /** True when the shorter limit applies and is worth saying out loud. */
@@ -329,6 +333,22 @@ export function RecordingScreen(props: {
               {formatElapsed(elapsed)}
             </AppText>
           </Breathing>
+          {props.about === null ? null : (
+            /* The day by name, so a take for yesterday cannot be mistaken for today's. */
+            <View
+              style={{
+                borderRadius: theme.radii.pill,
+                borderWidth: 1,
+                borderColor: theme.palette.line,
+                paddingHorizontal: 14,
+                paddingVertical: 5,
+              }}
+            >
+              <AppText variant="secondary" color="ink" align="center">
+                {fullDayOf(props.about, props.locale)}
+              </AppText>
+            </View>
+          )}
           {props.showsLimit ? (
             <AppText variant="caption" color="inkSoft" style={{ textTransform: 'none' }}>
               {t('record.limitFree')}

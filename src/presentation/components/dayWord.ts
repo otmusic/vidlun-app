@@ -15,3 +15,10 @@ export function dayWordOf(date: Date, today: Date, locale: Locale, t: Translate)
 
   return date.toLocaleDateString(locale, { day: 'numeric', month: 'long' });
 }
+
+/** A day in full, as a line starts with it: "Wednesday, 18 November". */
+export function fullDayOf(date: Date, locale: Locale): string {
+  const text = date.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' });
+
+  return `${text.slice(0, 1).toUpperCase()}${text.slice(1)}`;
+}

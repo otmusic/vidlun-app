@@ -34,6 +34,8 @@
   "text.title": "Describe how you feel",
   "text.placeholder": "Start typing…",
   "text.send": "Continue",
+  "text.titleYesterday": "How was yesterday?",
+  "text.recordInstead": "Say it out loud instead",
   "saved.title": "Saved",
   "failure.title": "Something went wrong",
   "notice.offlineTitle": "No connection",

@@ -12,6 +12,7 @@ import { countedKey } from '@/i18n/plural';
 
 import { useReduceMotion, useTheme } from '../theme/ThemeProvider';
 import { AppText } from './AppText';
+import { fullDayOf } from './dayWord';
 import { shadesOf, toneFor } from './emotionTone';
 import { Icon } from './Icon';
 import {
@@ -524,9 +525,7 @@ function ChosenRow(props: {
     return null;
   }
 
-  const when = capitalised(
-    props.day.date.toLocaleDateString(props.locale, { weekday: 'long', day: 'numeric', month: 'long' }),
-  );
+  const when = fullDayOf(props.day.date, props.locale);
   const count = entryCountOf(entries.length, props.locale, t);
   const shown = words ?? count;
 
@@ -765,10 +764,6 @@ function summaryOf(moods: readonly (number | null)[], dayNames: readonly string[
 
 function nearestMood(mood: number): number {
   return Math.min(MOOD_SCORE_MAX, Math.max(MOOD_SCORE_MIN, Math.round(mood)));
-}
-
-function capitalised(text: string): string {
-  return text.length === 0 ? text : `${text[0]?.toUpperCase() ?? ''}${text.slice(1)}`;
 }
 
 /** "2 entries", with the word agreeing with the number. */

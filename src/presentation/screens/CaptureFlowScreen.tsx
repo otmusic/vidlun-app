@@ -431,6 +431,8 @@ function Stage(
       return (
         <RecordingScreen
           t={t}
+          locale={props.locale}
+          about={flow.stage.about}
           limitSeconds={paid ? 300 : 60}
           showsLimit={!paid}
           onStop={flow.stopRecording}
@@ -444,7 +446,16 @@ function Stage(
     }
 
     case 'writing':
-      return <TextEntryScreen t={t} onSubmit={flow.submitText} onBack={flow.backHome} />;
+      return (
+        <TextEntryScreen
+          t={t}
+          locale={props.locale}
+          about={flow.stage.about}
+          onSubmit={flow.submitText}
+          onRecord={flow.micStatus === 'denied' ? null : flow.recordInstead}
+          onBack={flow.backHome}
+        />
+      );
 
     case 'processing':
     case 'saving':

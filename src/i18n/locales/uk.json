@@ -34,6 +34,8 @@
   "text.title": "Опиши свій стан",
   "text.placeholder": "Введи текст…",
   "text.send": "Поділитись",
+  "text.titleYesterday": "Як було вчора?",
+  "text.recordInstead": "Розповісти голосом",
   "saved.title": "Збережено",
   "failure.title": "Не вийшло",
   "notice.offlineTitle": "Немає зв’язку",
