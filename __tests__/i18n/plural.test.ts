@@ -4,6 +4,7 @@ import { countedKey, pluralFormOf } from '@/i18n/plural';
 /** Every prefix used with `countedKey` has to exist in all three forms. */
 const COUNTED = [
   'feed.entry',
+  'month.moodOf',
   'feed.minute',
   'feed.second',
   'stats.mention',

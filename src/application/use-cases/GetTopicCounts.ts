@@ -1,3 +1,4 @@
+import type { MoodEntry } from '../../domain/entities/MoodEntry';
 import type { IClock } from '../../domain/ports/IClock';
 import type { IMoodEntryRepository } from '../../domain/ports/IMoodEntryRepository';
 import type { Theme } from './GetWeekThemes';
@@ -47,28 +48,38 @@ export class GetTopicCounts {
     const to = input.to ?? startOfDay(addDays(this.clock.now(), 1));
     const from = input.from ?? JOURNAL_START;
     const entries = await this.repository.findAll();
-    const counts = new Map<string, number>();
-    let entryCount = 0;
+    const inPeriod = entries.filter((entry) => entry.createdAt >= from && entry.createdAt < to);
 
-    for (const entry of entries) {
-      if (entry.createdAt < from || entry.createdAt >= to || entry.contextTags.length === 0) {
-        continue;
-      }
+    return { from, to, ...topicsOf(inPeriod) };
+  }
+}
 
-      entryCount += 1;
+/**
+ * The topics on some entries, the most frequent first, counted per entry
+ * rather than per mention; and how many of the entries carry one at all.
+ */
+export function topicsOf(entries: readonly MoodEntry[]): Pick<TopicCounts, 'topics' | 'entryCount'> {
+  const counts = new Map<string, number>();
+  let entryCount = 0;
 
-      for (const tag of new Set(entry.contextTags)) {
-        counts.set(tag, (counts.get(tag) ?? 0) + 1);
-      }
+  for (const entry of entries) {
+    if (entry.contextTags.length === 0) {
+      continue;
     }
 
-    const topics = [...counts.entries()]
-      .map(([tag, entryCount]) => ({ tag, entryCount }))
-      // Ties break alphabetically, so the page reads the same twice.
-      .sort((a, b) => b.entryCount - a.entryCount || a.tag.localeCompare(b.tag));
+    entryCount += 1;
 
-    return { from, to, topics, entryCount };
+    for (const tag of new Set(entry.contextTags)) {
+      counts.set(tag, (counts.get(tag) ?? 0) + 1);
+    }
   }
+
+  const topics = [...counts.entries()]
+    .map(([tag, count]) => ({ tag, entryCount: count }))
+    // Ties break alphabetically, so the page reads the same twice.
+    .sort((a, b) => b.entryCount - a.entryCount || a.tag.localeCompare(b.tag));
+
+  return { topics, entryCount };
 }
 
 function startOfDay(date: Date): Date {

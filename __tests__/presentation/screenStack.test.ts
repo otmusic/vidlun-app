@@ -1,6 +1,13 @@
 import { MoodEntry } from '@/domain/entities/MoodEntry';
 import { Confidence } from '@/domain/value-objects/Confidence';
-import type { CaptureStage, MonthStage, TopicStage, TopicsStage, TurnStage } from '@/presentation/hooks/useCaptureFlow';
+import type {
+  CaptureStage,
+  MonthStage,
+  StatsStage,
+  TopicStage,
+  TopicsStage,
+  TurnStage,
+} from '@/presentation/hooks/useCaptureFlow';
 import { backKeyOf, nextStack, screenKeyOf } from '@/presentation/screens/screenStack';
 
 function entry(id: string): MoodEntry {
@@ -19,7 +26,7 @@ function entry(id: string): MoodEntry {
 function detail(
   id: string,
   from: 'idle' | 'history' = 'history',
-  backTo: MonthStage | TopicStage | null = null,
+  backTo: MonthStage | TopicStage | StatsStage | null = null,
 ): Extract<CaptureStage, { kind: 'detail' }> {
   return {
     kind: 'detail',
@@ -73,7 +80,7 @@ describe('the screens kept under the one on top', () => {
   });
 
   it('keeps nothing under a screen opened from one that plays', () => {
-    const month: MonthStage = { kind: 'month', month: null, from: 'idle', voice: null };
+    const month: MonthStage = { kind: 'month', month: null, from: 'idle', voice: null, mood: null };
     const fromMonth = detail('a', 'history', month);
 
     expect(keys(nextStack([month], fromMonth))).toEqual(['detail:a']);
@@ -84,7 +91,7 @@ describe('the screens kept under the one on top', () => {
 
     stack = nextStack(stack, { kind: 'stats', weeksBack: 0, view: null });
     stack = nextStack(stack, { kind: 'months', months: null });
-    stack = nextStack(stack, { kind: 'month', month: null, from: 'months', voice: null });
+    stack = nextStack(stack, { kind: 'month', month: null, from: 'months', voice: null, mood: null });
 
     expect(keys(stack)).toEqual(['stats', 'months', 'month']);
   });
@@ -166,5 +173,22 @@ describe('where a screen goes back to', () => {
     expect(keys(nextStack([week, topics], topic))).toEqual(['stats', 'topics', 'topic']);
     expect(keys(nextStack([week, topics, topic], card))).toEqual(['topics', 'topic', 'detail:a']);
     expect(keys(nextStack([week, topics, topic], topics))).toEqual(['stats', 'topics']);
+  });
+
+  it('takes a topic opened from a month back to that month', () => {
+    const month: MonthStage = { kind: 'month', month: null, from: 'months', voice: null, mood: null };
+    const topic: TopicStage = { kind: 'topic', tag: 'work', from: month, page: null };
+
+    expect(backKeyOf(topic)).toBe('month');
+    // The month plays its own voice, so nothing is kept under the page opened from it.
+    expect(keys(nextStack([month], topic))).toEqual(['topic']);
+  });
+
+  it('keeps the week under an entry chosen on its chart', () => {
+    const week: StatsStage = { kind: 'stats', weeksBack: 1, view: null };
+    const card = detail('a', 'idle', week);
+
+    expect(backKeyOf(card)).toBe('stats');
+    expect(keys(nextStack([HOME, week], card))).toEqual(['idle', 'stats', 'detail:a']);
   });
 });

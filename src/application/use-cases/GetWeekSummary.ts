@@ -21,6 +21,8 @@ export interface WeekSummary {
   readonly weekEnd: Date;
   readonly days: readonly DailyMood[];
   readonly entryCount: number;
+  /** The week's entries, oldest first, for a day chosen on the chart to show. */
+  readonly entries: readonly MoodEntry[];
 }
 
 /**
@@ -50,8 +52,9 @@ export class GetWeekSummary {
     return {
       weekStart,
       weekEnd,
-      days: buildDays(weekStart, oldestFirst),
+      days: moodDays(weekStart, DAYS_IN_WEEK, oldestFirst),
       entryCount: oldestFirst.length,
+      entries: oldestFirst,
     };
   }
 }
@@ -72,10 +75,11 @@ function addDays(date: Date, days: number): Date {
   return shifted;
 }
 
-function buildDays(weekStart: Date, entries: readonly MoodEntry[]): readonly DailyMood[] {
-  return Array.from({ length: DAYS_IN_WEEK }, (_unused, offset) => {
-    const date = addDays(weekStart, offset);
-    const nextDate = addDays(weekStart, offset + 1);
+/** One row per day from `start`, for `count` days: the week's chart and the month's share it. */
+export function moodDays(start: Date, count: number, entries: readonly MoodEntry[]): readonly DailyMood[] {
+  return Array.from({ length: count }, (_unused, offset) => {
+    const date = addDays(start, offset);
+    const nextDate = addDays(start, offset + 1);
     const onThisDay = entries.filter(
       (entry) => entry.createdAt >= date && entry.createdAt < nextDate,
     );

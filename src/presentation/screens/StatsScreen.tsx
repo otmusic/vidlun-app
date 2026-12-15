@@ -13,13 +13,14 @@ import type { EmotionVocabulary } from '@/domain/entities/EmotionVocabulary';
 import type { Theme } from '@/application/use-cases/GetWeekThemes';
 import { countedKey } from '@/i18n/plural';
 import type { Milestone } from '@/domain/entities/Milestone';
+import type { MoodEntry } from '@/domain/entities/MoodEntry';
 import type { MoodChartView } from '@/domain/ports/ISettings';
 import type { Locale, Translate } from '@/i18n';
 
 import { AppText } from '../components/AppText';
 import { TAB_BAR_ROOM } from '../components/TabBar';
 import { LockOverlay, lockLabel } from '../components/LockGlass';
-import { MoodWeekChart } from '../components/MoodWeekChart';
+import { MoodDaysChart } from '../components/MoodDaysChart';
 import { RoundBack } from '../components/RoundBack';
 
 import { useDrawnSides } from '../hooks/useDrawnSides';
@@ -84,8 +85,10 @@ export function StatsScreen(props: {
   /** A quiet current week offers to say something now. */
   readonly onRecord: () => void;
   readonly onOpenSubscription: () => void;
-  /** Opens the journal on a pattern's days (owner's word, 2026-10-14). */
+  /** Opens the journal on a pattern's days (owner's word, 2026-10-14), or on a day chosen on the chart. */
   readonly onOpenEntries: (focus: JournalFocus) => void;
+  /** The one entry of a day chosen on the chart (owner's word, 2026-12-15). */
+  readonly onOpenEntry: (entry: MoodEntry) => void;
   /**
    * Every milestone; the chart marks the week's. The list and "mark an event"
    * left this screen on 2026-09-30 (owner's word): events wait for a better
@@ -124,15 +127,23 @@ export function StatsScreen(props: {
            quiet week included: the card stays and says so inside it, where
            a quiet week used to be a line of its own. */
         <View style={{ marginTop: 26, marginBottom: 26 }}>
-          <MoodWeekChart
-            week={view.week}
+          <MoodDaysChart
+            days={view.week.days}
+            entries={view.week.entries}
             milestones={props.milestones}
             dayLabels={view.week.days.map((day) => weekdayOf(day.date, props.locale))}
+            locale={props.locale}
             t={t}
             view={props.chartView}
             onView={props.onChartView}
+            legend
             quietLine={t(view.weeksBack === 0 ? 'stats.quietWeek' : 'stats.quietPast')}
             onRecord={view.weeksBack === 0 ? props.onRecord : null}
+            readsWords={view.hasNarrativeAccess}
+            onOpenEntry={props.onOpenEntry}
+            onOpenDay={(label, entryIds) => {
+              props.onOpenEntries({ label, entryIds });
+            }}
           />
         </View>
       )}

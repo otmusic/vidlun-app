@@ -50,6 +50,7 @@ import type { IBackupLedger } from '../domain/ports/IBackupLedger';
 import { GetMonthSummary } from '../application/use-cases/GetMonthSummary';
 import { GetPastMonths } from '../application/use-cases/GetPastMonths';
 import { GetMonthVoice } from '../application/use-cases/GetMonthVoice';
+import { GetMonthMood } from '../application/use-cases/GetMonthMood';
 import { ComposeMonthVoice } from '../application/use-cases/ComposeMonthVoice';
 import { ImportJournal } from '../application/use-cases/ImportJournal';
 import { BackUpJournal } from '../application/use-cases/BackUpJournal';
@@ -178,6 +179,8 @@ export interface Container {
   readonly getMonthSummary: GetMonthSummary;
   /** The month heard in its own voice: which takes, and the file they are joined into. */
   readonly getMonthVoice: GetMonthVoice;
+  /** The month's chart, its most frequent mood and its topic of the month. */
+  readonly getMonthMood: GetMonthMood;
   readonly composeMonthVoice: ComposeMonthVoice;
   readonly getPastMonths: GetPastMonths;
   readonly getWeekThemes: GetWeekThemes;
@@ -437,6 +440,7 @@ export function createContainer(dependencies: ContainerDependencies): Container 
     getWeekNeighbours: new GetWeekNeighbours(repository, clock),
     getMonthSummary: new GetMonthSummary(repository, narratives, clock, describeVoice),
     getMonthVoice: new GetMonthVoice(repository, recordings, montage),
+    getMonthMood: new GetMonthMood(repository),
     composeMonthVoice: new ComposeMonthVoice(montage),
     getPastMonths: new GetPastMonths(repository, clock),
     getWeekThemes: new GetWeekThemes(repository),

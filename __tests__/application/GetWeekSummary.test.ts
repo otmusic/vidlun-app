@@ -77,6 +77,16 @@ describe('GetWeekSummary', () => {
     });
   });
 
+  it('keeps the week\'s entries, oldest first, for a day chosen on the chart', async () => {
+    const evening = entryOn(new Date(2026, 6, 29, 22, 0), 3);
+    const morning = entryOn(new Date(2026, 6, 28, 9, 0), 4);
+    const { useCase } = await setup([evening, morning, entryOn(new Date(2026, 6, 20, 9, 0), 2)]);
+
+    const summary = await useCase.execute();
+
+    expect(summary.entries.map((entry) => entry.id)).toEqual([morning.id, evening.id]);
+  });
+
   it('ignores entries from the weeks either side', async () => {
     const { useCase } = await setup([
       entryOn(new Date(2026, 6, 26, 23, 0), 1),

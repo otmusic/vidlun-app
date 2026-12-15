@@ -275,6 +275,7 @@ function Vidlun(props: {
       getWeekNeighbours: container.getWeekNeighbours,
       getMonthSummary: container.getMonthSummary,
       getMonthVoice: container.getMonthVoice,
+      getMonthMood: container.getMonthMood,
       composeMonthVoice: container.composeMonthVoice,
       getPastMonths: container.getPastMonths,
       getWeekThemes: container.getWeekThemes,

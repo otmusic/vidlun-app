@@ -609,6 +609,7 @@ function Stage(
           today={props.today}
           onOpenSubscription={flow.openSubscription}
           onOpenEntries={flow.openJournalFocus}
+          onOpenEntry={flow.openEntry}
           milestones={flow.milestones}
           chartView={props.settings.moodChart}
           onChartView={(moodChart) => {
@@ -628,7 +629,16 @@ function Stage(
           t={t}
           voice={flow.stage.voice}
           composeVoice={flow.composeMonthVoice}
+          mood={flow.stage.mood}
+          chartView={props.settings.moodChart}
+          onChartView={(moodChart) => {
+            props.onSettingsChange({ ...props.settings, moodChart });
+          }}
           onOpenEntry={flow.openEntry}
+          onOpenDay={(label, entryIds) => {
+            flow.openJournalFocus({ label, entryIds });
+          }}
+          onOpenTopic={flow.openTopicPage}
           onBack={flow.closeMonth}
         />
       );
@@ -669,7 +679,7 @@ function Stage(
           page={flow.stage.page}
           locale={props.locale}
           today={props.today}
-          earliest={flow.stage.from.earliest ?? flow.stage.page.from}
+          earliest={(flow.stage.from.kind === 'topics' ? flow.stage.from.earliest : null) ?? flow.stage.page.from}
           t={t}
           onBack={flow.closeTopicPage}
           onOpenTopic={flow.openTopicPage}

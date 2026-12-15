@@ -41,7 +41,7 @@ describe('the tab bar', () => {
     expect(tabFor({ kind: 'stats', weeksBack: 0, view: null })).toBe('home');
     expect(tabFor(topics)).toBe('home');
     expect(tabFor({ kind: 'topic', tag: 'work', from: topics, page: null })).toBe('home');
-    expect(tabFor({ kind: 'month', month: null, from: 'idle', voice: null })).toBe('home');
+    expect(tabFor({ kind: 'month', month: null, from: 'idle', voice: null, mood: null })).toBe('home');
   });
 
   it("lights the journal on an entry opened from it, and home on one opened from home's screens", () => {

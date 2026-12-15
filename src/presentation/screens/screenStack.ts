@@ -40,7 +40,7 @@ export function backKeyOf(stage: CaptureStage): string | null {
     case 'vocabulary':
       return 'stats';
     case 'topic':
-      return 'topics';
+      return stage.from.kind;
     case 'legal':
       return 'subscription';
     case 'detail':

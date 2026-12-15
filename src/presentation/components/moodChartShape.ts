@@ -77,3 +77,54 @@ export function lineRuns(moods: readonly (number | null)[]): {
 
   return { runs, bridges };
 }
+
+/** A bar never grows past this, however wide the phone. */
+const BAR_MAX_WIDTH = 26;
+
+/** A column narrower than this is a month's: its bar takes two thirds of it rather than all but 12. */
+const NARROW_COLUMN = 24;
+
+/**
+ * How big a day's marks are for the width a day gets: a week's wide bars and
+ * large dots, a month's slim ones (owner's pick, 2026-12-15), from the same
+ * rules so the two read as one chart.
+ */
+export function marksFor(
+  days: number,
+  width: number,
+): {
+  readonly bar: number;
+  readonly barRadius: number;
+  readonly dot: number;
+  readonly dotRing: number;
+  readonly emptyDot: number;
+} {
+  const column = (width - AXIS_WIDTH) / days;
+  const bar = Math.min(BAR_MAX_WIDTH, column > NARROW_COLUMN ? column - 12 : column * 0.66);
+  const dot = Math.min(7, column * 0.5);
+
+  return {
+    bar,
+    barRadius: Math.min(7, bar / 2),
+    dot,
+    dotRing: dot > 5 ? 3 : 2,
+    emptyDot: Math.min(2.5, column * 0.2),
+  };
+}
+
+/** The day under a touch at `x`, the nearest one when the touch is off either end. */
+export function dayAt(x: number, days: number, width: number): number {
+  const column = (width - AXIS_WIDTH) / days;
+
+  return Math.min(days - 1, Math.max(0, Math.floor((x - AXIS_WIDTH) / column)));
+}
+
+/** The days a month names under its chart: the 1st and every seventh day after it. */
+export function namedDaysOfMonth(days: number): readonly number[] {
+  return Array.from({ length: Math.ceil(days / 7) }, (_unused, week) => week * 7).filter((at) => at < days);
+}
+
+/** Where a label `labelWidth` wide sits over `centre` without leaving a plot `width` wide. */
+export function labelLeft(centre: number, labelWidth: number, width: number): number {
+  return Math.min(Math.max(0, width - labelWidth), Math.max(0, centre - labelWidth / 2));
+}
