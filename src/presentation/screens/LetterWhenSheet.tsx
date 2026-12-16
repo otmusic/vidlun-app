@@ -10,8 +10,8 @@ import {
 import type { Locale, Translate, TranslationKey } from '@/i18n';
 
 import { AppText } from '../components/AppText';
-import { Button } from '../components/Button';
-import { Icon, type IconName } from '../components/Icon';
+import { Button, TapTarget } from '../components/Button';
+import { Icon, ICON_SIZE, type IconName } from '../components/Icon';
 import { ModalSheet, SheetClose } from '../components/ModalSheet';
 import { useLargeText } from '../hooks/useLargeText';
 import type { LetterChoice } from '../hooks/useLetterFlow';
@@ -35,7 +35,7 @@ type Picked = { readonly kind: 'delay'; readonly delay: LetterDelay } | { readon
  * a year or a year from today, a year picked to start with, or a day of
  * one's own. "Record" then asks how, by voice or as text (board LetterHow:
  * the owner's word the same day, in place of a quiet "or as text" link
- * under the button).
+ * under the button), with a way back to the day.
  *
  * The drawing stops at the "Pick a day" row; the calendar behind it is the
  * period sheet's, turned to look forward, and is not drawn.
@@ -68,23 +68,47 @@ export function LetterWhenSheet(props: {
 
   return (
     <ModalSheet open={props.open} closeLabel={t('common.close')} onClose={props.onClose}>
-      <View
-        style={{
-          flexDirection: 'row',
-          alignItems: 'flex-start',
-          justifyContent: 'space-between',
-          gap: 12,
-          marginBottom: asking ? 8 : 14,
-        }}
-      >
-        <View style={{ flexShrink: 1, gap: 6, paddingTop: 4 }}>
-          <AppText variant="caption" color="inkSoft">
-            {t('letter.kicker')}
-          </AppText>
-          <AppText variant="display">{t(asking ? 'letter.howTitle' : 'letter.whenTitle')}</AppText>
+      {asking ? (
+        <>
+          {/* Back keeps the day picked; only the close starts over. */}
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              marginLeft: -11,
+              marginTop: -10,
+              marginBottom: 6,
+            }}
+          >
+            <TapTarget
+              accessibilityLabel={t('common.back')}
+              onPress={() => {
+                setAsking(false);
+              }}
+            >
+              <Icon name="arrow-left" size={ICON_SIZE.action} color="ink" />
+            </TapTarget>
+            <SheetClose label={t('common.close')} onPress={props.onClose} />
+          </View>
+          <View style={{ gap: 6, marginBottom: 8 }}>
+            <AppText variant="caption" color="inkSoft">
+              {t('letter.kicker')}
+            </AppText>
+            <AppText variant="display">{t('letter.howTitle')}</AppText>
+          </View>
+        </>
+      ) : (
+        <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12, marginBottom: 14 }}>
+          <View style={{ flexShrink: 1, gap: 6, paddingTop: 4 }}>
+            <AppText variant="caption" color="inkSoft">
+              {t('letter.kicker')}
+            </AppText>
+            <AppText variant="display">{t('letter.whenTitle')}</AppText>
+          </View>
+          <SheetClose label={t('common.close')} onPress={props.onClose} />
         </View>
-        <SheetClose label={t('common.close')} onPress={props.onClose} />
-      </View>
+      )}
 
       {asking ? (
         <HowToWrite

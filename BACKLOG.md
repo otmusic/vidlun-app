@@ -1906,7 +1906,8 @@ they were built as recommended and are listed last.
   the «Обрати день» row, so the calendar is the period sheet's, turned
   forward). «Записати» turns the sheet to «Як записати?» with two tiles,
   «Голосом» and «Текстом» (board LetterHow; owner's word the same day, in
-  place of a quiet «або текстом» link under the button).
+  place of a quiet «або текстом» link under the button), and an arrow back
+  to the day, which keeps it picked (owner's word, the same evening).
 - **The take** is the recording screen with the opening day in the pill
   and the question under the bars ("Що хочеш сказати собі через рік?").
   The text screen carries the same day and question. The words are
