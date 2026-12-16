@@ -531,7 +531,9 @@ function Stage(
           locale={props.locale}
           about={flow.stage.about}
           onSubmit={flow.submitText}
-          onRecord={flow.micStatus === 'denied' ? null : flow.recordInstead}
+          // The mic is yesterday's only (owner's word, 2026-12-16): someone who
+          // tapped "Write instead" on Home has already chosen not to speak.
+          onRecord={flow.micStatus === 'denied' || flow.stage.about === null ? null : flow.recordInstead}
           onBack={flow.backHome}
         />
       );
@@ -907,8 +909,6 @@ function Stage(
           parked={flow.parked}
           onContinueParked={flow.continueParked}
           mic={flow.micStatus}
-          milestones={flow.milestones}
-          onOpenStats={flow.openStats}
           onOpenMonth={flow.openMonth}
           onOpen={flow.openEntry}
           onDelete={flow.deleteEntry}

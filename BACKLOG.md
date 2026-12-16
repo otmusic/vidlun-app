@@ -1891,6 +1891,55 @@ design canvas (page "landing") and asked for it in `site/`.
 
 ---
 
+## 3ψψψ++++++++++++++++++++++++++++++++++++++++++++++++++. Home without the week strip — 2026-12-16
+
+With the statistics a tab of their own, the owner found the week strip on
+Home out of date, but wanted «Розповісти про вчора» kept and the way to
+write by text not lost («верхня полоса тижня здається не актуальна, але там
+є кнопка Розповісти про вчора … має не губитись можливість зробити запис
+текстом»). Four variants were drawn on the canvas (row «Головна без смуги
+тижня — пропозиція, А–Г», page «Головна і запис»), and the owner picked В's
+text field and its yesterday plaque, with «Розповісти» made a link («бери з
+дизайну кнопку написати текстом у В плашку про вчорашній запис але саме
+розповісти зроби ссилкою кнопкою»).
+
+- **The week strip and «Підсумок тижня ›» are gone from Home.** The week is
+  one tap away on the Статистика tab. `WeekStrip.tsx` had no other user and
+  went with it, as did the keys `home.seeWeek`, `home.weekLink` and
+  `home.noEntryThatDay`. Home no longer takes `milestones` or `onOpenStats`.
+  What the strip alone showed, the week's moods at a glance and the
+  milestone marks, lives on the statistics page.
+- **An empty yesterday is a plaque under the date**: a sand pill (`range`)
+  with «Вчора без запису» and the underlined accent link «Розповісти», no
+  icon (the owner had the arrow taken off: «прибери іконку з запису про
+  вчора»). Only the link is a control; VoiceOver reads it as
+  «Розповісти про вчора». The rule is unchanged (`offersYesterday`: yesterday
+  is empty and the journal began before it), and the link opens the same
+  «Як було вчора?» text screen with the mic. At large type the link wraps
+  under the words.
+- **Writing is a pill under the record button**, «✎ Написати текстом»,
+  replacing the grey «Спробуй текстом» line: B's pill, sized to its words
+  and centred, 44 high, paper with a `line` border, an `inkSoft` pencil and
+  ink text. It was first built as В's full-width field «Або напиши
+  текстом…»; the owner sent B's pill back («кнопка має бути ось така, не
+  потрібно її так розтягувати»). It grows with Dynamic Type.
+- **The text screen it opens has no mic.** Someone who tapped «Написати
+  текстом» has chosen not to speak («коли натискаєш на розповісти текстом ми
+  не маємо показувати іконку запису голосом»), which is also how the canvas
+  board TextEntry is drawn. The mic beside «Поділитись» stays on «Як було
+  вчора?» (the owner's В of 2026-12-15) and on the letter.
+- **The hero sits lower**: the headline 30 under the date row (22 when the
+  plaque is there), the record button 38 under it (32). The rest of Home is
+  as it was: the month card, the echoes, the due letter, the newest entry.
+- Checked on the iPhone 17e (390 pt): the plaque, the link opening «Як було
+  вчора?» with its mic, the pill opening the text screen without one, the
+  dark theme, and accessibility-large type.
+- Canvas: the picked state is board HomeNewC (the plaque without its icon,
+  «Розповісти» a link, B's pill), and Main and LetterHome are redrawn
+  without the strip. Other
+  older Home boards (proposals and the landing's demo) still show the strip
+  as they were drawn.
+
 ## 3ψψψ+++++++++++++++++++++++++++++++++++++++++++++++++. A tab for the statistics — 2026-12-16
 
 The owner asked for a new item in the bottom bar that opens the statistics

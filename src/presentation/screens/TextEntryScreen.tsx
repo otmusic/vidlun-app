@@ -22,7 +22,10 @@ export function TextEntryScreen(props: {
   /** The day the text is for when it is not today: a missed yesterday. */
   readonly about: Date | null;
   readonly onSubmit: (text: string) => void;
-  /** Tells the same entry by voice instead; null while the microphone is refused. */
+  /**
+   * Tells the same entry by voice instead; null while the microphone is
+   * refused, and for today's text, which the person chose over the voice.
+   */
   readonly onRecord: (() => void) | null;
   readonly onBack: () => void;
   /**

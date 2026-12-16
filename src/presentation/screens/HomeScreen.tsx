@@ -5,7 +5,6 @@ import type { HomeView } from '@/application/use-cases/GetHomeView';
 import { entriesOpen } from '@/domain/entities/Entitlement';
 import type { MoodEntry } from '@/domain/entities/MoodEntry';
 import type { PermissionStatus } from '@/domain/ports/IMicrophonePermission';
-import type { Milestone } from '@/domain/entities/Milestone';
 import type { ParkedTake } from '@/domain/ports/IParkedTake';
 import { type Locale, type Translate } from '@/i18n';
 
@@ -20,7 +19,6 @@ import { RecordButton } from '../components/RecordButton';
 import { LetterCard } from '../components/LetterCard';
 import type { EmotionVocabulary } from '@/domain/entities/EmotionVocabulary';
 
-import { WeekStrip } from '../components/WeekStrip';
 import { UpdateLine } from '../components/UpdateLine';
 import { YearEchoCard } from '../components/YearEchoCard';
 import { useDrawnSides } from '../hooks/useDrawnSides';
@@ -31,14 +29,13 @@ import { useCover } from '../components/Cover';
 
 export interface HomeScreenProps {
   readonly home: HomeView | null;
-  /** Opens the text screen aimed at yesterday. Shown only over a hole. */
+  /** Opens the text screen aimed at yesterday. Offered only over a hole. */
   readonly onSayYesterday: () => void;
   /** The month for the first-days card, or null off-season. */
   readonly monthCard: Date | null;
   readonly vocabulary: EmotionVocabulary;
   readonly locale: Locale;
   readonly today: Date;
-  readonly onOpenStats: () => void;
   /** The month card: the month written back, or the plans without access to it. */
   readonly onOpenMonth: () => void;
   /** The month card's X: that month's card stays closed. */
@@ -62,8 +59,6 @@ export interface HomeScreenProps {
   readonly onContinueParked: () => void;
   /** Where the microphone stands with the system; `denied` is named, not retried. */
   readonly mic: PermissionStatus;
-  /** Every milestone; the strip marks the days in its week. */
-  readonly milestones: readonly Milestone[];
   /** Opens the App Store page of a newer version; null while this one is the newest. */
   readonly onUpdate: (() => void) | null;
   /** The update line's X: that version's line stays closed. */
@@ -97,7 +92,6 @@ export function HomeScreen(props: HomeScreenProps): React.JSX.Element {
   const micRefused = props.mic === 'denied';
   /** True after a tap on the microphone that could not record yet. */
   const [nudged, setNudged] = useState(false);
-  const week = props.home?.week ?? [];
   // The newest entry, which always reads, whatever the plan.
   const recent = props.home?.recentEntries ?? [];
   const open = entriesOpen(recent, props.readsAll === true);
@@ -153,66 +147,48 @@ export function HomeScreen(props: HomeScreenProps): React.JSX.Element {
         )}
       </View>
 
-      {week.length > 0 ? (
+      {offersYesterday ? (
         /*
-         * The strip is the week in miniature, so the way into the week itself
-         * belongs on it rather than in a tab. Tapping the days is the same
-         * gesture as reading them, one step further.
+         * An empty yesterday, said once under the date (owner's pick,
+         * 2026-12-16, canvas board HomeNewC). The week strip it used to sit
+         * under is gone: the week has a tab of its own now. Only "Tell it"
+         * is a control, a link (owner's word); the plaque around it is just
+         * the day, with no icon (owner's word, 2026-12-16). Quiet on purpose:
+         * a missed day is not a failure, so the way to fill it is an offer,
+         * never a nag.
          */
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={props.t('home.seeWeek')}
-          onPress={props.onOpenStats}
-          style={{ gap: 10 }}
+        <View
+          style={{
+            alignSelf: 'flex-start',
+            flexDirection: 'row',
+            // At large type the link drops under the words instead of clipping.
+            flexWrap: 'wrap',
+            alignItems: 'center',
+            gap: 8,
+            minHeight: 36,
+            borderRadius: 18,
+            backgroundColor: theme.palette.range,
+            paddingVertical: 7,
+            paddingHorizontal: 14,
+            marginTop: -4,
+          }}
         >
-          <WeekStrip
-            week={week}
-            locale={props.locale}
-            noEntryLabel={props.t('home.noEntryThatDay')}
-            milestones={props.milestones}
+          <AppText variant="secondary">{props.t('home.yesterdayEmpty')}</AppText>
+          <QuietLink
+            label={props.t('home.yesterdayTell')}
+            accessibilityLabel={props.t('home.sayYesterday')}
+            onPress={props.onSayYesterday}
           />
-          {/*
-            Named rather than left to be discovered: a strip that silently
-            opens something is a control nobody knows is there.
-          */}
-          <View
-            style={{
-              flexDirection: 'row',
-              flexWrap: 'wrap',
-              gap: 12,
-              justifyContent: offersYesterday ? 'space-between' : 'flex-end',
-              alignItems: 'baseline',
-            }}
-          >
-            {offersYesterday ? (
-              /*
-               * The hole in the strip, made closable. Quiet on purpose: the
-               * strip's own philosophy says a missed day is not a failure,
-               * so the way to fill it is an offer, never a nag.
-               */
-              <Pressable
-                accessibilityRole="button"
-                onPress={props.onSayYesterday}
-                hitSlop={10}
-              >
-                <AppText variant="secondary" color="inkFaint" maxScale={1.3}>
-                  {props.t('home.sayYesterday')}
-                </AppText>
-              </Pressable>
-            ) : null}
-            {/* Two links share this row; past 1.3 they run into each other. */}
-            <AppText variant="secondary" color="inkFaint" maxScale={1.3}>
-              {`${props.t('home.weekLink')} ›`}
-            </AppText>
-          </View>
-        </Pressable>
+        </View>
       ) : null}
 
-      <AppText variant="display" style={{ marginTop: 22 }}>
+      <AppText variant="display" style={{ marginTop: offersYesterday ? 22 : 30 }}>
         {props.t('home.prompt')}
       </AppText>
 
-      <View style={{ alignItems: 'center', gap: 18, paddingTop: 16, paddingBottom: 34 }}>
+      <View
+        style={{ alignItems: 'center', gap: 18, paddingTop: offersYesterday ? 32 : 38, paddingBottom: 18 }}
+      >
         {/*
           * Recording does not wait for the model. Said before the phone can
           * hear, a take is kept and read when it can — the line below says
@@ -261,19 +237,32 @@ export function HomeScreen(props: HomeScreenProps): React.JSX.Element {
           </AppText>
         )}
         {/*
-          * hitSlop rather than a 44pt box: a padded target here would push the
-          * text off the line the design puts it on. The finger still lands on
-          * 44, the layout does not know about it.
+          * Writing is a pill now, not a grey line under the button (owner's
+          * word, 2026-12-16: the pill of canvas board HomeNewB, sized to its
+          * words rather than stretched across). A secondary control: a line
+          * and ink, so the record button stays the one loud thing.
           */}
         <Pressable
           accessibilityRole="button"
           onPress={props.onWrite}
-          hitSlop={14}
-          style={{ flexDirection: 'row', alignItems: 'center', gap: 7, paddingVertical: 6 }}
+          style={({ pressed }) => ({
+            minHeight: 44,
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 9,
+            borderRadius: 999,
+            borderWidth: 1,
+            borderColor: theme.palette.line,
+            backgroundColor: theme.palette.paper,
+            paddingHorizontal: 18,
+            paddingVertical: 10,
+            marginTop: 2,
+            opacity: pressed ? 0.7 : 1,
+          })}
         >
-          <Icon name="edit-3" size={ICON_SIZE.glyph} color="inkFaint" />
-          <AppText variant="secondary" color="inkFaint">
-            {props.t('home.writeInstead')}
+          <Icon name="edit-3" size={ICON_SIZE.inline} color="inkSoft" />
+          <AppText variant="body" style={{ flexShrink: 1 }}>
+            {props.t('home.writeLabel')}
           </AppText>
         </Pressable>
         {/*
@@ -514,11 +503,21 @@ function MonthReadyCard(props: {
 
 
 /** The drawing's underlined accent link. */
-function QuietLink(props: { readonly label: string; readonly onPress: () => void }): React.JSX.Element {
+function QuietLink(props: {
+  readonly label: string;
+  readonly onPress: () => void;
+  /** When the link's own word needs its context to be read aloud. */
+  readonly accessibilityLabel?: string;
+}): React.JSX.Element {
   const theme = useTheme();
 
   return (
-    <Pressable accessibilityRole="button" onPress={props.onPress} hitSlop={12}>
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={props.accessibilityLabel}
+      onPress={props.onPress}
+      hitSlop={12}
+    >
       <View style={{ borderBottomWidth: 1, borderBottomColor: theme.palette.accentInk, paddingBottom: 1 }}>
         <AppText variant="secondary" color="accentInk">
           {props.label}
