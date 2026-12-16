@@ -1891,6 +1891,43 @@ design canvas (page "landing") and asked for it in `site/`.
 
 ---
 
+## 3ψψψ+++++++++++++++++++++++++++++++++++++++++++++++++++. The plan at the top of Home — 2026-12-16
+
+The owner asked for a button of the current plan in Home's header, opposite
+the affirmation, with the date moved to the middle: without a plan it opens
+the subscription offer, with one the active subscription («додати в хедері
+на рівні з афірмацією тільки з іншого боку а дату поставити по центру кнопку
+поточного плану …»). Three looks were drawn (row «Кнопка плану в шапці
+головної — пропозиція, А–В», page «Головна і запис»), and the owner picked А,
+the crown («бери А»).
+
+- **The header is plan · date · affirmation.** The two sides take equal
+  room, so the date stays centred when either circle is absent (affirmations
+  off, nothing sold). At large type the date wraps rather than pushing the
+  circles out. The yesterday plaque under it is centred too.
+- **The plan button is a 44 circle with a drawn crown** (Feather has none),
+  `PlanButton`. Without a plan: paper, a `line` border, an `inkSoft` crown.
+  With the trial or the subscription: a sand (`range`) fill and an ink
+  crown; the subscription adds a small accent check at the corner, so the
+  two do not look alike. `planLook` holds the rule and is tested.
+- **It opens the subscription page, nothing else.** That page already wears
+  the offer without a plan and the receipt with one (`subscriptionFace`):
+  «Пробний період триває / Закінчиться …» or «Підписка активна» with
+  «Керувати в App Store». Its back goes home, as before.
+- **Hidden while unknown or unsold**: `plan` is null until the store
+  answers, so a free outline never flashes before a paid fill, and when
+  nothing is on sale, as the profile hides its subscription then.
+- VoiceOver reads the plan («Безкоштовний план», «Пробний період триває»,
+  «Підписка активна») with the hint «Відкриває підписку».
+- Checked on the iPhone 17e: the free outline, the tap opening the offer and
+  back coming home, the dark theme, accessibility-large type; and, in a
+  temporary build with the plan forced to the subscription, the sand fill
+  with its check.
+- Canvas: the row's boards HomePlanA* are the built state; the trial and
+  active faces of the subscription page were drawn for the first time
+  (SubscriptionTrial, SubscriptionOwned), and Main, LetterHome and HomeNewC
+  now carry the crown and the centred date.
+
 ## 3ψψψ++++++++++++++++++++++++++++++++++++++++++++++++++. Home without the week strip — 2026-12-16
 
 With the statistics a tab of their own, the owner found the week strip on

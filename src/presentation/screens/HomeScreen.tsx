@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Linking, Pressable, ScrollView, View } from 'react-native';
 
 import type { HomeView } from '@/application/use-cases/GetHomeView';
-import { entriesOpen } from '@/domain/entities/Entitlement';
+import { entriesOpen, type Entitlement } from '@/domain/entities/Entitlement';
 import type { MoodEntry } from '@/domain/entities/MoodEntry';
 import type { PermissionStatus } from '@/domain/ports/IMicrophonePermission';
 import type { ParkedTake } from '@/domain/ports/IParkedTake';
@@ -19,6 +19,7 @@ import { RecordButton } from '../components/RecordButton';
 import { LetterCard } from '../components/LetterCard';
 import type { EmotionVocabulary } from '@/domain/entities/EmotionVocabulary';
 
+import { PlanButton } from '../components/PlanButton';
 import { UpdateLine } from '../components/UpdateLine';
 import { YearEchoCard } from '../components/YearEchoCard';
 import { useDrawnSides } from '../hooks/useDrawnSides';
@@ -51,6 +52,12 @@ export interface HomeScreenProps {
    */
   readonly readsAll: boolean | null;
   readonly onOpenSubscription: () => void;
+  /**
+   * The plan the button at the top left shows. Null hides it: while the
+   * store has not answered, so no free outline flashes before a paid fill,
+   * and when nothing is sold, as the profile hides its subscription then.
+   */
+  readonly plan: Entitlement | null;
   readonly t: Translate;
   readonly onRecord: () => void;
   readonly onWrite: () => void;
@@ -118,39 +125,38 @@ export function HomeScreen(props: HomeScreenProps): React.JSX.Element {
         <UpdateLine t={props.t} onUpdate={props.onUpdate} onClose={props.onCloseUpdate} />
       )}
       {/*
-        * The date at the top left, back by the owner's word (2026-11-16), and
-        * the affirmation opposite it (owner's word, 2026-11-16, moved here
-        * from the journal): the waiting mark until this period's is picked,
-        * then the picked one's face, which grows to the whole screen again.
+        * The plan at the top left, the date in the middle, the affirmation
+        * opposite (owner's pick, 2026-12-16, canvas boards HomePlanA*; the
+        * affirmation moved here from the journal on 2026-11-16): the waiting
+        * mark until this period's is picked, then the picked one's face,
+        * which grows to the whole screen again. The two sides take equal
+        * room, so the date stays centred when either circle is absent.
         */}
-      <View
-        style={{
-          flexDirection: 'row',
-          // Wraps rather than clips: at large type the button drops under the date.
-          flexWrap: 'wrap',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: 12,
-          marginBottom: 14,
-          minHeight: 44,
-        }}
-      >
-        <AppText variant="caption" color="inkFaint">
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 14, minHeight: 44 }}>
+        <View style={{ flex: 1, minWidth: 44, alignItems: 'flex-start' }}>
+          {props.plan === null ? null : (
+            <PlanButton plan={props.plan} t={props.t} onPress={props.onOpenSubscription} />
+          )}
+        </View>
+        {/* At large type the date wraps onto a second line rather than pushing the circles out. */}
+        <AppText variant="caption" color="inkFaint" style={{ flexShrink: 1, textAlign: 'center' }}>
           {formatToday(props.locale)}
         </AppText>
-        {props.affirmation === null ? null : (
-          <AffirmationButton
-            picked={props.affirmation.picked}
-            label={props.t(props.affirmation.picked === null ? 'affirmation.pick' : 'feed.affirmation')}
-            onPress={props.onAffirmation}
-          />
-        )}
+        <View style={{ flex: 1, minWidth: 44, alignItems: 'flex-end' }}>
+          {props.affirmation === null ? null : (
+            <AffirmationButton
+              picked={props.affirmation.picked}
+              label={props.t(props.affirmation.picked === null ? 'affirmation.pick' : 'feed.affirmation')}
+              onPress={props.onAffirmation}
+            />
+          )}
+        </View>
       </View>
 
       {offersYesterday ? (
         /*
-         * An empty yesterday, said once under the date (owner's pick,
-         * 2026-12-16, canvas board HomeNewC). The week strip it used to sit
+         * An empty yesterday, said once under the date and centred with it
+         * (owner's picks, 2026-12-16, canvas boards HomeNewC and HomePlanA*). The week strip it used to sit
          * under is gone: the week has a tab of its own now. Only "Tell it"
          * is a control, a link (owner's word); the plaque around it is just
          * the day, with no icon (owner's word, 2026-12-16). Quiet on purpose:
@@ -159,7 +165,7 @@ export function HomeScreen(props: HomeScreenProps): React.JSX.Element {
          */
         <View
           style={{
-            alignSelf: 'flex-start',
+            alignSelf: 'center',
             flexDirection: 'row',
             // At large type the link drops under the words instead of clipping.
             flexWrap: 'wrap',

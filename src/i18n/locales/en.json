@@ -493,6 +493,8 @@
   "home.sayYesterday": "Talk about yesterday",
   "home.yesterdayEmpty": "Nothing from yesterday",
   "home.yesterdayTell": "Tell it",
+  "home.planFree": "Free plan",
+  "home.planHint": "Opens the subscription",
   "splash.failed": "Couldn’t open your journal",
   "splash.retry": "Try again",
   "letter.title": "A letter to your future self",

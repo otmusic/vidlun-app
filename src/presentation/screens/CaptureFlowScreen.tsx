@@ -914,6 +914,7 @@ function Stage(
           onDelete={flow.deleteEntry}
           readsAll={readsAll}
           onOpenSubscription={flow.openSubscription}
+          plan={props.selling ? props.entitlement : null}
           onUpdate={updateOpener(
             flow.update !== null && flow.update.version !== props.settings.updateLineClosed
               ? flow.update

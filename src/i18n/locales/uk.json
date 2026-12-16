@@ -493,6 +493,8 @@
   "home.sayYesterday": "Розповісти про вчора",
   "home.yesterdayEmpty": "Вчора без запису",
   "home.yesterdayTell": "Розповісти",
+  "home.planFree": "Безкоштовний план",
+  "home.planHint": "Відкриває підписку",
   "splash.failed": "Не вдалося відкрити щоденник",
   "splash.retry": "Спробувати ще раз",
   "letter.title": "Лист собі в майбутнє",
