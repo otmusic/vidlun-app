@@ -1924,6 +1924,55 @@ asked for the same ground under ours («ти можеш на графіку на
 
 ---
 
+## 3ψψψ+++++++++++++++++++++++++++++++++++++++++++++++. A topic's page: a tap on a bar chooses its step — 2026-12-16
+
+Owner's words: "давай зробимо що коли натискаєш на графік в місяці воно
+перемикає на цей місяць стає чорним як активний стан і підтягує записи з
+цього місяця і давай приберемо Часто разом із" (seen on the canvas board
+«Г. Сторінка теми», page «Тиждень і місяці»).
+
+- **Each bar is a button** (`StepBars`): the whole column, count and label
+  included, so a narrow bar is still a tall target. The chosen bar is ink,
+  its count and label too; the rest are grey. A chosen step without the
+  topic draws its flat line in ink. With more than six bars the counts show
+  on the tallest and the chosen one.
+- **The page opens on the bar that holds today**, as before
+  (`chosenByDefault`); in a period that has ended, on the newest step with
+  the topic. The choice lives in the stage (`TopicStage.chosen`), so an
+  entry opened from the list comes back to the same bar.
+- **Under the chart, the chosen step's entries**, newest first, as the old
+  «Останні записи» cards (`TopicBar.entries`): the five newest, and
+  «Показати всі» under them for the rest (owner's word the same day; the
+  months' pill on a rule, now `ShowAllPill`, shared by both). The whole
+  list stays open when an entry is opened from it and closed again
+  (`TopicStage.allShown`); choosing another bar starts at five again. The
+  title names the step: «Серпень» (with the year when it is not this one),
+  «Тиждень з 7 грудня», «3 квартал 2026», «2025». A step without the topic
+  says «Жодного запису з цією темою.»
+- **«Усі записи з цією темою» is gone** (owner's word the same day, a
+  screenshot of it under «Показати всі»): two pills one over the other read
+  as two ways to the same thing. The topic's entries in the journal are
+  still a tap on the topic on an entry's page or a journal card.
+- **«Часто разом із» is gone**, its badges and keys with it.
+- **«Теми тижня» lists every topic of the week** (owner's word the same
+  day: «в темах тижня, виводь всі теми цього тижня»). `GetWeekThemes` kept
+  the three most frequent of those named in two entries or more, so a week
+  of one-off topics showed none; now it returns all of them, the most
+  frequent first, as «Твої теми» does. Seen on the 17e: 16–22 Nov shows
+  «робота 2, дедлайн 1, прогулянка 1, сон 1», where it showed «робота»
+  alone. Board «Тиждень із записами» has seven chips and a pin.
+- **The week's topic chips are a size down, the count in a circle** (owner's
+  word the same day: «зроби їх трохи меншими і додай кружечки для цифр»):
+  the word at 14 rather than 15, 12 at the sides, and the count in a 22pt
+  circle of `range`, Unbounded 11, as «Часто разом із» drew its badges.
+  The locked block's made-up chips keep the same height.
+- Canvas: «Г. Сторінка теми» opens on December without the together card,
+  a new board beside it shows August chosen, each with five entries and
+  «Показати всі» and no button under it; the step board lost the together
+  card too.
+
+---
+
 ## 3ψψψ++++++++++++++++++++++++++++++++++++++++++++++. A letter to one's future self — 2026-12-15
 
 Owner's words: "будуй лист собі в майбутнє", after the canvas row on

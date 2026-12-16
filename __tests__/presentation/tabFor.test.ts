@@ -40,7 +40,7 @@ describe('the tab bar', () => {
     expect(tabFor({ kind: 'idle' })).toBe('home');
     expect(tabFor({ kind: 'stats', weeksBack: 0, view: null })).toBe('home');
     expect(tabFor(topics)).toBe('home');
-    expect(tabFor({ kind: 'topic', tag: 'work', from: topics, page: null })).toBe('home');
+    expect(tabFor({ kind: 'topic', tag: 'work', from: topics, page: null, chosen: null, allShown: false })).toBe('home');
     expect(tabFor({ kind: 'month', month: null, from: 'idle', voice: null, mood: null })).toBe('home');
   });
 
@@ -55,7 +55,7 @@ describe('the tab bar', () => {
 
     expect(tabFor(detail('history'))).toBe('journal');
     expect(tabFor(detail('idle'))).toBe('home');
-    expect(tabFor(detail('idle', { kind: 'topic', tag: 'work', from: topics, page: null }))).toBe('home');
+    expect(tabFor(detail('idle', { kind: 'topic', tag: 'work', from: topics, page: null, chosen: null, allShown: false }))).toBe('home');
   });
 
   it('lights the tab a letter to oneself was opened from', () => {

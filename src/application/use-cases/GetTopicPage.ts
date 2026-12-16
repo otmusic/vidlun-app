@@ -1,7 +1,6 @@
 import type { MoodEntry } from '../../domain/entities/MoodEntry';
 import type { IClock } from '../../domain/ports/IClock';
 import type { IMoodEntryRepository } from '../../domain/ports/IMoodEntryRepository';
-import type { Theme } from './GetWeekThemes';
 import { startOfWeek } from './GetWeekSummary';
 
 /**
@@ -21,12 +20,6 @@ const MONTHS_UP_TO = 18;
 /** Four years go quarter by quarter; anything longer, year by year. */
 const QUARTERS_UP_TO = 16;
 
-/** "Often together with" names three topics at most. */
-const TOGETHER_SHOWN = 3;
-
-/** "Latest entries" shows two, and a link to the rest. */
-const LATEST_SHOWN = 2;
-
 /** One bar of the topic's chart: the entries of one step that carried it. */
 export interface TopicBar {
   /** Where the bar begins: its step's first day, or the period's first day if that is later. */
@@ -34,6 +27,8 @@ export interface TopicBar {
   readonly entryCount: number;
   /** Today falls in it. */
   readonly current: boolean;
+  /** The step's entries with the topic, newest first: what the page lists while the bar is chosen. */
+  readonly entries: readonly MoodEntry[];
 }
 
 /** What one topic's page shows. */
@@ -51,10 +46,6 @@ export interface TopicPage {
    * journal's first day, for "the whole journal") to today at the latest.
    */
   readonly bars: readonly TopicBar[];
-  /** The other topics of the same entries, most frequent first. */
-  readonly together: readonly Theme[];
-  /** The period's newest entries with the topic, newest first. */
-  readonly latest: readonly MoodEntry[];
 }
 
 export interface GetTopicPageInput {
@@ -66,8 +57,9 @@ export interface GetTopicPageInput {
 /**
  * One topic's own page, opened from a tile of "Your topics" (owner's pick,
  * 2026-12-14, canvas variants C and D): how many entries carry it, how it
- * ran over the period, which topics come up in the same entries, and the
- * newest of them.
+ * ran over the period, and each step's entries for the bar the person
+ * chooses (owner's word, 2026-12-16, which also took "Often together with"
+ * off the page).
  *
  * Counted per entry, as every topic count is. No mood and no emotion: the
  * owner turned down moods beside topics the same day.
@@ -104,10 +96,30 @@ export class GetTopicPage {
       entryCount: inPeriod.length,
       step,
       bars: barsOf(inPeriod, start, end, step, now),
-      together: togetherWith(input.tag, inPeriod),
-      latest: inPeriod.slice(0, LATEST_SHOWN),
     };
   }
+}
+
+/**
+ * The bar a topic's page opens on: the one that holds today, as before
+ * bars could be chosen; for a period that is over, its newest step that has
+ * the topic, so the list under the chart is not empty for no reason; the
+ * last one when none has it.
+ */
+export function chosenByDefault(bars: readonly TopicBar[]): number {
+  const current = bars.findIndex((bar) => bar.current);
+
+  if (current !== -1) {
+    return current;
+  }
+
+  for (let at = bars.length - 1; at >= 0; at -= 1) {
+    if ((bars[at]?.entryCount ?? 0) > 0) {
+      return at;
+    }
+  }
+
+  return bars.length - 1;
 }
 
 /** Exported for the test: which step a period from `start` to `end` (exclusive) is drawn in. */
@@ -137,11 +149,13 @@ function barsOf(
 
   for (let from = start; from < end; ) {
     const next = earlier(nextStepStart(from, step), end);
+    const inStep = entries.filter((entry) => entry.createdAt >= from && entry.createdAt < next);
 
     bars.push({
       start: from,
-      entryCount: entries.filter((entry) => entry.createdAt >= from && entry.createdAt < next).length,
+      entryCount: inStep.length,
       current: now >= from && now < next,
+      entries: inStep,
     });
     from = next;
   }
@@ -182,23 +196,6 @@ function later(a: Date, b: Date): Date {
 
 function earlier(a: Date, b: Date): Date {
   return a < b ? a : b;
-}
-
-function togetherWith(tag: string, entries: readonly MoodEntry[]): readonly Theme[] {
-  const counts = new Map<string, number>();
-
-  for (const entry of entries) {
-    for (const other of new Set(entry.contextTags)) {
-      if (other !== tag) {
-        counts.set(other, (counts.get(other) ?? 0) + 1);
-      }
-    }
-  }
-
-  return [...counts.entries()]
-    .map(([other, entryCount]) => ({ tag: other, entryCount }))
-    .sort((a, b) => b.entryCount - a.entryCount || a.tag.localeCompare(b.tag))
-    .slice(0, TOGETHER_SHOWN);
 }
 
 function addDays(date: Date, days: number): Date {

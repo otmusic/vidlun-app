@@ -778,10 +778,12 @@ function Stage(
           today={props.today}
           earliest={(flow.stage.from.kind === 'topics' ? flow.stage.from.earliest : null) ?? flow.stage.page.from}
           t={t}
+          chosen={flow.stage.chosen}
+          allShown={flow.stage.allShown}
           onBack={flow.closeTopicPage}
-          onOpenTopic={flow.openTopicPage}
+          onChoose={flow.chooseTopicBar}
+          onShowAll={flow.showAllOfTopicBar}
           onOpenEntry={flow.openEntry}
-          onSeeAll={flow.openTopic}
         />
       );
 

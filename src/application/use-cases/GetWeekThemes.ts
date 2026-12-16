@@ -14,17 +14,12 @@ export interface GetWeekThemesInput {
 }
 
 /**
- * How many entries this week mentioned less than this, and it is not a theme
- * yet — it is a thing that happened once. Three is the smallest number that
- * can show a pattern without inviting one.
- */
-const LEAST_MENTIONS = 2;
-
-/** The screen has room for three, and a longer list stops being a summary. */
-const MOST_THEMES = 3;
-
-/**
- * What the week was about, counted rather than interpreted.
+ * What the week was about, counted rather than interpreted: every topic its
+ * entries carry, the most frequent first.
+ *
+ * It used to keep the three most frequent of those named in two entries or
+ * more, so a week of one-off topics showed none; the owner asked for all of
+ * them (2026-12-16), as "Your topics" lists them.
  *
  * Free, unlike the narrative: §M5 puts only the AI prose behind the paywall,
  * and a count of the person's own words is not something to sell back to them.
@@ -48,14 +43,12 @@ export class GetWeekThemes {
     }
 
     return [...counts.entries()]
-      .filter(([, entryCount]) => entryCount >= LEAST_MENTIONS)
       .map(([tag, entryCount]) => ({ tag, entryCount }))
       /*
        * Ties break alphabetically rather than by insertion, so the same week
        * renders the same way twice. A list that reorders itself between visits
        * reads as data changing when nothing has.
        */
-      .sort((a, b) => b.entryCount - a.entryCount || a.tag.localeCompare(b.tag))
-      .slice(0, MOST_THEMES);
+      .sort((a, b) => b.entryCount - a.entryCount || a.tag.localeCompare(b.tag));
   }
 }

@@ -23,14 +23,14 @@ describe('the month read while it is away', () => {
   });
 
   it('lands on the month held under the topic of the month, for coming back to', () => {
-    const topic: TopicStage = { kind: 'topic', tag: 'work', from: october, page: null };
+    const topic: TopicStage = { kind: 'topic', tag: 'work', from: october, page: null, chosen: null, allShown: false };
     const after = withMonth(topic, OCTOBER, write);
 
     expect(after.kind === 'topic' ? narrativeOf(after.from) : null).toBe('October began quietly.');
   });
 
   it('lands on the month under an entry opened from its topic', () => {
-    const topic: TopicStage = { kind: 'topic', tag: 'work', from: october, page: null };
+    const topic: TopicStage = { kind: 'topic', tag: 'work', from: october, page: null, chosen: null, allShown: false };
     const card: CaptureStage = {
       kind: 'detail',
       from: 'idle',

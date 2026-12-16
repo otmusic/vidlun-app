@@ -1,4 +1,4 @@
-import { GetTopicPage, stepFor } from '@/application/use-cases/GetTopicPage';
+import { chosenByDefault, GetTopicPage, stepFor, type TopicBar } from '@/application/use-cases/GetTopicPage';
 import { MoodEntry, type MoodEntryProps } from '@/domain/entities/MoodEntry';
 import { Confidence } from '@/domain/value-objects/Confidence';
 import { MoodScore } from '@/domain/value-objects/MoodScore';
@@ -69,7 +69,7 @@ describe("a topic's own page", () => {
     );
 
     expect(page.step).toBe('week');
-    expect(page.bars).toEqual([
+    expect(page.bars.map(({ start, entryCount, current }) => ({ start, entryCount, current }))).toEqual([
       { start: new Date(2026, 11, 1), entryCount: 0, current: false },
       { start: new Date(2026, 11, 7), entryCount: 2, current: false },
       { start: new Date(2026, 11, 14), entryCount: 1, current: true },
@@ -111,37 +111,46 @@ describe("a topic's own page", () => {
     expect(stepFor(new Date(2021, 0, 1), new Date(2026, 11, 15))).toBe('year');
   });
 
-  it('names the other topics of the same entries, most frequent first and three at most', async () => {
-    const page = await pageOf([
-      entry(new Date(2026, 11, 1, 9, 0), ['work', 'deadline', 'sleep']),
-      entry(new Date(2026, 11, 2, 9, 0), ['work', 'deadline', 'team']),
-      entry(new Date(2026, 11, 3, 9, 0), ['work', 'money']),
-      entry(new Date(2026, 11, 4, 9, 0), ['sleep', 'family']),
+  it("keeps each step's own entries with the topic, newest first", async () => {
+    const julyEarly = entry(new Date(2026, 6, 2, 9, 0), ['work']);
+    const julyLate = entry(new Date(2026, 6, 20, 9, 0), ['work', 'team']);
+    const julyOther = entry(new Date(2026, 6, 21, 9, 0), ['sleep']);
+    const today = entry(new Date(2026, 11, 14, 8, 0), ['work']);
+
+    const page = await pageOf([julyEarly, julyLate, julyOther, today]);
+
+    expect(page.bars.map((bar) => bar.entries.map((each) => each.id))).toEqual([
+      [julyLate.id, julyEarly.id],
+      [],
+      [],
+      [],
+      [],
+      [today.id],
     ]);
-
-    expect(page.together).toEqual([
-      { tag: 'deadline', entryCount: 2 },
-      { tag: 'money', entryCount: 1 },
-      { tag: 'sleep', entryCount: 1 },
-    ]);
-  });
-
-  it('keeps the two newest entries of the period, newest first', async () => {
-    const oldest = entry(new Date(2026, 11, 1, 9, 0), ['work']);
-    const newest = entry(new Date(2026, 11, 9, 21, 5), ['work']);
-    const middle = entry(new Date(2026, 11, 5, 18, 40), ['work']);
-
-    const page = await pageOf([oldest, newest, middle]);
-
-    expect(page.latest.map((each) => each.id)).toEqual([newest.id, middle.id]);
   });
 
   it('has an empty page for a topic no entry carries', async () => {
     const page = await pageOf([entry(new Date(2026, 11, 1, 9, 0), ['sleep'])]);
 
     expect(page.entryCount).toBe(0);
-    expect(page.together).toEqual([]);
-    expect(page.latest).toEqual([]);
-    expect(page.bars.every((bar) => bar.entryCount === 0)).toBe(true);
+    expect(page.bars.every((bar) => bar.entries.length === 0)).toBe(true);
+  });
+});
+
+describe('the bar a topic page opens on', () => {
+  function bar(entryCount: number, current = false): TopicBar {
+    return { start: new Date(2026, 0, 1), entryCount, current, entries: [] };
+  }
+
+  it('is the one that holds today, even with nothing in it', () => {
+    expect(chosenByDefault([bar(3), bar(5), bar(0, true)])).toBe(2);
+  });
+
+  it("is the newest step with the topic once the period is over", () => {
+    expect(chosenByDefault([bar(3), bar(2), bar(0)])).toBe(1);
+  });
+
+  it('is the last one when no step has the topic', () => {
+    expect(chosenByDefault([bar(0), bar(0)])).toBe(1);
   });
 });

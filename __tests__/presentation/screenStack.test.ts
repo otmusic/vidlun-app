@@ -182,7 +182,7 @@ describe('where a screen goes back to', () => {
       earliest: null,
       entryDays: new Map<number, number | null>(),
     };
-    const topic: TopicStage = { kind: 'topic', tag: 'work', from: topics, page: null };
+    const topic: TopicStage = { kind: 'topic', tag: 'work', from: topics, page: null, chosen: null, allShown: false };
     const card = detail('a', 'idle', topic);
 
     expect(backKeyOf(topic)).toBe('topics');
@@ -194,7 +194,7 @@ describe('where a screen goes back to', () => {
 
   it('takes a topic opened from a month back to that month', () => {
     const month: MonthStage = { kind: 'month', month: null, from: 'months', voice: null, mood: null };
-    const topic: TopicStage = { kind: 'topic', tag: 'work', from: month, page: null };
+    const topic: TopicStage = { kind: 'topic', tag: 'work', from: month, page: null, chosen: null, allShown: false };
 
     expect(backKeyOf(topic)).toBe('month');
     // The month plays its own voice, so nothing is kept under the page opened from it.

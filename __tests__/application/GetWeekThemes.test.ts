@@ -48,10 +48,23 @@ describe('what the week was about', () => {
     ]);
   });
 
-  it('leaves out what was said once, because that is a day and not a theme', async () => {
+  it('keeps a topic named in one entry only', async () => {
     const themes = await themesOf([entry(24, ['work', 'dentist']), entry(25, ['work'])]);
 
-    expect(themes).toEqual([{ tag: 'work', entryCount: 2 }]);
+    expect(themes).toEqual([
+      { tag: 'work', entryCount: 2 },
+      { tag: 'dentist', entryCount: 1 },
+    ]);
+  });
+
+  it('lists every topic of the week, not only the most frequent few', async () => {
+    const themes = await themesOf([
+      entry(24, ['work', 'sleep', 'family']),
+      entry(25, ['work', 'sleep', 'walk']),
+      entry(26, ['work', 'books']),
+    ]);
+
+    expect(themes.map((theme) => theme.tag)).toEqual(['work', 'sleep', 'books', 'family', 'walk']);
   });
 
   it('counts an emphatic entry once, not once per mention', async () => {

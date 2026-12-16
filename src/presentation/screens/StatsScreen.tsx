@@ -22,6 +22,7 @@ import { TAB_BAR_ROOM } from '../components/TabBar';
 import { LockOverlay, lockLabel } from '../components/LockGlass';
 import { MoodDaysChart } from '../components/MoodDaysChart';
 import { RoundBack } from '../components/RoundBack';
+import { ShowAllPill } from '../components/ShowAllPill';
 
 import { useDrawnSides } from '../hooks/useDrawnSides';
 import { useDrawnTop } from '../hooks/useDrawnTop';
@@ -597,9 +598,19 @@ function QuietLine(props: { readonly line: string }): React.JSX.Element {
 }
 
 /** A topic or a made-up shape of one: an outlined pill, as topics are on the journal's cards. */
-function Chip(props: { readonly children: React.ReactNode; readonly label?: string }): React.JSX.Element {
+function Chip(props: {
+  readonly children: React.ReactNode;
+  readonly label?: string;
+  /** A count in a small circle after the word (owner's word, 2026-12-16). */
+  readonly count?: number;
+}): React.JSX.Element {
   const theme = useTheme();
+  const counted = props.count !== undefined;
 
+  /*
+   * A size down from the journal's chips (owner's word, 2026-12-16): the
+   * week can name many topics now, and a smaller chip keeps them a few rows.
+   */
   return (
     <View
       accessible={props.label !== undefined}
@@ -611,11 +622,30 @@ function Chip(props: { readonly children: React.ReactNode; readonly label?: stri
         borderWidth: 1,
         borderColor: theme.palette.line,
         borderRadius: theme.radii.pill,
-        paddingVertical: 8,
-        paddingHorizontal: 14,
+        // The locked block's made-up chips carry no count and a 10pt bar: the same height.
+        paddingVertical: counted ? 4 : 10,
+        paddingLeft: 12,
+        paddingRight: counted ? 4 : 12,
       }}
     >
       {props.children}
+      {counted ? (
+        <View
+          style={{
+            minWidth: 22,
+            minHeight: 22,
+            borderRadius: 11,
+            paddingHorizontal: 6,
+            alignItems: 'center',
+            justifyContent: 'center',
+            backgroundColor: theme.palette.range,
+          }}
+        >
+          <AppText variant="numeric" maxScale={1.2} style={{ fontSize: 11, lineHeight: 14 }}>
+            {String(props.count)}
+          </AppText>
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -647,7 +677,7 @@ function TopicsLocked(props: {
         >
           {LOCKED_CHIPS.map((width) => (
             <Chip key={width}>
-              <View style={{ width: width - 28, height: 11, borderRadius: 6, backgroundColor: theme.palette.inkFaint, opacity: 0.45 }} />
+              <View style={{ width: width - 24, height: 10, borderRadius: 5, backgroundColor: theme.palette.inkFaint, opacity: 0.45 }} />
             </Chip>
           ))}
         </View>
@@ -709,11 +739,9 @@ function Themes(props: {
           <Chip
             key={each.tag}
             label={`${each.tag}: ${String(each.entryCount)} ${props.t(countedKey('stats.mention', each.entryCount, props.locale))}`}
+            count={each.entryCount}
           >
-            <AppText variant="body">{each.tag}</AppText>
-            <AppText variant="body" color="inkFaint">
-              {String(each.entryCount)}
-            </AppText>
+            <AppText variant="secondary">{each.tag}</AppText>
           </Chip>
         ))}
       </View>
@@ -845,40 +873,10 @@ function Months(props: {
           />
         ))}
       </View>
-      {props.months.length > MONTHS_SHOWN ? <ShowAll t={t} onPress={props.onOpenAll} /> : null}
+      {props.months.length > MONTHS_SHOWN ? (
+        <ShowAllPill label={t('months.showAll')} accessibilityLabel={t('months.showAllLabel')} onPress={props.onOpenAll} />
+      ) : null}
     </Block>
-  );
-}
-
-/** A pill on a rule, under the months the block shows, leading to all of them. */
-function ShowAll(props: { readonly t: Translate; readonly onPress: () => void }): React.JSX.Element {
-  const theme = useTheme();
-  const rule = { flex: 1, height: 1, backgroundColor: theme.palette.line };
-
-  return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingTop: 6 }}>
-      <View style={rule} />
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={props.t('months.showAllLabel')}
-        onPress={props.onPress}
-        style={({ pressed }) => ({
-          minHeight: 44,
-          justifyContent: 'center',
-          borderRadius: theme.radii.pill,
-          borderWidth: 1,
-          borderColor: theme.palette.line,
-          backgroundColor: pressed ? theme.palette.lineSoft : theme.palette.paper,
-          paddingHorizontal: 18,
-          flexShrink: 1,
-        })}
-      >
-        <AppText variant="body" style={{ textAlign: 'center' }}>
-          {props.t('months.showAll')}
-        </AppText>
-      </Pressable>
-      <View style={rule} />
-    </View>
   );
 }
 

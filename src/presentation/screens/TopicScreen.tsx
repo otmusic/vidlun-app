@@ -1,6 +1,6 @@
 import { Pressable, ScrollView, View } from 'react-native';
 
-import type { TopicBar, TopicPage, TopicStep } from '@/application/use-cases/GetTopicPage';
+import { chosenByDefault, type TopicBar, type TopicPage, type TopicStep } from '@/application/use-cases/GetTopicPage';
 import type { MoodEntry } from '@/domain/entities/MoodEntry';
 import type { Locale, Translate } from '@/i18n';
 import { countedKey } from '@/i18n/plural';
@@ -11,6 +11,7 @@ import { CountPill } from '../components/CountPill';
 import { dayWordOf } from '../components/dayWord';
 import { periodLabel } from '../components/periodLabel';
 import { RoundBack } from '../components/RoundBack';
+import { ShowAllPill } from '../components/ShowAllPill';
 import { useDrawnSides } from '../hooks/useDrawnSides';
 import { useDrawnTop } from '../hooks/useDrawnTop';
 import { useTheme } from '../theme/ThemeProvider';
@@ -18,15 +19,24 @@ import { useTheme } from '../theme/ThemeProvider';
 /** Six bars or fewer carry their counts; more carry only the tallest one's and now's (canvas variant A). */
 const ALL_COUNTS_UP_TO = 6;
 
+/** How many of a step's entries the list shows before "Show all" (owner's word, 2026-12-16). */
+const ENTRIES_SHOWN = 5;
+
 /** A block's title on this page: the week's blocks' own, 18 in the display face. */
 const BLOCK_TITLE = { fontSize: 18, lineHeight: 23, letterSpacing: -0.3 } as const;
 
 /**
  * One topic's page, opened from a tile of "Your topics" (owner's pick,
  * 2026-12-14, canvas variant D): how many entries of the period carry it,
- * the period as one row of bars in a step that fits it, the topics that come up in the same entries
- * with their counts in badges, the two newest of them, and a button to all
- * of them in the journal.
+ * the period as one row of bars in a step that fits it, and the entries of
+ * the bar that is chosen.
+ *
+ * A tap on a bar chooses it (owner's word, 2026-12-16): it turns ink, the
+ * one before it goes grey, and the list under the chart becomes that step's
+ * entries: its five newest, and "Show all" under them for the rest. The
+ * page opens on the bar that holds today. "Often together with" went the
+ * same day, and so did the button to all of the topic's entries in the
+ * journal, which stood under "Show all" and read as a second one.
  *
  * No mood and no emotion: the owner turned down moods beside topics the same
  * day, and the page stays on what was talked about.
@@ -38,10 +48,14 @@ export function TopicScreen(props: {
   /** The first entry ever written, for the period's label. */
   readonly earliest: Date;
   readonly t: Translate;
+  /** Where the chosen bar begins; null for the one the page opens on. */
+  readonly chosen: Date | null;
+  /** True once "Show all" opened the chosen bar's whole list. */
+  readonly allShown: boolean;
   readonly onBack: () => void;
-  readonly onOpenTopic: (topic: string) => void;
+  readonly onChoose: (start: Date) => void;
+  readonly onShowAll: () => void;
   readonly onOpenEntry: (entry: MoodEntry) => void;
-  readonly onSeeAll: (topic: string) => void;
 }): React.JSX.Element {
   const theme = useTheme();
   const top = useDrawnTop(70);
@@ -51,6 +65,10 @@ export function TopicScreen(props: {
     earliest: props.earliest,
     today: props.today,
   });
+  const chosenAt = chosenIndexOf(page.bars, props.chosen);
+  const chosen = page.bars[chosenAt] ?? null;
+  const listed = chosen === null ? [] : props.allShown ? chosen.entries : chosen.entries.slice(0, ENTRIES_SHOWN);
+  const more = chosen !== null && listed.length < chosen.entries.length;
 
   return (
     <ScrollView
@@ -77,137 +95,61 @@ export function TopicScreen(props: {
 
       {/* The bars without a title or a caption (owner's word, 2026-12-14): the labels under them say what they are. */}
       <Card>
-        <StepBars bars={page.bars} step={page.step} locale={props.locale} t={t} />
+        <StepBars
+          bars={page.bars}
+          step={page.step}
+          chosen={chosenAt}
+          locale={props.locale}
+          t={t}
+          onChoose={(bar) => {
+            props.onChoose(bar.start);
+          }}
+        />
       </Card>
 
-      {page.together.length === 0 ? null : (
-        <Card>
-          <AppText variant="display" style={BLOCK_TITLE}>
-            {t('topic.together')}
-          </AppText>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-            {page.together.map((other) => (
-              <Pressable
-                key={other.tag}
-                accessibilityRole="button"
-                accessibilityLabel={t(countedKey('topic.togetherSpoken', other.entryCount, props.locale), {
-                  topic: other.tag,
-                  n: other.entryCount,
-                })}
-                onPress={() => {
-                  props.onOpenTopic(other.tag);
-                }}
-                style={({ pressed }) => ({
-                  minHeight: 44,
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  gap: 8,
-                  borderWidth: 1,
-                  borderColor: theme.palette.line,
-                  borderRadius: theme.radii.pill,
-                  paddingLeft: 14,
-                  paddingRight: 8,
-                  backgroundColor: pressed ? theme.palette.lineSoft : theme.palette.paper,
-                })}
-              >
-                <AppText variant="body" style={{ flexShrink: 1 }}>
-                  {other.tag}
-                </AppText>
-                <CountBadge value={other.entryCount} />
-              </Pressable>
-            ))}
-          </View>
-        </Card>
-      )}
-
-      {page.latest.length === 0 ? null : (
+      {chosen === null ? null : (
         <View style={{ gap: 10, marginTop: 6 }}>
           <AppText variant="display" style={BLOCK_TITLE}>
-            {t('topic.latest')}
+            {titleOf(chosen, page.step, props.locale, props.today, t)}
           </AppText>
-          {page.latest.map((entry) => (
-            <Pressable
-              key={entry.id}
-              accessibilityRole="button"
-              onPress={() => {
-                props.onOpenEntry(entry);
-              }}
-              style={({ pressed }) => ({
-                borderWidth: 1,
-                borderColor: theme.palette.line,
-                borderRadius: theme.radii.card,
-                backgroundColor: pressed ? theme.palette.lineSoft : theme.palette.paper,
-                paddingVertical: 16,
-                paddingHorizontal: 20,
-                gap: 6,
-              })}
-            >
-              <AppText variant="secondary" color="inkSoft">
-                {`${dayWordOf(entry.createdAt, props.today, props.locale, t)} · ${timeOf(entry.createdAt, props.locale)}`}
-              </AppText>
-              <AppText variant="body" numberOfLines={2}>
-                {entry.cleanTranscript}
-              </AppText>
-            </Pressable>
-          ))}
+          {listed.length === 0 ? (
+            <AppText variant="body" color="inkSoft">
+              {t('topic.none')}
+            </AppText>
+          ) : (
+            listed.map((entry) => (
+              <Pressable
+                key={entry.id}
+                accessibilityRole="button"
+                onPress={() => {
+                  props.onOpenEntry(entry);
+                }}
+                style={({ pressed }) => ({
+                  borderWidth: 1,
+                  borderColor: theme.palette.line,
+                  borderRadius: theme.radii.card,
+                  backgroundColor: pressed ? theme.palette.lineSoft : theme.palette.paper,
+                  paddingVertical: 16,
+                  paddingHorizontal: 20,
+                  gap: 6,
+                })}
+              >
+                <AppText variant="secondary" color="inkSoft">
+                  {`${dayWordOf(entry.createdAt, props.today, props.locale, t)} · ${timeOf(entry.createdAt, props.locale)}`}
+                </AppText>
+                <AppText variant="body" numberOfLines={2}>
+                  {entry.cleanTranscript}
+                </AppText>
+              </Pressable>
+            ))
+          )}
+          {more ? (
+            <ShowAllPill label={t('topic.showAll')} accessibilityLabel={t('topic.showAllLabel')} onPress={props.onShowAll} />
+          ) : null}
         </View>
       )}
 
-      {/*
-        A small button in the middle rather than a link at the edge (owner's
-        word, 2026-12-14): the months' "Show all" pill, a size down, with the
-        finger's full reach around it.
-      */}
-      <Pressable
-        accessibilityRole="button"
-        onPress={() => {
-          props.onSeeAll(page.tag);
-        }}
-        hitSlop={{ top: 4, bottom: 4 }}
-        style={({ pressed }) => ({
-          alignSelf: 'center',
-          marginTop: 18,
-          minHeight: 36,
-          justifyContent: 'center',
-          borderRadius: theme.radii.pill,
-          borderWidth: 1,
-          borderColor: theme.palette.line,
-          backgroundColor: pressed ? theme.palette.lineSoft : theme.palette.paper,
-          paddingHorizontal: 16,
-        })}
-      >
-        <AppText variant="secondary" align="center">
-          {t('topic.all')}
-        </AppText>
-      </Pressable>
     </ScrollView>
-  );
-}
-
-/**
- * How many entries share a topic, in a small round badge at the chip's end
- * (owner's word, 2026-12-14). A quiet fill: the count is the person's own,
- * not a notice.
- */
-function CountBadge(props: { readonly value: number }): React.JSX.Element {
-  const theme = useTheme();
-
-  return (
-    <View
-      style={{
-        minWidth: 26,
-        height: 26,
-        borderRadius: 13,
-        paddingHorizontal: 7,
-        alignItems: 'center',
-        justifyContent: 'center',
-        backgroundColor: theme.palette.range,
-      }}
-    >
-      <AppText variant="numeric" maxScale={1.2} style={{ fontSize: 12, lineHeight: 16 }}>
-        {String(props.value)}
-      </AppText>
-    </View>
   );
 }
 
@@ -233,21 +175,22 @@ function Card(props: { readonly children: React.ReactNode }): React.JSX.Element 
 }
 
 /**
- * A bar a week, as tall as its entries against the busiest week; a week
- * without the topic is a thin tick on the line, so it reads as nothing rather
- * than as missing. This week is the dark one.
- */
-/**
  * The period as one row of bars (owner's pick, 2026-12-14, canvas variant A
  * "a step for the period"): weeks for a month or less, months, quarters or
- * years for longer, so a long period never runs out of room. The bar that
- * holds today is in ink; a step without the topic is a flat line.
+ * years for longer, so a long period never runs out of room. A step without
+ * the topic is a flat line.
+ *
+ * Each bar is a button the height of its column, count and label included,
+ * so a narrow bar is still a tall target; the chosen one is in ink (owner's
+ * word, 2026-12-16).
  */
 function StepBars(props: {
   readonly bars: readonly TopicBar[];
   readonly step: TopicStep;
+  readonly chosen: number;
   readonly locale: Locale;
   readonly t: Translate;
+  readonly onChoose: (bar: TopicBar) => void;
 }): React.JSX.Element {
   const theme = useTheme();
   const { bars, step } = props;
@@ -259,28 +202,30 @@ function StepBars(props: {
   const labelSize = step === 'week' ? 12 : few ? 13 : 11;
   const years = new Set(bars.map((bar) => bar.start.getFullYear())).size > 1;
   const withYear = step === 'quarter' || (step === 'month' && years);
-  const spoken = bars
-    .map((bar) => `${spokenLabelOf(bar, step, years, props.locale, props.t)} ${String(bar.entryCount)}`)
-    .join(', ');
 
   return (
-    <View
-      accessible
-      accessibilityRole="image"
-      accessibilityLabel={props.t('topic.barsSpoken', { list: spoken })}
-      style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 2 }}
-    >
+    <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 2 }}>
       {bars.map((bar, index) => {
-        const ink = bar.current ? 'ink' : 'inkFaint';
-        const counted = few || index === tallest || bar.current;
+        const isChosen = index === props.chosen;
+        const ink = isChosen ? 'ink' : 'inkFaint';
+        const counted = few || index === tallest || isChosen;
         const yearShown =
           withYear && (index === 0 || bar.start.getMonth() === 0) ? String(bar.start.getFullYear()) : '';
 
         return (
-          <View key={bar.start.getTime()} style={{ flex: 1, minWidth: 0, alignItems: 'center', gap: 6 }}>
+          <Pressable
+            key={bar.start.getTime()}
+            accessibilityRole="button"
+            accessibilityState={{ selected: isChosen }}
+            accessibilityLabel={`${spokenLabelOf(bar, step, years, props.locale, props.t)}, ${String(bar.entryCount)} ${props.t(countedKey('feed.entry', bar.entryCount, props.locale))}`}
+            onPress={() => {
+              props.onChoose(bar);
+            }}
+            style={{ flex: 1, minWidth: 0, alignItems: 'center', gap: 6 }}
+          >
             <AppText
               variant="numeric"
-              color={bar.current ? 'ink' : 'inkSoft'}
+              color={isChosen ? 'ink' : 'inkSoft'}
               maxScale={1.2}
               style={{ fontSize: 12, lineHeight: 16 }}
             >
@@ -294,7 +239,7 @@ function StepBars(props: {
                     maxWidth: 30,
                     height: 2,
                     borderRadius: 1,
-                    backgroundColor: theme.palette.line,
+                    backgroundColor: theme.palette[isChosen ? 'ink' : 'line'],
                   }}
                 />
               ) : (
@@ -304,7 +249,7 @@ function StepBars(props: {
                     maxWidth: 30,
                     height: Math.max(4, Math.round((bar.entryCount / most) * height)),
                     borderRadius: 4,
-                    backgroundColor: theme.palette[bar.current ? 'ink' : 'inkFaint'],
+                    backgroundColor: theme.palette[ink],
                   }}
                 />
               )}
@@ -326,11 +271,40 @@ function StepBars(props: {
                 </AppText>
               ) : null}
             </View>
-          </View>
+          </Pressable>
         );
       })}
     </View>
   );
+}
+
+/** The bar the person chose, or the one the page opens on when none is chosen or it is gone. */
+function chosenIndexOf(bars: readonly TopicBar[], chosen: Date | null): number {
+  const at = chosen === null ? -1 : bars.findIndex((bar) => bar.start.getTime() === chosen.getTime());
+
+  return at === -1 ? chosenByDefault(bars) : at;
+}
+
+/** What the list under the chart is called: "July", "July 2025", "Week of 7 December", "Q3 2026", "2025". */
+function titleOf(bar: TopicBar, step: TopicStep, locale: Locale, today: Date, t: Translate): string {
+  switch (step) {
+    case 'week':
+      return t('topic.weekTitle', { date: bar.start.toLocaleDateString(locale, { day: 'numeric', month: 'long' }) });
+    case 'month': {
+      const name = bar.start.toLocaleDateString(locale, { month: 'long' });
+      const capitalised = `${name.charAt(0).toLocaleUpperCase(locale)}${name.slice(1)}`;
+
+      // Joined by hand, as the week's month name is: with a year, Ukrainian
+      // puts the month in the genitive and adds an abbreviation after it.
+      return bar.start.getFullYear() === today.getFullYear()
+        ? capitalised
+        : `${capitalised} ${String(bar.start.getFullYear())}`;
+    }
+    case 'quarter':
+      return t('topic.quarterSpoken', { n: quarterOf(bar.start), year: bar.start.getFullYear() });
+    case 'year':
+      return String(bar.start.getFullYear());
+  }
 }
 
 /** What stands under a bar: "7 Dec", "Jul", "Q3", "2026". */

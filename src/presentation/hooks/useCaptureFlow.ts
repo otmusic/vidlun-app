@@ -202,6 +202,18 @@ export interface TopicStage {
   readonly from: TopicsStage | MonthStage;
   /** Null while read. */
   readonly page: TopicPage | null;
+  /**
+   * Where the bar the person chose begins; null for the one the page opens
+   * on. Kept with the stage so an entry opened from the list comes back to
+   * the same bar.
+   */
+  readonly chosen: Date | null;
+  /**
+   * True once "Show all" opened the chosen bar's whole list; a list starts
+   * at its newest few. Kept with the stage, as the bar is, so an entry far
+   * down the list comes back to the list it was opened from.
+   */
+  readonly allShown: boolean;
 }
 
 export type CaptureStage =
@@ -607,6 +619,10 @@ export interface CaptureFlow extends LetterFlow {
   readonly openTopicPage: (tag: string) => void;
   /** The topic page's back: "Your topics" as it was left. */
   readonly closeTopicPage: () => void;
+  /** A bar of the topic page's chart: its entries are listed under it. */
+  readonly chooseTopicBar: (start: Date) => void;
+  /** "Show all" under the chosen bar's newest entries: the rest of them. */
+  readonly showAllOfTopicBar: () => void;
   /** One month from that list: its page, or the plans without access to it. */
   readonly openMonthOf: (monthStart: Date) => void;
   /** The month page's back: to the list when it was opened there, home otherwise. */
@@ -1856,7 +1872,9 @@ export function useCaptureFlow(dependencies: CaptureDependencies): CaptureFlow {
       }
 
       setStage((current) =>
-        current.kind === 'topic' && current.tag === tag ? current : { kind: 'topic', tag, from, page: null },
+        current.kind === 'topic' && current.tag === tag
+          ? current
+          : { kind: 'topic', tag, from, page: null, chosen: null, allShown: false },
       );
 
       void Promise.all([
@@ -2430,6 +2448,12 @@ export function useCaptureFlow(dependencies: CaptureDependencies): CaptureFlow {
       loadStats(stage.kind === 'topics' ? stage.weeksBack : 0);
     }, [loadStats, stage]),
     openTopicPage,
+    chooseTopicBar: useCallback((start: Date) => {
+      setStage((current) => (current.kind === 'topic' ? { ...current, chosen: start, allShown: false } : current));
+    }, []),
+    showAllOfTopicBar: useCallback(() => {
+      setStage((current) => (current.kind === 'topic' ? { ...current, allShown: true } : current));
+    }, []),
     closeTopicPage: useCallback(() => {
       if (stage.kind !== 'topic') {
         return;
