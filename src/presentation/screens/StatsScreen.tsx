@@ -21,7 +21,6 @@ import { AppText } from '../components/AppText';
 import { TAB_BAR_ROOM } from '../components/TabBar';
 import { LockOverlay, lockLabel } from '../components/LockGlass';
 import { MoodDaysChart } from '../components/MoodDaysChart';
-import { RoundBack } from '../components/RoundBack';
 import { ShowAllPill } from '../components/ShowAllPill';
 
 import { useDrawnSides } from '../hooks/useDrawnSides';
@@ -67,7 +66,6 @@ export function StatsScreen(props: {
   readonly view: StatsView | null;
   readonly locale: Locale;
   readonly t: Translate;
-  readonly onBack: () => void;
   readonly onEarlierWeek: () => void;
   readonly onLaterWeek: () => void;
   /** One month's page, from its row in the months block. */
@@ -109,8 +107,8 @@ export function StatsScreen(props: {
       style={{ flex: 1, backgroundColor: theme.palette.canvas }}
       contentContainerStyle={{ paddingTop: top, ...sides, paddingBottom: TAB_BAR_ROOM }}
     >
-      <RoundBack t={t} onPress={props.onBack} />
-      {/* "Your week" over the week's dates (owner's word, 2026-10-14); the
+      {/* No back arrow since 2026-12-16: the statistics are a tab of their
+          own, as the journal is (owner's word). "Your week" over the week's dates (owner's word, 2026-10-14); the
           dates alone had been the title since 2026-09-22. */}
       <PeriodHeader
         title={t('stats.yourWeek')}

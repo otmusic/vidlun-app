@@ -28,7 +28,12 @@ function detail(from: 'idle' | 'history', backTo: TopicStage | null = null): Cap
 }
 
 describe('the tab bar', () => {
-  it('lights home on home and on every screen opened from it', () => {
+  it('lights home on home and on the month its card opens', () => {
+    expect(tabFor({ kind: 'idle' })).toBe('home');
+    expect(tabFor({ kind: 'month', month: null, from: 'idle', voice: null, mood: null })).toBe('home');
+  });
+
+  it('lights the statistics on their page and on every page opened from it', () => {
     const topics = {
       kind: 'topics',
       weeksBack: 0,
@@ -37,14 +42,20 @@ describe('the tab bar', () => {
       entryDays: new Map<number, number | null>(),
     } as const;
 
-    expect(tabFor({ kind: 'idle' })).toBe('home');
-    expect(tabFor({ kind: 'stats', weeksBack: 0, view: null })).toBe('home');
-    expect(tabFor(topics)).toBe('home');
-    expect(tabFor({ kind: 'topic', tag: 'work', from: topics, page: null, chosen: null, allShown: false })).toBe('home');
-    expect(tabFor({ kind: 'month', month: null, from: 'idle', voice: null, mood: null })).toBe('home');
+    expect(tabFor({ kind: 'stats', weeksBack: 0, view: null })).toBe('stats');
+    expect(tabFor(topics)).toBe('stats');
+    expect(tabFor({ kind: 'topic', tag: 'work', from: topics, page: null, chosen: null, allShown: false })).toBe('stats');
+    expect(tabFor({ kind: 'months', months: null })).toBe('stats');
+    expect(tabFor({ kind: 'month', month: null, from: 'months', voice: null, mood: null })).toBe('stats');
   });
 
-  it("lights the journal on an entry opened from it, and home on one opened from home's screens", () => {
+  it("lights a topic's page opened from home's month as home", () => {
+    const month = { kind: 'month', month: null, from: 'idle', voice: null, mood: null } as const;
+
+    expect(tabFor({ kind: 'topic', tag: 'work', from: month, page: null, chosen: null, allShown: false })).toBe('home');
+  });
+
+  it('lights the tab of the page an entry goes back to', () => {
     const topics = {
       kind: 'topics',
       weeksBack: 0,
@@ -55,7 +66,7 @@ describe('the tab bar', () => {
 
     expect(tabFor(detail('history'))).toBe('journal');
     expect(tabFor(detail('idle'))).toBe('home');
-    expect(tabFor(detail('idle', { kind: 'topic', tag: 'work', from: topics, page: null, chosen: null, allShown: false }))).toBe('home');
+    expect(tabFor(detail('idle', { kind: 'topic', tag: 'work', from: topics, page: null, chosen: null, allShown: false }))).toBe('stats');
   });
 
   it('lights the tab a letter to oneself was opened from', () => {

@@ -8,10 +8,14 @@ import { useColumnSides } from '../hooks/useColumn';
 import { useTheme } from '../theme/ThemeProvider';
 import { Volume } from './Volume';
 
-/** No search tab since 2026-10-13: the journal filters by emotion instead (owner's word). */
-export type Tab = 'home' | 'journal' | 'me';
+/**
+ * No search tab since 2026-10-13: the journal filters by emotion instead
+ * (owner's word). The statistics got a tab of their own on 2026-12-16
+ * (owner's word), after the journal.
+ */
+export type Tab = 'home' | 'journal' | 'stats' | 'me';
 
-export const TABS: readonly Tab[] = ['home', 'journal', 'me'];
+export const TABS: readonly Tab[] = ['home', 'journal', 'stats', 'me'];
 
 /**
  * The room a screen leaves under its content for the bar floating over it,
@@ -22,6 +26,7 @@ export const TAB_BAR_ROOM = 118;
 const LABELS: Record<Tab, TranslationKey> = {
   home: 'tab.home',
   journal: 'tab.journal',
+  stats: 'tab.stats',
   me: 'tab.me',
 };
 
@@ -124,6 +129,8 @@ function TabGlyph(props: { readonly tab: Tab; readonly color: string }): React.J
           <Path d="M9.6 8.4h5.4M9.6 12.4h5.4" {...line} />
         </>
       ) : null}
+      {/* Three bars, as the mood chart draws its days. */}
+      {props.tab === 'stats' ? <Path d="M5.6 20v-6.4M12 20V4.6M18.4 20v-10" {...line} /> : null}
       {props.tab === 'me' ? (
         <>
           <Circle cx={12} cy={8.4} r={3.8} fill="none" stroke={props.color} strokeWidth={STROKE} />

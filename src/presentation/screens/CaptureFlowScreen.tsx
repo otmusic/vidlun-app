@@ -187,6 +187,8 @@ export function CaptureFlowScreen(props: CaptureFlowScreenProps): React.JSX.Elem
               props.flow.backHome();
             } else if (next === 'journal') {
               props.flow.openHistory();
+            } else if (next === 'stats') {
+              props.flow.openStats();
             } else if (next === 'me') {
               props.flow.openSettings();
             }
@@ -323,7 +325,6 @@ function Layer(props: {
 function swipeBackFor(flow: CaptureFlow): (() => void) | null {
   switch (flow.stage.kind) {
     case 'writing':
-    case 'stats':
     case 'subscription':
       return flow.backHome;
     // The card's later steps go back a step; its first has nowhere to go but the bin.
@@ -696,7 +697,6 @@ function Stage(
           view={flow.stage.view}
           locale={props.locale}
           t={t}
-          onBack={flow.backHome}
           onEarlierWeek={flow.showEarlierWeek}
           onLaterWeek={flow.showLaterWeek}
           onOpenEmotionsOf={flow.showPeriod}

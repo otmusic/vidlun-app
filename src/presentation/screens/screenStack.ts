@@ -30,7 +30,6 @@ export function screenKeyOf(stage: CaptureStage): string {
 export function backKeyOf(stage: CaptureStage): string | null {
   switch (stage.kind) {
     case 'writing':
-    case 'stats':
     case 'subscription':
       return 'idle';
     case 'month':

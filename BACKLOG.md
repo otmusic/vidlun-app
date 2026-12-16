@@ -1891,6 +1891,36 @@ design canvas (page "landing") and asked for it in `site/`.
 
 ---
 
+## 3ψψψ+++++++++++++++++++++++++++++++++++++++++++++++++. A tab for the statistics — 2026-12-16
+
+The owner asked for a new item in the bottom bar that opens the statistics
+(«давай додамо новий пункт мені в низи це статистика яка буде переходити на
+сторінку статистики»).
+
+- **The tab bar has four tabs: Дім · Щоденник · Статистика · Я.** The new
+  one sits after the journal, three bars of different heights as its glyph,
+  drawn like the others (23px, stroke 2.1, `tab.stats` for its name). It
+  opens «Твій тиждень», the same page Home's «Підсумок тижня ›» opens; that
+  link stays.
+- **Which tab is lit** (`tabFor`): the statistics on their page and on every
+  page opened from it (the months, a month from the months, the topics, a
+  topic, the emotions, an entry opened from any of them). A month opened
+  from Home's card keeps Home lit, and a topic follows the page it was opened
+  from.
+- **The statistics page lost its back arrow and its swipe back.** It is a
+  tab root now, as the journal is, so there is nothing under it to go back
+  to (`backKeyOf` gives no back key for it, `swipeBackFor` no longer lists
+  it). The week arrows in its header are untouched.
+- Seen on the 17e (temporary paid build): four tabs on Home, the statistics
+  page from the tab with no arrow and the tab lit, a month from «Твої
+  місяці» with the tab still lit.
+- Canvas: the fourth tab is on every app board that draws the bar (85); the
+  week, month and topic boards light it, the week boards lost their back
+  arrow and «Твій тиждень» boards now draw the bar. The landing and site
+  demo boards still show three tabs, as the live site does.
+
+---
+
 ## 3ψψψ++++++++++++++++++++++++++++++++++++++++++++++++. The mood line has a ground under it — 2026-12-16
 
 The owner sent another app's mood chart, its line over a soft fill, and

@@ -103,7 +103,14 @@ describe('the screens kept under the one on top', () => {
     expect(keys(nextStack([month], fromMonth))).toEqual(['detail:a']);
   });
 
-  it('remembers no more than three screens deep', () => {
+  it('opens the statistics afresh, as a tab, with nothing under them to swipe back to', () => {
+    const week: CaptureStage = { kind: 'stats', weeksBack: 0, view: null };
+
+    expect(backKeyOf(week)).toBeNull();
+    expect(keys(nextStack([HOME], week))).toEqual(['stats']);
+  });
+
+  it('keeps the months under a month opened from them', () => {
     let stack: readonly CaptureStage[] = [HOME];
 
     stack = nextStack(stack, { kind: 'stats', weeksBack: 0, view: null });
@@ -170,7 +177,7 @@ describe('where a screen goes back to', () => {
     };
 
     expect(backKeyOf(topics)).toBe('stats');
-    expect(keys(nextStack([HOME, week], topics))).toEqual(['idle', 'stats', 'topics']);
+    expect(keys(nextStack([week], topics))).toEqual(['stats', 'topics']);
   });
 
   it('keeps "Your topics" under a topic\'s page, and the page under an entry opened from it', () => {
@@ -206,6 +213,6 @@ describe('where a screen goes back to', () => {
     const card = detail('a', 'idle', week);
 
     expect(backKeyOf(card)).toBe('stats');
-    expect(keys(nextStack([HOME, week], card))).toEqual(['idle', 'stats', 'detail:a']);
+    expect(keys(nextStack([week], card))).toEqual(['stats', 'detail:a']);
   });
 });
