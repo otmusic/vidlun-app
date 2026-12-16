@@ -1891,6 +1891,39 @@ design canvas (page "landing") and asked for it in `site/`.
 
 ---
 
+## 3ψψψ++++++++++++++++++++++++++++++++++++++++++++++++. The mood line has a ground under it — 2026-12-16
+
+The owner sent another app's mood chart, its line over a soft fill, and
+asked for the same ground under ours («ти можеш на графіку настрою зробити
+такий принцип беграунд як на цій фото»).
+
+- **The line view fills down to the baseline** under the line, from the
+  first day with entries to the last (`groundUnder` in `moodChartShape`).
+  The bars view is unchanged; the fill fades with the line when the view
+  switches, since it is drawn in the line's layer.
+- **The fill is one vertical gradient in the moods' own colours**
+  (`groundStops`): each height carries the colour of the mood it stands
+  for, the top mood's green down to the lowest mood's terracotta, so a
+  good stretch sits on green and a hard one on warm tones. It is a tint,
+  20% on paper and 26% on the dark ground (colour goes grey at night,
+  §7.6), so the line and its dots stay what is read; it dims with the line
+  when a day is chosen.
+- **The ground also runs under a dashed bridge, paler.** Laid under the
+  solid runs alone, a month of scattered days became a row of thin posts
+  (tried first, on the canvas); laid evenly, two days far apart made one
+  heavy block. So the owner asked the same day «зроби під пунктиром заливку
+  блідішою»: a pale ground (8% light, 10% dark) lies from the first day with
+  entries to the last, and each solid run lays a second one over it that
+  brings it up to the full tint (`layeredOpacity`), so no seam shows where a
+  run meets a bridge. A lone day lays no ground of its own.
+- Seen on the 17e (temporary paid build): 16–22 Nov (Wed low, Thu good),
+  9–15 Nov (Tue and Sat good, a bridge between) and October's month page,
+  in both themes.
+- Canvas: «Тиждень: обрано день» and «А. Як у тижні» carry the ground in
+  their line views, with a note in their titles.
+
+---
+
 ## 3ψψψ++++++++++++++++++++++++++++++++++++++++++++++. A letter to one's future self — 2026-12-15
 
 Owner's words: "будуй лист собі в майбутнє", after the canvas row on

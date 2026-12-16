@@ -3,7 +3,10 @@ import {
   BASELINE,
   dayAt,
   dayCentre,
+  groundStops,
+  groundUnder,
   labelLeft,
+  layeredOpacity,
   levelOf,
   lineRuns,
   marksFor,
@@ -75,6 +78,41 @@ describe('the chart a month long', () => {
   it('names the first and every seventh day after it', () => {
     expect(namedDaysOfMonth(31)).toEqual([0, 7, 14, 21, 28]);
     expect(namedDaysOfMonth(28)).toEqual([0, 7, 14, 21]);
+  });
+
+  it('lays the ground under the line down to the baseline and closes it', () => {
+    expect(
+      groundUnder([
+        [30, 41],
+        [70, 72],
+        [110, 41],
+      ]),
+    ).toBe(`M30 41 L70 72 L110 41 L110 ${String(BASELINE)} L30 ${String(BASELINE)} Z`);
+  });
+
+  it('lays no ground under a lone day', () => {
+    expect(groundUnder([[30, 41]])).toBe('');
+    expect(groundUnder([])).toBe('');
+  });
+
+  it('puts each mood\'s colour at its own height, the top mood first', () => {
+    const stops = groundStops([5, 4, 3, 2, 1]);
+
+    expect(stops[0]).toEqual({ mood: 5, offset: 0 });
+    expect(stops.map((stop) => stop.offset)).toEqual([...stops.map((stop) => stop.offset)].sort((a, b) => a - b));
+    expect(stops[4]?.offset).toBeCloseTo((levelOf(1) - levelOf(5)) / (BASELINE - levelOf(5)));
+    expect(stops[4]?.offset).toBeLessThan(1);
+  });
+
+  it('makes a run\'s ground over the pale one read at the full tint', () => {
+    const over = layeredOpacity(0.2, 0.08);
+
+    expect(0.08 + over * (1 - 0.08)).toBeCloseTo(0.2);
+  });
+
+  it('adds nothing over a layer already as strong as the total', () => {
+    expect(layeredOpacity(0.2, 0.2)).toBe(0);
+    expect(layeredOpacity(0.2, 1)).toBe(0);
   });
 
   it('keeps the chosen day\'s label inside the plot at either edge', () => {

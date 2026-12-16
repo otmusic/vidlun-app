@@ -78,6 +78,52 @@ export function lineRuns(moods: readonly (number | null)[]): {
   return { runs, bridges };
 }
 
+/**
+ * The ground under the line, down to the baseline (owner's word, 2026-12-16,
+ * after another app's chart): the given points in order, then straight
+ * down, along the baseline and back up. The chart lays it twice: once, pale,
+ * from the first day with entries to the last, dashed bridges included
+ * (laid under the solid runs alone, a month of scattered days became a row
+ * of thin posts), and again under each solid run, so a bridge's ground is
+ * paler than a run's, as its line is dashed (owner's word, the same day).
+ */
+export function groundUnder(points: readonly (readonly [number, number])[]): string {
+  const first = points[0];
+  const last = points[points.length - 1];
+
+  if (first === undefined || last === undefined || points.length < 2) {
+    return '';
+  }
+
+  const along = points.map(([x, y], step) => `${step === 0 ? 'M' : 'L'}${String(x)} ${String(y)}`).join(' ');
+
+  return `${along} L${String(last[0])} ${String(BASELINE)} L${String(first[0])} ${String(BASELINE)} Z`;
+}
+
+/**
+ * Where each mood's colour stands in the ground's gradient, top to bottom:
+ * the gradient runs from the top mood's level to the baseline, so the ground
+ * at any height is the colour of the mood that height means.
+ */
+export function groundStops(levels: readonly number[]): readonly { readonly mood: number; readonly offset: number }[] {
+  const top = levelOf(MOOD_SCORE_MAX);
+
+  return levels.map((mood) => ({ mood, offset: (levelOf(mood) - top) / (BASELINE - top) }));
+}
+
+/**
+ * How opaque a layer over another of opacity `under` has to be for the two
+ * together to read as `total`. The run's ground lies over the bridge's
+ * rather than beside it, so no seam shows where a run meets a bridge.
+ */
+export function layeredOpacity(total: number, under: number): number {
+  if (under >= 1 || total <= under) {
+    return 0;
+  }
+
+  return (total - under) / (1 - under);
+}
+
 /** A bar never grows past this, however wide the phone. */
 const BAR_MAX_WIDTH = 26;
 

@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { Animated, type GestureResponderEvent, Pressable, View } from 'react-native';
-import Svg, { Circle, G, Line, Path, Rect } from 'react-native-svg';
+import Svg, { Circle, Defs, G, Line, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 
 import type { DailyMood } from '@/application/use-cases/GetWeekSummary';
 import type { Milestone } from '@/domain/entities/Milestone';
@@ -11,6 +11,7 @@ import type { Locale, Translate, TranslationKey } from '@/i18n';
 import { countedKey } from '@/i18n/plural';
 
 import { useReduceMotion, useTheme } from '../theme/ThemeProvider';
+import type { Palette } from '../theme/tokens';
 import { AppText } from './AppText';
 import { fullDayOf } from './dayWord';
 import { shadesOf, toneFor } from './emotionTone';
@@ -21,7 +22,10 @@ import {
   PLOT_HEIGHT,
   dayAt,
   dayCentre,
+  groundStops,
+  groundUnder,
   labelLeft,
+  layeredOpacity,
   levelOf,
   lineRuns,
   marksFor,
@@ -39,6 +43,17 @@ const VIEWS: readonly MoodChartView[] = ['bars', 'line'];
 
 /** How far the days not chosen fade while one is (owner's pick, 2026-12-15). */
 const NOT_CHOSEN = 0.28;
+
+/**
+ * How strongly the ground under the line shows each mood's colour: a tint,
+ * so the line and its dots stay what is read, and paler again under a dashed
+ * bridge (owner's word, 2026-12-16). Colour goes grey on the dark ground
+ * (§7.6), so it is a little stronger there.
+ */
+const GROUND_OPACITY = {
+  light: { run: 0.2, bridge: 0.08 },
+  dark: { run: 0.26, bridge: 0.1 },
+} as const;
 
 /** The room over the plot the chosen day's label stands in. */
 const LABEL_BAND = 34;
@@ -274,6 +289,10 @@ function Plot(props: {
   const marks = marksFor(days, width);
   const centre = (at: number): number => dayCentre(at, days, width);
   const { runs, bridges } = lineRuns(moods);
+  const groundId = `ground${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
+  const groundOpacity = theme.isDark ? GROUND_OPACITY.dark : GROUND_OPACITY.light;
+  const pointOf = (at: number): readonly [number, number] => [centre(at), levelOf(moods[at] ?? 3)];
+  const ground = groundUnder(moods.flatMap((mood, at) => (mood === null ? [] : [pointOf(at)])));
   const opacityOf = (at: number): number => (chosen === null || chosen === at ? 1 : NOT_CHOSEN);
   const chosenMood = chosen === null ? null : (moods[chosen] ?? null);
   /* 0 shows the bars and 1 the line. */
@@ -388,7 +407,30 @@ function Plot(props: {
 
       <Animated.View pointerEvents="none" style={[layer, { opacity: shown }]}>
         <Svg width={width} height={PLOT_HEIGHT}>
+          <Defs>
+            {groundGradient(`${groundId}bridge`, groundOpacity.bridge, theme.palette)}
+            {groundGradient(
+              `${groundId}run`,
+              layeredOpacity(groundOpacity.run, groundOpacity.bridge),
+              theme.palette,
+            )}
+          </Defs>
           <G opacity={chosen === null ? 1 : 0.5}>
+            {/*
+              The ground under the line, each height in its mood's colour
+              (owner's word, 2026-12-16, after another app's chart): pale
+              from the first day to the last, and full under the solid runs.
+            */}
+            {ground === '' ? null : <Path d={ground} fill={`url(#${groundId}bridge)`} />}
+            {runs.map((run) =>
+              run.length < 2 ? null : (
+                <Path
+                  key={`ground${String(run[0])}`}
+                  d={groundUnder(run.map(pointOf))}
+                  fill={`url(#${groundId}run)`}
+                />
+              ),
+            )}
             {runs.map((run) =>
               run.length < 2 ? null : (
                 <Path
@@ -435,6 +477,20 @@ function Plot(props: {
         </Svg>
       </Animated.View>
     </>
+  );
+}
+
+/**
+ * The moods' colours top to bottom at one opacity, so the ground at any
+ * height is the colour of the mood that height means.
+ */
+function groundGradient(id: string, opacity: number, palette: Palette): React.JSX.Element {
+  return (
+    <LinearGradient id={id} gradientUnits="userSpaceOnUse" x1={0} y1={levelOf(MOOD_SCORE_MAX)} x2={0} y2={BASELINE}>
+      {groundStops(LEVELS).map((stop) => (
+        <Stop key={stop.mood} offset={stop.offset} stopColor={palette[toneFor(stop.mood)]} stopOpacity={opacity} />
+      ))}
+    </LinearGradient>
   );
 }
 
