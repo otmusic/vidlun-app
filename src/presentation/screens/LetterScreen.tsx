@@ -34,7 +34,7 @@ import { useLargeText } from '../hooks/useLargeText';
 import { useTheme } from '../theme/ThemeProvider';
 import { fonts } from '../theme/tokens';
 import { Transcript } from './EntryDetailScreen';
-import { letterDay, writtenAgo } from './letterWords';
+import { letterDay, letterDeleteBodyKey, writtenAgo } from './letterWords';
 import { wordAt } from './spokenWord';
 
 /*
@@ -189,7 +189,7 @@ export function LetterScreen(props: {
   };
 
   const confirmDelete = (): void => {
-    Alert.alert(t('letter.deleteTitle'), t('letter.deleteBody'), [
+    Alert.alert(t('letter.deleteTitle'), t(letterDeleteBodyKey(letter)), [
       { text: t('common.cancel'), style: 'cancel' },
       {
         text: t('letter.delete'),

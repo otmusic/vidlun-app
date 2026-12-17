@@ -1891,6 +1891,39 @@ design canvas (page "landing") and asked for it in `site/`.
 
 ---
 
+## 3ψψψ++++++++++++++++++++++++++++++++++++++++++++++++++++++. A sealed letter can be deleted where it is seen; it comes back on a new phone — 2026-12-17
+
+The owner asked for a way to delete a letter, "in case the person changes
+their mind", and for the letter to be backed up and come back on another
+phone. Most of it was already there and nobody could tell:
+
+- **Deleting.** An opened letter has had a bin on its page since 1.17. A
+  sealed one could only be deleted by a long press on «Лист записано» in
+  «Я», which nothing on screen said. The row now has the same red bin at
+  its end, 44 pt, asking «Видалити лист?» as the letter's page does; the
+  long press is gone with the hint that described it (`letter.holdToDelete`).
+  A letter without a kept voice (typed, or spoken while keeping recordings
+  was off) is asked about as «Лист зникне з телефона.», by the owner's
+  word, on its page and in «Я» alike (`letterDeleteBodyKey`).
+  Deleting a sealed letter takes its voice and its morning notification,
+  and the row goes back to «Лист собі в майбутнє / Записати». The letter on
+  its own day (not yet opened) has no bin in «Я»: it is opened, then deleted
+  from its page. For the owner to confirm.
+- **The backup file** has carried every letter since 1.17 (sealed ones
+  too, their voices in a folder Files does not show, so a sealed letter stays
+  sealed), and restoring it brings them back and sets the sealed letter's
+  morning on the new phone.
+- **The phone's own iCloud backup and Apple's phone-to-phone transfer** carry
+  the letters as well (the store they live in is not excluded from backup
+  since 1.13, and their voices are in Documents). What they do not carry is
+  the notification the old phone scheduled. The app now sets the sealed
+  letter's morning again on every opening, and when the language changes,
+  as it does for the reminder; setting it replaces the one already there,
+  and nothing is asked for without permission.
+- Checked on the iPhone 17e: a seeded sealed letter showed the bin, the bin
+  asked, «Видалити» took the letter and brought the offer back.
+- Canvas: board LetterMeWaiting has the bin.
+
 ## 3ψψψ+++++++++++++++++++++++++++++++++++++++++++++++++++++. A reply to an opened letter — 2026-12-17
 
 Of the three ways to answer an opened letter drawn on the canvas (row «Лист:

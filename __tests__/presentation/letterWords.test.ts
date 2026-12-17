@@ -1,5 +1,11 @@
 import { createTranslator } from '@/i18n';
-import { letterDay, letterMeta, letterQuestionKey, writtenAgo } from '@/presentation/screens/letterWords';
+import {
+  letterDay,
+  letterDeleteBodyKey,
+  letterMeta,
+  letterQuestionKey,
+  writtenAgo,
+} from '@/presentation/screens/letterWords';
 
 const uk = createTranslator('uk');
 const en = createTranslator('en');
@@ -51,5 +57,10 @@ describe("the words around a letter to one's future self", () => {
 
     expect(letterMeta(written, TODAY, 'en', en)).toBe('Written a year ago · 0:48');
     expect(letterMeta({ ...written, source: 'text', durationMs: null }, TODAY, 'en', en)).toBe('Written a year ago');
+  });
+
+  it('speaks of the voice when deleting only a letter that keeps one', () => {
+    expect(en(letterDeleteBodyKey({ hasRecording: true }))).toBe('The letter and its voice will be gone from this phone.');
+    expect(en(letterDeleteBodyKey({ hasRecording: false }))).toBe('The letter will be gone from this phone.');
   });
 });

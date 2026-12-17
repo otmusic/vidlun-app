@@ -32,6 +32,16 @@ export function letterQuestionKey(delay: LetterDelay | null): TranslationKey {
 }
 
 /**
+ * What deleting a letter takes away. A letter without a kept voice, typed or
+ * spoken while keeping recordings was off, is only its words, and a line
+ * about its voice would describe something that is not there (owner's word,
+ * 2026-12-17).
+ */
+export function letterDeleteBodyKey(letter: Pick<FutureLetter, 'hasRecording'>): TranslationKey {
+  return letter.hasRecording ? 'letter.deleteBody' : 'letter.deleteBodyWords';
+}
+
+/**
  * How long ago a letter was written, as the home card and the letter's page
  * say it: "a year ago", "six months ago", "3 months ago", "12 days ago".
  * Whole years past a year, the months dropped: a letter is read as from

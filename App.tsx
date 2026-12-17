@@ -413,6 +413,20 @@ function Vidlun(props: {
     t,
   ]);
 
+  /*
+   * The sealed letter's morning, set again on opening and when the language
+   * moves, as the reminder's is. A phone moved to with Apple's own transfer
+   * or an iCloud restore brings the letter but not the notification the old
+   * phone scheduled (owner's word, 2026-12-17: the letter has to come back
+   * whole on a new phone). Setting it replaces the one already there, and
+   * without permission nothing is asked for.
+   */
+  useEffect(() => {
+    void container.renewLetterNotice
+      .execute((letter) => letterNoticeText(letter.writtenAt, locale, t))
+      .catch(() => false);
+  }, [container.renewLetterNotice, locale, t]);
+
   // A tap on the affirmation opens the cards, on a letter's morning the letter, the tap that launched the app included.
   useEffect(
     () => container.notificationTaps.listen({ affirmation: flow.openAffirmation, letter: flow.openDueLetter }),

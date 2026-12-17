@@ -11,8 +11,8 @@ import type { Locale, Translate, TranslationKey } from '@/i18n';
 
 import { AppText } from '../components/AppText';
 import { TAB_BAR_ROOM } from '../components/TabBar';
-import { Button } from '../components/Button';
-import { Icon } from '../components/Icon';
+import { Button, TapTarget } from '../components/Button';
+import { Icon, ICON_SIZE } from '../components/Icon';
 import { ModalSheet, SheetClose } from '../components/ModalSheet';
 import { useDrawnSides } from '../hooks/useDrawnSides';
 import { useDrawnTop } from '../hooks/useDrawnTop';
@@ -21,7 +21,7 @@ import { useTheme } from '../theme/ThemeProvider';
 import { backupWhen } from './backupWhen';
 import { LetterCard } from '../components/LetterCard';
 import type { LetterChoice } from '../hooks/useLetterFlow';
-import { letterDay, letterMeta } from './letterWords';
+import { letterDay, letterDeleteBodyKey, letterMeta } from './letterWords';
 import { LetterWhenSheet } from './LetterWhenSheet';
 
 /** The drawing's order: what you choose, then what chooses for you. */
@@ -675,9 +675,10 @@ function ThemeGlyph(props: {
 /** The drawing's row action: an ink ring with the verb inside, never filled. */
 /**
  * The letter's card. With nothing waiting it offers one; a sealed letter
- * says only that it is written and when it opens, and is deleted by a long
- * press; on its day it is opened from here. An opened letter stays as a row
- * under the offer, the newest of them.
+ * says only that it is written and when it opens, with a bin beside it for
+ * a mind changed (owner's word, 2026-12-17: the long press it had was found
+ * by nobody); on its day it is opened from here. An opened letter stays as a
+ * row under the offer, the newest of them.
  */
 function Letters(props: {
   readonly letters: LetterShelf | null;
@@ -715,7 +716,7 @@ function Letters(props: {
 
   if (sealed !== null) {
     const confirm = (): void => {
-      Alert.alert(t('letter.deleteTitle'), t('letter.deleteBody'), [
+      Alert.alert(t('letter.deleteTitle'), t(letterDeleteBodyKey(sealed)), [
         { text: t('common.cancel'), style: 'cancel' },
         {
           text: t('letter.delete'),
@@ -729,23 +730,25 @@ function Letters(props: {
 
     return (
       <Section>
-        <Pressable
-          accessibilityRole="text"
-          accessibilityLabel={`${t('letter.written')}, ${t('letter.opensOn', { date: letterDay(sealed.opensOn, props.locale) })}`}
-          accessibilityHint={t('letter.holdToDelete')}
-          accessibilityActions={[{ name: 'longpress', label: t('letter.deleteTitle') }]}
-          onAccessibilityAction={confirm}
-          onLongPress={confirm}
-          style={{ flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 52, paddingVertical: 17 }}
-        >
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 52, paddingVertical: 17 }}>
           <Icon name="mail" size={20} color="ink" />
-          <View style={{ flex: 1 }}>
+          <View
+            accessible
+            accessibilityLabel={`${t('letter.written')}, ${t('letter.opensOn', { date: letterDay(sealed.opensOn, props.locale) })}`}
+            style={{ flex: 1 }}
+          >
             <Heading
               title={t('letter.written')}
               hint={t('letter.opensOn', { date: letterDay(sealed.opensOn, props.locale) })}
             />
           </View>
-        </Pressable>
+          {/* The bin's own room reaches past the card's padding, so the glyph lines up with the text's edge. */}
+          <View style={{ marginVertical: -10, marginRight: -11 }}>
+            <TapTarget onPress={confirm} accessibilityLabel={t('letter.deleteTitle')}>
+              <Icon name="trash-2" size={ICON_SIZE.action} color="danger" />
+            </TapTarget>
+          </View>
+        </View>
       </Section>
     );
   }
