@@ -131,6 +131,10 @@
       "affirmCaption": "Твоя афірмація на сьогодні",
       "affirmText": "Я слухаю своє тіло — воно знає, що мені потрібно."
     },
+    "film": {
+      "title": "Подивись Vidlun у дії",
+      "label": "Відео: запис дня голосом, емоції, афірмація, тиждень і місяць у Vidlun"
+    },
     "faq": {
       "title": "Поширені запитання",
       "items": [
@@ -288,6 +292,10 @@
       "affirmHint": "Each holds a kind word for you.",
       "affirmCaption": "Your affirmation for today",
       "affirmText": "I am allowed to feel good."
+    },
+    "film": {
+      "title": "See Vidlun in action",
+      "label": "Video: a day told by voice, emotions, an affirmation, the week and the month in Vidlun"
     },
     "faq": {
       "title": "Frequently asked questions",

@@ -59,6 +59,8 @@ function fingerprint(file) {
   return createHash('sha1').update(readFileSync(join(ROOT, 'site', file))).digest('hex').slice(0, 8);
 }
 const ogUrl = (lang) => `${SITE}/og/og-${lang}.jpg?v=${fingerprint(`og/og-${lang}.jpg`)}`;
+/** The landing video and its poster (ph-video/make_video.py --landing), versioned the same way. */
+const videoUrl = (lang, ext) => `/video/landing-${lang}.${ext}?v=${fingerprint(`video/landing-${lang}.${ext}`)}`;
 
 const escape = (text) =>
   String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -542,6 +544,13 @@ html:not(.js) .prog{display:none}
 @media (max-height:640px),(max-width:1079px) and (max-height:899px){.qr-block{display:none}}
 @media (prefers-reduced-motion: reduce){.hero-text,.hero-store,.demo-phone{animation:none}.a-scr,.a-scr.rise{transform:none!important;transition:opacity .2s linear,visibility 0s .2s}.a-scr.on{transition:opacity .2s linear}.a-bars i,.caret,.a-proc-title i,.ch,.ch-rise,.ch-shadow{animation:none}.a-tap.go{animation:none}.prog a,.prog a i,.prog ol::after,.a-chip,.a-chip svg,.a-mrow,.a-track span,.a-cal .today b,.ch,.ch-body,.af-bloom,.af-words{transition:none!important}}
 
+/* the video: the App Store preview's moments in the Product Hunt frame, with its music; it plays only when asked */
+.film{padding-top:clamp(72px,8vw,120px)}
+.film h2{grid-column:1/13;font-size:clamp(28px,3vw,44px);letter-spacing:-.03em}
+.film-frame{grid-column:1/13;margin-top:clamp(24px,3vw,40px);aspect-ratio:16/9;border-radius:26px;overflow:hidden;border:1px solid var(--line);background:var(--paper);box-shadow:var(--shadow)}
+.film video{display:block;width:100%;height:100%}
+@media (max-width:760px){.film-frame{border-radius:18px}}
+
 /* questions */
 .faq-sec h2{font-size:clamp(28px,3vw,44px);letter-spacing:-.03em}
 .faq-sec{padding-block:clamp(96px,10vw,150px) clamp(64px,8vw,120px)}
@@ -726,6 +735,15 @@ function page(lang) {
     </div>
   </section>
 
+  <section class="film g" id="video">
+    <h2>${escape(c.film.title)}</h2>
+    <div class="film-frame">
+      <video controls playsinline preload="none" width="1920" height="1080" poster="${videoUrl(lang, 'jpg')}" aria-label="${escape(c.film.label)}">
+        <source src="${videoUrl(lang, 'mp4')}" type="video/mp4">
+      </video>
+    </div>
+  </section>
+
   <section class="faq-sec g" id="faq">
     <h2>${escape(c.faq.title)}</h2>
     <div class="faq">
@@ -890,6 +908,11 @@ for (const file of readdirSync(join(ROOT, 'site', 'static'))) {
 }
 for (const file of readdirSync(join(ROOT, 'site', 'icons'))) {
   copyFileSync(join(ROOT, 'site', 'icons', file), join(OUT, file));
+}
+rmSync(join(OUT, 'video'), { recursive: true, force: true });
+mkdirSync(join(OUT, 'video'), { recursive: true });
+for (const file of readdirSync(join(ROOT, 'site', 'video'))) {
+  copyFileSync(join(ROOT, 'site', 'video', file), join(OUT, 'video', file));
 }
 mkdirSync(join(OUT, 'og'), { recursive: true });
 for (const file of readdirSync(join(ROOT, 'site', 'og'))) {
