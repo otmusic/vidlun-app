@@ -1891,6 +1891,100 @@ design canvas (page "landing") and asked for it in `site/`.
 
 ---
 
+## 3ψψψ+++++++++++++++++++++++++++++++++++++++++++++++++++++. A reply to an opened letter — 2026-12-17
+
+Of the three ways to answer an opened letter drawn on the canvas (row «Лист:
+відповісти собі», 2026-12-16), the owner picked Б («роби Б»): once the
+letter has been heard, it asks what to say to oneself now, by voice or as
+text, and the answer is an ordinary journal entry. The line under the two
+tiles is the owner's own: «Відповідь буде в щоденнику звичайним записом,
+поруч із листом.» В (a reply sealed as another letter) is not built; only
+its board lost the caption «Лист, на який це відповідь», at the owner's word.
+
+- **The invitation appears once the letter has been heard** (board
+  LetterReplyB): its voice played to the end, or a typed letter seen to its
+  last line above the tab bar, which for a short one is as soon as the
+  envelope is out of the way. It fades in under «Відкрито …», above «Того
+  дня у щоденнику», where the drawing has it. «Що скажеш собі тепер?» in
+  Unbounded 18, the two tiles of «Як записати?» made shorter
+  (`WayTile compact`), and the owner's line under them.
+- **«Голосом» is the journal's own recording screen** with the pill «Відповідь
+  на лист · 15 грудня 2026» and the question «Що скажеш собі тепер?» under the
+  bars (board LetterReplyARecording). **«Текстом» is the text screen** with
+  the same line over the title and the question as the title; «Поділитись»,
+  and no microphone, since the person has just chosen text. Then the card,
+  «Збережено» and home, as for any entry, and the reply counts against the
+  day's free entries like any other.
+- **The letter remembers its replies** (`FutureLetter.replyIds`, tied by
+  `AnswerFutureLetter` once the entry is saved, in both save paths). The
+  entry itself is unchanged, the letter carries the ids into the backup,
+  and a letter written down before replies reads as answered by nothing.
+  Deleting the letter leaves its replies as ordinary entries.
+- **In the journal, a reply's card ends in a line** «Відповідь на лист · 15
+  грудня 2026 ›» with an envelope (board LetterReplyAJournal). A tap opens
+  the letter over the journal, the journal tab lit; back returns to the
+  journal as it was left.
+- **Where the design is silent, and what was built**: «Вийти» from the take
+  and the arrow on the text screen go back to the letter, with the
+  invitation still there (the letter's page keeps `heard`); the invitation
+  comes again at every opening, once heard, so a letter can be answered
+  more than once; the reply's line is in the journal only, not on home or
+  the entry's page, and a locked card (without the subscription) has none.
+  All for the owner to confirm.
+- A fix on the way: a take left with «Вийти» used to send the flow home
+  from the error handler whatever «Вийти» had chosen; it now stays where
+  leaving went.
+- Checked on the iPhone 17e with a seeded voice letter: no invitation until
+  the voice ran out, then the card; the take with its pill and question;
+  «Вийти» back to the letter; the text screen; a typed reply saved through
+  the card; its line in the journal opening the letter under the journal
+  tab and back. A seeded typed letter showed the invitation as it opened,
+  above that day's entries.
+- Canvas: the row says Б is chosen and built; board B has the owner's line,
+  and the notes say how it was built.
+
+## 3ψψψ++++++++++++++++++++++++++++++++++++++++++++++++++++. That day in the journal, under an opened letter — 2026-12-16
+
+The owner asked what else the letter to one's future self could be worth,
+and three follow-ups were drawn on the canvas, page «Головна і запис»:
+what was then, a reply to yourself, and a letter offered at the right
+moment, А–В each. For the first, the owner picked В («для «Що було тоді»:
+блок під відкритим листом бери варіант В»): the journal of the day the
+letter was written, under it. The other two are not approved.
+
+- **Under the «Відкрито …» line, «Того дня у щоденнику»** (Unbounded 18, as
+  drawn), then that day's entries as the journal's own cards, the morning's
+  first, so the day reads as it went (board LetterThenC). The letter itself
+  is read by nothing, so what that time was like comes from the entries
+  around it. `GetLetterDay` reads the day and its Monday-to-Sunday week.
+- **Without the subscription the cards are locked as in the journal**
+  (board LetterThenCFree): the mood dot, the day and time, a lock, a faint
+  line; a tap opens the offer, and a swipe still deletes. Under them,
+  «Доступно лише в платній підписці» with a lock, also a way to the offer.
+  The rule is the journal's (`FREE_ENTRIES_OPEN`): an entry of that day
+  reads unpaid only while it is still the journal's newest. The letter
+  itself always reads.
+- **«Увесь той тиждень ›»** opens the journal narrowed to that week's
+  entries, under a chip «Тиждень з 16 листопада 2026 р.», as a pattern's days
+  do. It shows only when the week holds more than the day.
+- **An entry opened from the letter comes back to the letter**, scrolled to
+  the top and without the envelope again; the tab stays the one the letter
+  was opened from. Closing, deleting or undoing a deletion reads the day
+  again.
+- **Where the design is silent, and what was built**: a day without entries
+  in a week with some keeps only the link «Записи того тижня ›»; a week
+  without entries shows nothing under the letter. Both are for the owner to
+  confirm.
+- The cards show the day without the year, as the journal's do: the
+  letter's date above them carries it. They also show the microphone and
+  the length of a kept voice, read as the page opens.
+- Checked on the iPhone 17e with a seeded letter: a locked morning entry and
+  the open newest one, the paid line, an entry opened and closed back to
+  the letter, the locked card opening the offer, the week opening in the
+  journal under its chip, a letter opened from «Я» lighting «Я», and a day
+  without entries keeping only «Записи того тижня ›».
+- Canvas: the row «Лист: що було тоді» now says В is chosen and built.
+
 ## 3ψψψ+++++++++++++++++++++++++++++++++++++++++++++++++++. The plan at the top of Home — 2026-12-16
 
 The owner asked for a button of the current plan in Home's header, opposite

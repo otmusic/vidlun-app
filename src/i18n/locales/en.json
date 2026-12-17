@@ -546,5 +546,12 @@
   "letter.skip": "Skip",
   "letter.opensOnTitle": "Opens\n{{date}}",
   "letter.previousMonth": "Previous month",
-  "letter.nextMonth": "Next month"
+  "letter.nextMonth": "Next month",
+  "letter.thatDay": "That day in the journal",
+  "letter.thatWeek": "The whole week",
+  "letter.thatWeekOnly": "Entries from that week",
+  "letter.weekFocus": "Week of {{date}}",
+  "letter.replyTitle": "What do you say to yourself now?",
+  "letter.replyNote": "The reply will be in the journal as an ordinary entry, next to the letter.",
+  "letter.replyTo": "Reply to the letter · {{date}}"
 }

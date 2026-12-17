@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState, type Dispatch, type SetStateA
 import type { DeleteFutureLetter } from '@/application/use-cases/DeleteFutureLetter';
 import type { FindSpokenMoment } from '@/application/use-cases/FindSpokenMoment';
 import type { GetFutureLetters, LetterShelf } from '@/application/use-cases/GetFutureLetters';
+import type { GetLetterDay, LetterDay } from '@/application/use-cases/GetLetterDay';
 import type { OpenFutureLetter } from '@/application/use-cases/OpenFutureLetter';
 import type { SealFutureLetter } from '@/application/use-cases/SealFutureLetter';
 import type { TranscribeTake } from '@/application/use-cases/TranscribeTake';
@@ -51,14 +52,29 @@ export type LetterStage =
   | {
       readonly kind: 'letter';
       readonly letter: FutureLetter;
-      /** Where it was opened from, and goes back to. */
-      readonly from: 'idle' | 'settings';
+      /** Where it was opened from, and goes back to: the journal, from a reply's card (2026-12-17). */
+      readonly from: LetterFrom;
       /** The day it is opened: the envelope opens on screen first. */
       readonly firstTime: boolean;
       readonly recordingUri: string | null;
       /** Where the speech is in the voice, for the word being said to be lit; null until read. */
       readonly speech: readonly SpeechSpan[] | null;
+      /** The journal on the day it was written, shown under it; null until read. */
+      readonly day: LetterDay | null;
+      /**
+       * Its voice has played to the end, or its words have been read to the
+       * bottom: the invitation to answer it is shown (owner's pick,
+       * 2026-12-17). Kept with the stage, so a reply begun and left comes
+       * back to the letter with the invitation still there.
+       */
+      readonly heard: boolean;
     };
+
+/** Where an opened letter is read from: home, "Me", or the journal. */
+export type LetterFrom = 'idle' | 'settings' | 'history';
+
+/** An opened letter's page: what an entry opened from it goes back to. */
+export type OpenLetterStage = Extract<LetterStage, { readonly kind: 'letter' }>;
 
 export interface LetterDependencies {
   readonly recorder: IAudioRecorder;
@@ -72,6 +88,7 @@ export interface LetterDependencies {
   readonly getFutureLetters: GetFutureLetters;
   readonly openFutureLetter: OpenFutureLetter;
   readonly deleteFutureLetter: DeleteFutureLetter;
+  readonly getLetterDay: GetLetterDay;
 }
 
 /** The slice of the capture flow the letter's screens move through. */
@@ -100,14 +117,34 @@ export interface LetterFlow {
   /** The seal landed on the envelope, or the flap of an opened one lifted: felt as well as seen. */
   readonly letterSealed: () => void;
   readonly letterOpening: () => void;
-  readonly openLetter: (id: string, from: 'idle' | 'settings') => void;
+  readonly openLetter: (id: string, from: LetterFrom) => void;
   /** The letter's notification was tapped: the letter due today, opened over home. */
   readonly openDueLetter: () => void;
   readonly closeLetter: () => void;
   readonly deleteLetter: (id: string) => void;
+  /** The letter's voice ran to its end, or its words were read to the bottom. */
+  readonly letterHeard: () => void;
+  /**
+   * Reads the journal on the letter's day again, for the page on screen or
+   * held under an entry opened from it: an entry there may have just been
+   * changed or deleted.
+   */
+  readonly readLetterDay: (letter: FutureLetter) => void;
 }
 
 const SETTINGS: CaptureStage = { kind: 'settings' };
+
+/** The screen a letter goes back to. */
+function stageOf(from: LetterFrom): CaptureStage {
+  switch (from) {
+    case 'idle':
+      return { kind: 'idle' };
+    case 'settings':
+      return SETTINGS;
+    case 'history':
+      return { kind: 'history' };
+  }
+}
 
 /**
  * The letter to one's future self as a flow: the take or the text, the
@@ -233,8 +270,29 @@ export function useLetterFlow(dependencies: LetterDependencies, host: LetterHost
     [dependencies, fail, recordLetter, setMicStatus, setStage],
   );
 
+  const readLetterDay = useCallback(
+    (letter: FutureLetter) => {
+      void dependencies.getLetterDay
+        .execute(letter.writtenAt)
+        .then((day) => {
+          setStage((current) => {
+            if (current.kind === 'letter' && current.letter.id === letter.id) {
+              return { ...current, day };
+            }
+
+            return current.kind === 'detail' && current.backTo?.kind === 'letter' && current.backTo.letter.id === letter.id
+              ? { ...current, backTo: { ...current.backTo, day } }
+              : current;
+          });
+        })
+        // Without it the letter reads as it is, with nothing under it.
+        .catch(() => undefined);
+    },
+    [dependencies.getLetterDay, setStage],
+  );
+
   const openLetter = useCallback(
-    (id: string, from: 'idle' | 'settings') => {
+    (id: string, from: LetterFrom) => {
       void dependencies.openFutureLetter
         .execute(id)
         .then((opened) => {
@@ -245,8 +303,11 @@ export function useLetterFlow(dependencies: LetterDependencies, host: LetterHost
             firstTime: opened.firstTime,
             recordingUri: opened.recordingUri,
             speech: null,
+            day: null,
+            heard: false,
           });
           reloadLetters();
+          readLetterDay(opened.letter);
 
           if (opened.recordingUri === null) {
             return;
@@ -264,10 +325,10 @@ export function useLetterFlow(dependencies: LetterDependencies, host: LetterHost
             .catch(() => undefined);
         })
         .catch((error: unknown) => {
-          fail(error, from === 'idle' ? { kind: 'idle' } : SETTINGS);
+          fail(error, stageOf(from));
         });
     },
-    [dependencies.findSpokenMoment, dependencies.openFutureLetter, fail, reloadLetters, setStage],
+    [dependencies.findSpokenMoment, dependencies.openFutureLetter, fail, readLetterDay, reloadLetters, setStage],
   );
 
   return {
@@ -341,7 +402,7 @@ export function useLetterFlow(dependencies: LetterDependencies, host: LetterHost
     closeLetter: useCallback(() => {
       const current = stageNow.current;
 
-      setStage(current.kind === 'letter' && current.from === 'settings' ? SETTINGS : { kind: 'idle' });
+      setStage(current.kind === 'letter' ? stageOf(current.from) : { kind: 'idle' });
     }, [setStage]),
     deleteLetter: useCallback(
       (id: string) => {
@@ -353,7 +414,7 @@ export function useLetterFlow(dependencies: LetterDependencies, host: LetterHost
             const current = stageNow.current;
 
             if (current.kind === 'letter' && current.letter.id === id) {
-              setStage(current.from === 'settings' ? SETTINGS : { kind: 'idle' });
+              setStage(stageOf(current.from));
             }
           })
           .catch((error: unknown) => {
@@ -362,5 +423,9 @@ export function useLetterFlow(dependencies: LetterDependencies, host: LetterHost
       },
       [dependencies.deleteFutureLetter, fail, reloadLetters, setStage],
     ),
+    letterHeard: useCallback(() => {
+      setStage((current) => (current.kind === 'letter' && !current.heard ? { ...current, heard: true } : current));
+    }, [setStage]),
+    readLetterDay,
   };
 }

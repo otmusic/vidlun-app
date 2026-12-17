@@ -56,6 +56,8 @@ import { ImportJournal } from '../application/use-cases/ImportJournal';
 import { BackUpJournal } from '../application/use-cases/BackUpJournal';
 import { DeleteFutureLetter } from '../application/use-cases/DeleteFutureLetter';
 import { GetFutureLetters } from '../application/use-cases/GetFutureLetters';
+import { GetLetterDay } from '../application/use-cases/GetLetterDay';
+import { AnswerFutureLetter } from '../application/use-cases/AnswerFutureLetter';
 import { OpenFutureLetter } from '../application/use-cases/OpenFutureLetter';
 import { RenewLetterNotice } from '../application/use-cases/RenewLetterNotice';
 import { SealFutureLetter } from '../application/use-cases/SealFutureLetter';
@@ -222,6 +224,8 @@ export interface Container {
   readonly getFutureLetters: GetFutureLetters;
   readonly openFutureLetter: OpenFutureLetter;
   readonly deleteFutureLetter: DeleteFutureLetter;
+  readonly getLetterDay: GetLetterDay;
+  readonly answerFutureLetter: AnswerFutureLetter;
   /** Sets the sealed letter's morning again, for one that came back from a backup. */
   readonly renewLetterNotice: RenewLetterNotice;
   readonly restoreJournal: RestoreJournal;
@@ -497,6 +501,8 @@ export function createContainer(dependencies: ContainerDependencies): Container 
     getFutureLetters: new GetFutureLetters(letters, clock),
     openFutureLetter: new OpenFutureLetter(letters, letterVoices, clock),
     deleteFutureLetter: new DeleteFutureLetter(letters, letterVoices, letterNotice),
+    getLetterDay: new GetLetterDay(repository),
+    answerFutureLetter: new AnswerFutureLetter(letters),
     renewLetterNotice: new RenewLetterNotice(letters, letterNotice, clock),
     fileSharer: new ShareSheetFileSharer(),
     photoLibrary: new MediaLibraryPhotos(),

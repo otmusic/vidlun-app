@@ -14,6 +14,7 @@ const SEALED: FutureLetter = {
   durationMs: 48_000,
   hasRecording: true,
   openedAt: null,
+  replyIds: [],
 };
 
 describe('a letter as it is written down', () => {
@@ -30,7 +31,21 @@ describe('a letter as it is written down', () => {
     expect(fromStoredLetter(toStoredLetter(opened))).toEqual(opened);
   });
 
+  it('keeps the entries that answer it', () => {
+    const answered = { ...SEALED, openedAt: new Date('2027-12-15T08:00:00.000Z'), replyIds: ['entry-a', 'entry-b'] };
+
+    expect(fromStoredLetter(JSON.parse(JSON.stringify(toStoredLetter(answered))))).toEqual(answered);
+  });
+
+  it('reads a letter written down before replies as answered by nothing', () => {
+    const { replyIds, ...older } = toStoredLetter(SEALED);
+
+    expect(replyIds).toEqual([]);
+    expect(fromStoredLetter(older)).toEqual(SEALED);
+  });
+
   it.each([
+    ['replies that are not ids', { replyIds: ['entry-a', 3] }],
     ['an id that could name a path', { id: '../voices' }],
     ['a day that does not exist', { opensOn: '2027-06-31' }],
     ['a day in another shape', { opensOn: '15.12.2027' }],

@@ -6,6 +6,7 @@ import { entriesOpen } from '@/domain/entities/Entitlement';
 import type { Milestone } from '@/domain/entities/Milestone';
 import type { MoodEntry } from '@/domain/entities/MoodEntry';
 import type { EmotionVocabulary } from '@/domain/entities/EmotionVocabulary';
+import type { FutureLetter } from '@/domain/entities/FutureLetter';
 import { SearchQuery } from '@/domain/value-objects/SearchQuery';
 import type { Locale, Translate } from '@/i18n';
 import { countedKey } from '@/i18n/plural';
@@ -14,7 +15,7 @@ import { AppText } from '../components/AppText';
 import { TAB_BAR_ROOM } from '../components/TabBar';
 import { CountPill } from '../components/CountPill';
 import { JournalFilterSheet } from '../components/JournalFilterSheet';
-import { EntryCard } from '../components/EntryCard';
+import { EntryCard, type EntryReply } from '../components/EntryCard';
 import { EntryRow, SwipeGroup } from '../components/EntryRow';
 import { SearchField } from '../components/SearchField';
 import { Button } from '../components/Button';
@@ -34,6 +35,7 @@ import {
   type JournalFilter,
   type JournalFocus,
 } from './journalFilter';
+import { letterDay } from './letterWords';
 
 /**
  * The journal: every entry as a card, newest first.
@@ -83,11 +85,15 @@ export function HistoryScreen(props: {
   /** Every milestone; each sits as a rule between the days before and after it. */
   readonly milestones: readonly Milestone[];
   readonly onEditMilestone: (milestone: Milestone) => void;
+  /** The letter each reply answers, by the entry's id; null while the letters are read. */
+  readonly replies: ReadonlyMap<string, FutureLetter> | null;
+  /** A reply's line tapped: the letter it answers, opened over the journal (2026-12-17). */
+  readonly onOpenLetter: (id: string) => void;
 }): React.JSX.Element {
   const theme = useTheme();
   const top = useDrawnTop(70);
   const sides = useDrawnSides();
-  const { t, onOpen, onOpenSubscription, onDelete, onEditMilestone } = props;
+  const { t, onOpen, onOpenSubscription, onDelete, onEditMilestone, onOpenLetter, replies } = props;
   const [filtering, setFiltering] = useState(false);
   const entries = useMemo(() => (props.days ?? []).flatMap((day) => day.entries), [props.days]);
   const offered = useMemo(() => emotionsUsed(entries), [entries]);
@@ -120,6 +126,22 @@ export function HistoryScreen(props: {
   // Counted over the whole journal, so a filter never opens an older entry.
   const open = useMemo(() => entriesOpen(entries, props.readsAll), [entries, props.readsAll]);
   const lockedHint = t('subs.entryLocked');
+  /* A reply's way back to its letter (board LetterReplyAJournal, 2026-12-17). */
+  const replyOf = useCallback(
+    (entryId: string): EntryReply | undefined => {
+      const letter = replies?.get(entryId);
+
+      return letter === undefined
+        ? undefined
+        : {
+            label: t('letter.replyTo', { date: letterDay(letter.writtenAt, props.locale) }),
+            onOpen: () => {
+              onOpenLetter(letter.id);
+            },
+          };
+    },
+    [onOpenLetter, props.locale, replies, t],
+  );
 
   const renderRow = useCallback<ListRenderItem<Row>>(
     ({ item: row }) =>
@@ -148,6 +170,7 @@ export function HistoryScreen(props: {
             onOpen(row.entry, search === null ? undefined : props.query);
           }}
           onTopic={props.onOpenTopic}
+          reply={replyOf(row.entry.id)}
         />
       ) : (
         /* The drawing's rule with the milestone's name in it: the
@@ -176,6 +199,7 @@ export function HistoryScreen(props: {
       onDelete,
       onEditMilestone,
       onOpen,
+      replyOf,
       onOpenSubscription,
       open,
       props.locale,

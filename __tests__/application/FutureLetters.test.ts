@@ -1,3 +1,4 @@
+import { AnswerFutureLetter } from '@/application/use-cases/AnswerFutureLetter';
 import { DeleteFutureLetter } from '@/application/use-cases/DeleteFutureLetter';
 import { GetFutureLetters } from '@/application/use-cases/GetFutureLetters';
 import { OpenFutureLetter } from '@/application/use-cases/OpenFutureLetter';
@@ -44,6 +45,7 @@ function letter(overrides: Partial<FutureLetter> = {}): FutureLetter {
     durationMs: 48_000,
     hasRecording: true,
     openedAt: null,
+    replyIds: [],
     ...overrides,
   };
 }
@@ -89,6 +91,7 @@ describe('sealing a letter to one\'s future self', () => {
       durationMs: 48_000,
       hasRecording: true,
       openedAt: null,
+      replyIds: [],
     });
     expect(letters.all.get('entry-1')).toEqual(sealed);
     expect(voices.kept.get('entry-1')).toBe('file:///cache/take.wav');
@@ -173,7 +176,7 @@ describe('sealing a letter to one\'s future self', () => {
 
 describe('the letters as "Me" and home show them', () => {
   it('has nothing to show before the first letter', async () => {
-    expect(await shelf().get.execute()).toEqual({ sealed: null, due: null, opened: null });
+    expect(await shelf().get.execute()).toEqual({ sealed: null, due: null, opened: null, replies: new Map() });
   });
 
   it('tells a sealed letter from one whose day has come and the newest one opened', async () => {
@@ -187,7 +190,57 @@ describe('the letters as "Me" and home show them', () => {
       await letters.save(each);
     }
 
-    expect(await get.execute()).toEqual({ sealed, due, opened: newer });
+    expect(await get.execute()).toEqual({ sealed, due, opened: newer, replies: new Map() });
+  });
+
+  it('knows which opened letter each reply in the journal answers', async () => {
+    const { get, letters } = shelf();
+    const answered = letter({ openedAt: new Date(2026, 11, 15, 10, 0), replyIds: ['entry-a', 'entry-b'] });
+
+    await letters.save(answered);
+
+    const { replies } = await get.execute();
+
+    expect([...replies.keys()]).toEqual(['entry-a', 'entry-b']);
+    expect(replies.get('entry-b')).toEqual(answered);
+  });
+});
+
+describe('answering an opened letter', () => {
+  const OPENED = new Date(2026, 11, 15, 10, 0);
+
+  it('remembers the entry that answers it, after any earlier one', async () => {
+    const { letters } = shelf();
+    const answer = new AnswerFutureLetter(letters);
+
+    await letters.save(letter({ openedAt: OPENED, replyIds: ['entry-a'] }));
+    await answer.execute('letter-1', 'entry-b');
+
+    expect(letters.all.get('letter-1')?.replyIds).toEqual(['entry-a', 'entry-b']);
+  });
+
+  it('remembers the same entry once', async () => {
+    const { letters } = shelf();
+    const answer = new AnswerFutureLetter(letters);
+
+    await letters.save(letter({ openedAt: OPENED }));
+    await answer.execute('letter-1', 'entry-a');
+    await answer.execute('letter-1', 'entry-a');
+
+    expect(letters.all.get('letter-1')?.replyIds).toEqual(['entry-a']);
+  });
+
+  it('does nothing for a letter deleted meanwhile, or one still sealed', async () => {
+    const { letters } = shelf();
+    const answer = new AnswerFutureLetter(letters);
+
+    await letters.save(letter({ id: 'sealed', opensOn: new Date(2027, 5, 15) }));
+
+    await expect(answer.execute('gone', 'entry-a')).resolves.toBeUndefined();
+    await answer.execute('sealed', 'entry-a');
+
+    expect(letters.all.get('sealed')?.replyIds).toEqual([]);
+    expect(letters.all.has('gone')).toBe(false);
   });
 });
 

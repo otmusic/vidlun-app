@@ -2,13 +2,18 @@ import { useEffect, useRef, useState } from 'react';
 import { Alert, Animated, Easing, Pressable, ScrollView, View, type LayoutRectangle } from 'react-native';
 
 import { shareAt } from '@/application/use-cases/FindSpokenMoment';
+import type { LetterDay } from '@/application/use-cases/GetLetterDay';
+import type { EmotionVocabulary } from '@/domain/entities/EmotionVocabulary';
 import type { FutureLetter } from '@/domain/entities/FutureLetter';
+import type { MoodEntry } from '@/domain/entities/MoodEntry';
 import type { SpeechSpan } from '@/domain/ports/ISpeechTimeline';
 import type { Locale, Translate } from '@/i18n';
 
 import { AppText } from '../components/AppText';
 import { BackButton } from '../components/BackButton';
 import { TapTarget } from '../components/Button';
+import { EntryCard } from '../components/EntryCard';
+import { EntryRow, SwipeGroup } from '../components/EntryRow';
 import {
   during,
   Envelope,
@@ -19,10 +24,13 @@ import {
   useEnvelopeColours,
 } from '../components/Envelope';
 import { Icon, ICON_SIZE } from '../components/Icon';
+import { lockLabel } from '../components/LockGlass';
 import { Playback } from '../components/Playback';
 import { TAB_BAR_ROOM } from '../components/TabBar';
+import { WayTile } from '../components/WayTile';
 import { useDrawnSides } from '../hooks/useDrawnSides';
 import { useDrawnTop } from '../hooks/useDrawnTop';
+import { useLargeText } from '../hooks/useLargeText';
 import { useTheme } from '../theme/ThemeProvider';
 import { fonts } from '../theme/tokens';
 import { Transcript } from './EntryDetailScreen';
@@ -52,7 +60,13 @@ const SHELL_DROP = 36;
  * was written, its voice with the words under it lit as they are said, and
  * the day it was opened. The first time, on its day, the envelope is opened
  * on screen before the page; a tap goes straight to the page, and Reduce
- * Motion shows the page alone.
+ * Motion shows the page alone. Under it, the journal on the day it was
+ * written (owner's pick, 2026-12-16).
+ *
+ * Once its voice has played to the end, or a typed letter has been read to
+ * its bottom, a card asks what to say to oneself now, by voice or as text
+ * (owner's pick, 2026-12-17, canvas board LetterReplyB). It sits between
+ * the letter and its day, where the drawing has it.
  */
 export function LetterScreen(props: {
   readonly letter: FutureLetter;
@@ -67,6 +81,23 @@ export function LetterScreen(props: {
   readonly onOpening: () => void;
   readonly onDelete: (id: string) => void;
   readonly onBack: () => void;
+  /** The journal on the day it was written; null while it is read. */
+  readonly day: LetterDay | null;
+  /** Whether every entry reads; null while the store has not answered, and nothing of the day shows. */
+  readonly readsAll: boolean | null;
+  readonly vocabulary: EmotionVocabulary;
+  /** Which entries keep their audio and how long it runs; null while unknown. */
+  readonly recorded: ReadonlyMap<string, number | null> | null;
+  readonly onOpenEntry: (entry: MoodEntry) => void;
+  /** The journal narrowed to that week's entries, under a chip naming it. */
+  readonly onOpenWeek: (label: string, entryIds: readonly string[]) => void;
+  readonly onOpenSubscription: () => void;
+  readonly onDeleteEntry: (id: string) => void;
+  /** Heard to the end or read to the bottom: the invitation to answer is shown. */
+  readonly heard: boolean;
+  readonly onHeard: () => void;
+  /** "By voice" or "As text" in the invitation: an ordinary entry, tied to the letter. */
+  readonly onReply: (by: 'voice' | 'text') => void;
 }): React.JSX.Element {
   const theme = useTheme();
   const top = useDrawnTop(70);
@@ -79,6 +110,41 @@ export function LetterScreen(props: {
   const [envelopeAt, setEnvelopeAt] = useState<LayoutRectangle | null>(null);
   const [card, setCard] = useState<LayoutRectangle | null>(null);
   const colours = useEnvelopeColours();
+  /* Where a typed letter's bottom edge is, against how far the page is scrolled. */
+  const letterBottom = useRef<number | null>(null);
+  const scrolled = useRef(0);
+  const viewport = useRef(0);
+  const replyIn = useRef(new Animated.Value(props.heard ? 1 : 0)).current;
+  const { heard, onHeard } = props;
+  const typed = props.recordingUri === null;
+
+  /*
+   * A typed letter is read once its last line is on screen, above the tab
+   * bar: at once for a short one, as soon as the envelope is out of the way.
+   */
+  const checkRead = (): void => {
+    if (heard || !typed || opening || letterBottom.current === null || viewport.current === 0) {
+      return;
+    }
+
+    if (scrolled.current + viewport.current - TAB_BAR_ROOM >= letterBottom.current) {
+      onHeard();
+    }
+  };
+
+  useEffect(checkRead, [opening]);
+
+  /* The card fades in where it appears; nothing slides (§7.5). */
+  useEffect(() => {
+    if (heard) {
+      Animated.timing(replyIn, {
+        toValue: 1,
+        duration: theme.reduceMotion ? 0 : 320,
+        easing: Easing.bezier(0.2, 0.9, 0.3, 1),
+        useNativeDriver: true,
+      }).start();
+    }
+  }, [heard, replyIn, theme.reduceMotion]);
 
   useEffect(() => {
     if (!opening) {
@@ -150,6 +216,15 @@ export function LetterScreen(props: {
         <ScrollView
           style={{ flex: 1 }}
           contentContainerStyle={{ paddingTop: top, ...sides, paddingBottom: TAB_BAR_ROOM, gap: 14 }}
+          onLayout={(event) => {
+            viewport.current = event.nativeEvent.layout.height;
+            checkRead();
+          }}
+          onScroll={(event) => {
+            scrolled.current = event.nativeEvent.contentOffset.y;
+            checkRead();
+          }}
+          scrollEventThrottle={100}
         >
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
             <BackButton t={t} onPress={props.onBack} />
@@ -166,7 +241,17 @@ export function LetterScreen(props: {
           <AppText variant="display" style={{ marginBottom: 6 }}>
             {letterDay(letter.writtenAt, props.locale)}
           </AppText>
-          <View ref={cardRef} onLayout={measureCard} collapsable={false}>
+          <View
+            ref={cardRef}
+            onLayout={(event) => {
+              const { y, height } = event.nativeEvent.layout;
+
+              letterBottom.current = y + height;
+              measureCard();
+              checkRead();
+            }}
+            collapsable={false}
+          >
             {props.recordingUri === null ? (
               <View
                 style={{
@@ -185,6 +270,7 @@ export function LetterScreen(props: {
                 uri={props.recordingUri}
                 t={t}
                 tint={theme.palette.ink}
+                onEnded={onHeard}
                 footer={
                   letter.text.length === 0
                     ? undefined
@@ -208,6 +294,26 @@ export function LetterScreen(props: {
           <AppText variant="secondary" color="inkFaint" style={{ fontSize: 13, lineHeight: 19 }}>
             {t('letter.openedOn', { date: letterDay(openedOn, props.locale) })}
           </AppText>
+          {!heard ? null : (
+            <Animated.View style={{ opacity: replyIn }}>
+              <ReplyCard t={t} onReply={props.onReply} />
+            </Animated.View>
+          )}
+          {props.day === null || props.readsAll === null ? null : (
+            <ThatDay
+              day={props.day}
+              readsAll={props.readsAll}
+              vocabulary={props.vocabulary}
+              recorded={props.recorded}
+              locale={props.locale}
+              today={props.today}
+              t={t}
+              onOpenEntry={props.onOpenEntry}
+              onOpenWeek={props.onOpenWeek}
+              onOpenSubscription={props.onOpenSubscription}
+              onDeleteEntry={props.onDeleteEntry}
+            />
+          )}
         </ScrollView>
       </Animated.View>
 
@@ -280,6 +386,175 @@ export function LetterScreen(props: {
         </Pressable>
       )}
     </View>
+  );
+}
+
+/**
+ * "What do you say to yourself now?" with the two ways to say it, as in "How
+ * do you want to write it?" but smaller, and a line saying where the answer
+ * goes (owner's words, 2026-12-17).
+ */
+function ReplyCard(props: {
+  readonly t: Translate;
+  readonly onReply: (by: 'voice' | 'text') => void;
+}): React.JSX.Element {
+  const theme = useTheme();
+  const large = useLargeText();
+  const { t } = props;
+
+  return (
+    <View
+      style={{
+        borderWidth: 1,
+        borderColor: theme.palette.line,
+        borderRadius: theme.radii.card,
+        backgroundColor: theme.palette.paper,
+        paddingTop: 18,
+        paddingHorizontal: 20,
+        paddingBottom: 20,
+        gap: 14,
+      }}
+    >
+      <View accessibilityRole="header">
+        <AppText variant="display" style={{ fontSize: 18, lineHeight: 23, letterSpacing: -0.3 }}>
+          {t('letter.replyTitle')}
+        </AppText>
+      </View>
+      <View style={{ flexDirection: large ? 'column' : 'row', gap: 12 }}>
+        <WayTile
+          compact
+          icon="mic"
+          solid
+          label={t('letter.byVoice')}
+          onPress={() => {
+            props.onReply('voice');
+          }}
+        />
+        <WayTile
+          compact
+          icon="edit-3"
+          solid={false}
+          label={t('letter.byText')}
+          onPress={() => {
+            props.onReply('text');
+          }}
+        />
+      </View>
+      <AppText variant="secondary" color="inkSoft" style={{ fontSize: 14, lineHeight: 21 }}>
+        {t('letter.replyNote')}
+      </AppText>
+    </View>
+  );
+}
+
+/**
+ * The journal on the day the letter was written (owner's pick, 2026-12-16,
+ * canvas board LetterThenC): that day's entries as the journal's own cards,
+ * the morning's first, and the rest of the week a tap away. The letter is
+ * read by nothing, so what that time was like comes from the entries around
+ * it. Without the subscription the cards are locked as in the journal
+ * (board LetterThenCFree), while the letter itself always reads.
+ *
+ * A day without entries in a week with some is not drawn: it keeps only the
+ * way to the week. A week without entries shows nothing at all.
+ */
+function ThatDay(props: {
+  readonly day: LetterDay;
+  readonly readsAll: boolean;
+  readonly vocabulary: EmotionVocabulary;
+  readonly recorded: ReadonlyMap<string, number | null> | null;
+  readonly locale: Locale;
+  readonly today: Date;
+  readonly t: Translate;
+  readonly onOpenEntry: (entry: MoodEntry) => void;
+  readonly onOpenWeek: (label: string, entryIds: readonly string[]) => void;
+  readonly onOpenSubscription: () => void;
+  readonly onDeleteEntry: (id: string) => void;
+}): React.JSX.Element | null {
+  const { day, t } = props;
+
+  if (day.weekEntryIds.length === 0) {
+    return null;
+  }
+
+  const locked = (id: string): boolean => !props.readsAll && !day.openUnpaid.has(id);
+  const anyLocked = day.entries.some((entry) => locked(entry.id));
+  const weekLink =
+    day.weekEntryIds.length > day.entries.length ? (
+      <Pressable
+        accessibilityRole="button"
+        onPress={() => {
+          props.onOpenWeek(
+            t('letter.weekFocus', {
+              date: day.weekStart.toLocaleDateString(props.locale, { day: 'numeric', month: 'long', year: 'numeric' }),
+            }),
+            day.weekEntryIds,
+          );
+        }}
+        style={({ pressed }) => ({ alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}
+      >
+        <AppText variant="label">{`${t(day.entries.length === 0 ? 'letter.thatWeekOnly' : 'letter.thatWeek')} ›`}</AppText>
+      </Pressable>
+    ) : null;
+
+  if (day.entries.length === 0) {
+    return weekLink;
+  }
+
+  return (
+    // One swiped-open locked card at a time, as in the journal.
+    <SwipeGroup>
+      <View style={{ gap: 12, marginTop: 10 }}>
+        <View accessibilityRole="header">
+          <AppText variant="display" style={{ fontSize: 18, lineHeight: 23, letterSpacing: -0.3 }}>
+            {t('letter.thatDay')}
+          </AppText>
+        </View>
+        {day.entries.map((entry) =>
+          locked(entry.id) ? (
+            <EntryRow
+              key={entry.id}
+              entry={entry}
+              vocabulary={props.vocabulary}
+              locale={props.locale}
+              today={props.today}
+              t={t}
+              onOpen={props.onOpenSubscription}
+              onDelete={props.onDeleteEntry}
+              lockedHint={t('subs.entryLocked')}
+            />
+          ) : (
+            <EntryCard
+              key={entry.id}
+              entry={entry}
+              vocabulary={props.vocabulary}
+              locale={props.locale}
+              today={props.today}
+              t={t}
+              hasAudio={props.recorded?.has(entry.id)}
+              audioMs={props.recorded?.get(entry.id)}
+              onOpen={() => {
+                props.onOpenEntry(entry);
+              }}
+            />
+          ),
+        )}
+        {anyLocked ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={lockLabel(t)}
+            onPress={props.onOpenSubscription}
+            style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44 }}
+          >
+            <Icon name="lock" size={16} color="inkFaint" />
+            <AppText variant="secondary" color="inkFaint" style={{ flexShrink: 1 }}>
+              {t('subs.lockedLine')}
+            </AppText>
+          </Pressable>
+        ) : null}
+        {weekLink}
+      </View>
+    </SwipeGroup>
   );
 }
 

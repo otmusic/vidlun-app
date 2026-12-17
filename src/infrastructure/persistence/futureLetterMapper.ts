@@ -16,6 +16,8 @@ export interface StoredLetter {
   readonly durationMs: number | null;
   readonly hasRecording: boolean;
   readonly openedAt: string | null;
+  /** Absent in a letter written down before replies (2026-12-17). */
+  readonly replyIds?: readonly string[];
 }
 
 export function toStoredLetter(letter: FutureLetter): StoredLetter {
@@ -28,6 +30,7 @@ export function toStoredLetter(letter: FutureLetter): StoredLetter {
     durationMs: letter.durationMs,
     hasRecording: letter.hasRecording,
     openedAt: letter.openedAt?.toISOString() ?? null,
+    replyIds: letter.replyIds,
   };
 }
 
@@ -44,6 +47,7 @@ export function fromStoredLetter(value: unknown): FutureLetter | null {
   const writtenAt = momentOf(raw.writtenAt);
   const opensOn = dayOf(raw.opensOn);
   const openedAt = raw.openedAt === null ? null : momentOf(raw.openedAt);
+  const replyIds = repliesOf(raw.replyIds);
 
   if (
     typeof raw.id !== 'string' ||
@@ -54,7 +58,8 @@ export function fromStoredLetter(value: unknown): FutureLetter | null {
     typeof raw.text !== 'string' ||
     (raw.durationMs !== null && typeof raw.durationMs !== 'number') ||
     typeof raw.hasRecording !== 'boolean' ||
-    (raw.openedAt !== null && openedAt === null)
+    (raw.openedAt !== null && openedAt === null) ||
+    replyIds === null
   ) {
     return null;
   }
@@ -68,7 +73,17 @@ export function fromStoredLetter(value: unknown): FutureLetter | null {
     durationMs: raw.durationMs,
     hasRecording: raw.hasRecording,
     openedAt,
+    replyIds,
   };
+}
+
+/** The replies' ids; none for a letter written down before them, null for anything else. */
+function repliesOf(value: unknown): readonly string[] | null {
+  if (value === undefined) {
+    return [];
+  }
+
+  return Array.isArray(value) && value.every((id) => typeof id === 'string') ? value : null;
 }
 
 function momentOf(value: unknown): Date | null {

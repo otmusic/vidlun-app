@@ -10,6 +10,8 @@ export interface LetterShelf {
   readonly due: FutureLetter | null;
   /** The newest letter opened, for the way back to it. */
   readonly opened: FutureLetter | null;
+  /** The opened letter each reply in the journal answers, by the entry's id (2026-12-17). */
+  readonly replies: ReadonlyMap<string, FutureLetter>;
 }
 
 /**
@@ -37,6 +39,7 @@ export class GetFutureLetters {
       sealed: inState('sealed').sort(byOpening)[0] ?? null,
       due: inState('due').sort(byOpening)[0] ?? null,
       opened: opened[0] ?? null,
+      replies: new Map(opened.flatMap((letter) => letter.replyIds.map((id) => [id, letter] as const))),
     };
   }
 }

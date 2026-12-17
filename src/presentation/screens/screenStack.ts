@@ -29,7 +29,9 @@ export function screenKeyOf(stage: CaptureStage): string {
 /** The screen a stage's back button and swipe go to; null where they go nowhere, or somewhere not kept. */
 export function backKeyOf(stage: CaptureStage): string | null {
   switch (stage.kind) {
+    // A reply goes back to its letter (2026-12-17), which is never kept under it.
     case 'writing':
+      return stage.reply === undefined ? 'idle' : 'letter';
     case 'subscription':
       return 'idle';
     case 'month':

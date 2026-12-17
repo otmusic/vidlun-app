@@ -73,6 +73,7 @@ export class SealFutureLetter {
       durationMs: draft.durationMs,
       hasRecording,
       openedAt: null,
+      replyIds: [],
     };
 
     await this.letters.save(letter);

@@ -21,6 +21,12 @@ export interface FutureLetter {
    */
   readonly hasRecording: boolean;
   readonly openedAt: Date | null;
+  /**
+   * The journal entries said or written in answer to it once it was opened
+   * (owner's pick, 2026-12-17), oldest first. Each is an ordinary entry; the
+   * letter only remembers which, for the journal's way back to it.
+   */
+  readonly replyIds: readonly string[];
 }
 
 /**

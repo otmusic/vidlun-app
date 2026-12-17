@@ -46,6 +46,7 @@ describe("the words around a letter to one's future self", () => {
       durationMs: 48_000,
       hasRecording: true,
       openedAt: null,
+      replyIds: [],
     } as const;
 
     expect(letterMeta(written, TODAY, 'en', en)).toBe('Written a year ago · 0:48');

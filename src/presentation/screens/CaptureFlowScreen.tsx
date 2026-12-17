@@ -325,6 +325,7 @@ function Layer(props: {
 function swipeBackFor(flow: CaptureFlow): (() => void) | null {
   switch (flow.stage.kind) {
     case 'writing':
+      return flow.leaveWriting;
     case 'subscription':
       return flow.backHome;
     // The card's later steps go back a step; its first has nowhere to go but the bin.
@@ -438,11 +439,16 @@ function Stage(
       // A minute free, five paid. The cap is a product decision, not audio's.
       const paid = entitlement !== 'none';
 
+      const reply = flow.stage.reply;
+
       return (
         <RecordingScreen
           t={t}
           locale={props.locale}
           about={flow.stage.about}
+          // A reply names the letter it answers, and asks what to say now (board LetterReplyARecording).
+          pill={reply === undefined ? undefined : t('letter.replyTo', { date: letterDayOf(reply.letter.writtenAt, props.locale) })}
+          hint={reply === undefined ? undefined : t('letter.replyTitle')}
           limitSeconds={paid ? 300 : 60}
           showsLimit={!paid}
           onStop={flow.stopRecording}
@@ -483,7 +489,7 @@ function Stage(
           t={t}
           locale={props.locale}
           about={null}
-          letter={{
+          heading={{
             kicker: t('letter.opensOn', { date: letterDayOf(flow.stage.choice.opensOn, props.locale) }),
             title: t(letterQuestionKey(flow.stage.choice.delay)),
             send: t('letter.seal'),
@@ -521,22 +527,48 @@ function Stage(
           onOpening={flow.letterOpening}
           onDelete={flow.deleteLetter}
           onBack={flow.closeLetter}
+          day={flow.stage.day}
+          readsAll={readsAll}
+          vocabulary={props.vocabulary}
+          recorded={flow.recorded}
+          onOpenEntry={flow.openEntry}
+          onOpenWeek={(label, entryIds) => {
+            flow.openJournalFocus({ label, entryIds });
+          }}
+          onOpenSubscription={flow.openSubscription}
+          onDeleteEntry={flow.deleteEntry}
+          heard={flow.stage.heard}
+          onHeard={flow.letterHeard}
+          onReply={flow.replyToLetter}
         />
       );
 
-    case 'writing':
+    case 'writing': {
+      const reply = flow.stage.reply;
+
       return (
         <TextEntryScreen
           t={t}
           locale={props.locale}
           about={flow.stage.about}
+          heading={
+            reply === undefined
+              ? undefined
+              : {
+                  kicker: t('letter.replyTo', { date: letterDayOf(reply.letter.writtenAt, props.locale) }),
+                  title: t('letter.replyTitle'),
+                  send: t('text.send'),
+                }
+          }
           onSubmit={flow.submitText}
           // The mic is yesterday's only (owner's word, 2026-12-16): someone who
-          // tapped "Write instead" on Home has already chosen not to speak.
+          // tapped "Write instead" on Home, or "As text" under a letter, has
+          // already chosen not to speak.
           onRecord={flow.micStatus === 'denied' || flow.stage.about === null ? null : flow.recordInstead}
-          onBack={flow.backHome}
+          onBack={flow.leaveWriting}
         />
       );
+    }
 
     case 'processing':
     case 'saving':
@@ -859,6 +891,10 @@ function Stage(
           onRecord={flow.startRecording}
           milestones={flow.milestones}
           onEditMilestone={flow.openMilestone}
+          replies={flow.letters?.replies ?? null}
+          onOpenLetter={(id) => {
+            flow.openLetter(id, 'history');
+          }}
         />
       );
 

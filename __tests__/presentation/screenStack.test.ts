@@ -83,11 +83,19 @@ describe('the screens kept under the one on top', () => {
       durationMs: null,
       hasRecording: false,
       openedAt: new Date(2026, 11, 15, 10, 0),
+      replyIds: [],
     } as const;
-    const opened = { kind: 'letter', letter, firstTime: false, recordingUri: null, speech: null } as const;
+    const opened = { kind: 'letter', letter, firstTime: false, recordingUri: null, speech: null, day: null, heard: true } as const;
 
     expect(keys(nextStack([HOME], { ...opened, from: 'idle' }))).toEqual(['idle', 'letter']);
     expect(keys(nextStack([{ kind: 'settings' }], { ...opened, from: 'settings' }))).toEqual(['letter']);
+    // From a reply's card in the journal, the journal stays under it as it was left.
+    expect(keys(nextStack([HISTORY], { ...opened, from: 'history' }))).toEqual(['history', 'letter']);
+    // A reply begun from it does not keep the letter under the take: its voice would go on.
+    const reply = { ...opened, from: 'idle' } as const;
+
+    expect(keys(nextStack([HOME, reply], { kind: 'recording', about: null, reply }))).toEqual(['recording']);
+    expect(keys(nextStack([HOME, reply], { kind: 'writing', about: null, reply }))).toEqual(['writing']);
   });
 
   it('starts again when a screen is opened that does not go back to the top one', () => {

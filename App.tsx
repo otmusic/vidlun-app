@@ -306,6 +306,8 @@ function Vidlun(props: {
       getFutureLetters: container.getFutureLetters,
       openFutureLetter: container.openFutureLetter,
       deleteFutureLetter: container.deleteFutureLetter,
+      getLetterDay: container.getLetterDay,
+      answerFutureLetter: container.answerFutureLetter,
     }),
     [affirmationFrequency, affirmationKeys, container, props.settings.keepRecordings, readStatus, readsAll, recorder],
   );

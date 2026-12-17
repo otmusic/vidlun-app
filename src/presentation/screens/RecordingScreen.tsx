@@ -136,11 +136,12 @@ export function RecordingScreen(props: {
   /** The day the take is for when it is not today: a missed yesterday. */
   readonly about: Date | null;
   /**
-   * The line in the pill under the clock, when the take is not an entry: a
-   * letter's "Opens 15 December 2027". Takes the place of the day's name.
+   * The line in the pill under the clock, in place of the day's name: a
+   * letter's "Opens 15 December 2027", or a reply's "Reply to the letter ·
+   * 15 December 2026" (2026-12-17).
    */
   readonly pill?: string;
-  /** The line under the bars in place of "take your time": a letter's question. */
+  /** The line under the bars in place of "take your time": a letter's question, or a reply's. */
   readonly hint?: string;
   /** Seconds, after which the take stops itself. The paid minute count is longer. */
   readonly limitSeconds: number;

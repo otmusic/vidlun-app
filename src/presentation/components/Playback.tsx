@@ -64,6 +64,8 @@ export function Playback(props: {
    * on home went on under the entry opened from it).
    */
   readonly covered?: boolean;
+  /** The voice played on to its end: an opened letter then asks what to say to oneself now (2026-12-17). */
+  readonly onEnded?: () => void;
 }): React.JSX.Element {
   const theme = useTheme();
   const inline = props.variant === 'inline';
@@ -104,6 +106,14 @@ export function Playback(props: {
   if (status.playing) {
     heard.current = true;
   }
+
+  const { onEnded } = props;
+
+  useEffect(() => {
+    if (status.didJustFinish && heard.current) {
+      onEnded?.();
+    }
+  }, [onEnded, status.didJustFinish]);
 
   const toggle = (): void => {
     if (status.playing) {

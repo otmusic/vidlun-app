@@ -546,5 +546,12 @@
   "letter.skip": "Пропустити",
   "letter.opensOnTitle": "Відкриється\n{{date}}",
   "letter.previousMonth": "Попередній місяць",
-  "letter.nextMonth": "Наступний місяць"
+  "letter.nextMonth": "Наступний місяць",
+  "letter.thatDay": "Того дня у щоденнику",
+  "letter.thatWeek": "Увесь той тиждень",
+  "letter.thatWeekOnly": "Записи того тижня",
+  "letter.weekFocus": "Тиждень з {{date}}",
+  "letter.replyTitle": "Що скажеш собі тепер?",
+  "letter.replyNote": "Відповідь буде в щоденнику звичайним записом, поруч із листом.",
+  "letter.replyTo": "Відповідь на лист · {{date}}"
 }

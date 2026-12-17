@@ -29,11 +29,11 @@ export function TextEntryScreen(props: {
   readonly onRecord: (() => void) | null;
   readonly onBack: () => void;
   /**
-   * For a text that is not an entry — a letter to one's future self: the
-   * line over the title in place of the day, the title (its question), and
-   * the button's word.
+   * For a letter to one's future self, or a reply to one opened (2026-12-17):
+   * the line over the title in place of the day, the title (its question),
+   * and the button's word.
    */
-  readonly letter?: { readonly kicker: string; readonly title: string; readonly send: string };
+  readonly heading?: { readonly kicker: string; readonly title: string; readonly send: string };
 }): React.JSX.Element {
   const theme = useTheme();
   const [text, setText] = useState('');
@@ -53,13 +53,13 @@ export function TextEntryScreen(props: {
       >
         {/* The way out is the arrow, top left, not a "cancel" under the button (owner's word, 2026-10-01). */}
         <BackButton t={props.t} onPress={props.onBack} />
-        {props.about === null && props.letter === undefined ? null : (
+        {props.about === null && props.heading === undefined ? null : (
           <AppText variant="caption" color="inkSoft">
-            {props.letter?.kicker ?? (props.about === null ? '' : fullDayOf(props.about, props.locale))}
+            {props.heading?.kicker ?? (props.about === null ? '' : fullDayOf(props.about, props.locale))}
           </AppText>
         )}
         <AppText variant="display">
-          {props.letter?.title ?? props.t(props.about === null ? 'text.title' : 'text.titleYesterday')}
+          {props.heading?.title ?? props.t(props.about === null ? 'text.title' : 'text.titleYesterday')}
         </AppText>
         {/*
          * The field grows with the text only as far as the room left above
@@ -133,7 +133,7 @@ export function TextEntryScreen(props: {
             </Pressable>
           ) : null}
           <Button
-            label={props.letter?.send ?? props.t('text.send')}
+            label={props.heading?.send ?? props.t('text.send')}
             onPress={() => {
               props.onSubmit(text);
             }}
