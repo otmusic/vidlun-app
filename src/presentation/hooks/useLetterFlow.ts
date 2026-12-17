@@ -114,7 +114,7 @@ export interface LetterFlow {
   readonly leaveLetter: () => void;
   /** "Home" under the sealed envelope. */
   readonly leaveSealedLetter: () => void;
-  /** The seal landed on the envelope, or the flap of an opened one lifted: felt as well as seen. */
+  /** The wax seal pressed onto the envelope, or an opened one's seal breaking: felt as well as seen. */
   readonly letterSealed: () => void;
   readonly letterOpening: () => void;
   readonly openLetter: (id: string, from: LetterFrom) => void;

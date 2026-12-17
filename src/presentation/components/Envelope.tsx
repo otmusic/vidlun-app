@@ -1,8 +1,8 @@
 import { Animated, Easing, View, type StyleProp, type ViewStyle } from 'react-native';
-import { Path, Svg } from 'react-native-svg';
+import { Circle, Path, Svg } from 'react-native-svg';
 
 import { mix } from './colourMix';
-import { WaveMark } from './WaveMark';
+import { WaveMark, waveMarkHeight } from './WaveMark';
 import { useTheme } from '../theme/ThemeProvider';
 
 /** The envelope as drawn on the canvas boards LetterCloseAnim and LetterOpenAnim (2026-12-15). */
@@ -13,12 +13,12 @@ export const ENVELOPE_HEIGHT = 150;
 export const SHEET = { left: 18, top: 8, width: 184, height: 136 } as const;
 
 const FLAP_HEIGHT = 106;
-const SEAL_SIZE = 38;
-const SEAL_TOP = 81;
+/** The wax seal, a little wider than the round seal it replaced (owner's word, 2026-12-17). */
+export const SEAL_SIZE = 46;
+/** Its centre sits on the flap's point. */
+const SEAL_TOP = 77;
 const PERSPECTIVE = 700;
 
-/** The house curve (§7.5), for the seal landing. */
-export const SPRING_EASING = Easing.bezier(0.2, 0.9, 0.3, 1.2);
 export const MOVE_EASING = Easing.bezier(0.4, 0, 0.2, 1);
 
 /** The sheet's own few bars: a shape of a voice, not this letter's. */
@@ -56,13 +56,28 @@ export interface EnvelopeColours {
   readonly sheet: string;
   readonly line: string;
   readonly ink: string;
-  readonly seal: string;
-  readonly onSeal: string;
+  readonly wax: WaxColours;
 }
+
+/** Sealing wax: the seal's body, the pressed face, and the light catching its rim and mark. */
+export interface WaxColours {
+  readonly body: string;
+  readonly face: string;
+  readonly shine: string;
+}
+
+/*
+ * Sealing wax, the one red of the envelope (owner's word, 2026-12-17: a seal
+ * as in the old days). Deeper and browner than the danger red, so it reads
+ * as wax and never as a warning, and a touch lighter at night, as every hue
+ * on the dark ground is.
+ */
+const WAX_LIGHT: WaxColours = { body: '#A3302A', face: '#86241F', shine: '#D46A5C' };
+const WAX_DARK: WaxColours = { body: '#B13A31', face: '#8F2A24', shine: '#E07B6D' };
 
 /** The envelope's paper in either theme: the page's own colours, a little apart from each other. */
 export function useEnvelopeColours(): EnvelopeColours {
-  const { palette } = useTheme();
+  const { palette, isDark } = useTheme();
 
   return {
     back: mix(palette.canvas, palette.line, 0.4),
@@ -71,8 +86,7 @@ export function useEnvelopeColours(): EnvelopeColours {
     sheet: palette.paper,
     line: palette.line,
     ink: palette.ink,
-    seal: palette.solid,
-    onSeal: palette.onSolid,
+    wax: isDark ? WAX_DARK : WAX_LIGHT,
   };
 }
 
@@ -86,7 +100,13 @@ export interface EnvelopeLayers {
   /** The same flap over the pocket: closed, or closing. */
   readonly flapFront: FlapLayer;
   readonly sheet: Animated.WithAnimatedValue<StyleProp<ViewStyle>>;
-  readonly seal: Animated.WithAnimatedValue<StyleProp<ViewStyle>>;
+  /** The seal as a whole: stamped on as the envelope closes. */
+  readonly seal?: Animated.WithAnimatedValue<StyleProp<ViewStyle>>;
+  /** Its two halves, each on its own: broken apart as the envelope opens. */
+  readonly sealHalves?: {
+    readonly left: Animated.WithAnimatedValue<StyleProp<ViewStyle>>;
+    readonly right: Animated.WithAnimatedValue<StyleProp<ViewStyle>>;
+  };
   /** The envelope itself, without the letter: it leaves when the letter has come out. */
   readonly shell?: Animated.WithAnimatedValue<StyleProp<ViewStyle>>;
 }
@@ -140,20 +160,81 @@ export function Envelope(props: {
             top: SEAL_TOP,
             width: SEAL_SIZE,
             height: SEAL_SIZE,
-            borderRadius: SEAL_SIZE / 2,
-            backgroundColor: colours.seal,
-            alignItems: 'center',
-            justifyContent: 'center',
             shadowColor: '#16181D',
-            shadowOpacity: 0.22,
-            shadowRadius: 5,
-            shadowOffset: { width: 0, height: 4 },
+            shadowOpacity: 0.24,
+            shadowRadius: 4,
+            shadowOffset: { width: 0, height: 3 },
           },
           layers.seal,
         ]}
       >
-        <WaveMark width={22} color={colours.onSeal} />
+        <Animated.View
+          style={[{ position: 'absolute', top: 0, left: 0, width: SEAL_SIZE / 2, height: SEAL_SIZE, overflow: 'hidden' }, layers.sealHalves?.left]}
+        >
+          <WaxSeal wax={colours.wax} />
+        </Animated.View>
+        <Animated.View
+          style={[
+            { position: 'absolute', top: 0, left: SEAL_SIZE / 2, width: SEAL_SIZE / 2, height: SEAL_SIZE, overflow: 'hidden' },
+            layers.sealHalves?.right,
+          ]}
+        >
+          <View style={{ marginLeft: -SEAL_SIZE / 2 }}>
+            <WaxSeal wax={colours.wax} />
+          </View>
+        </Animated.View>
       </Animated.View>
+    </View>
+  );
+}
+
+/** The wax's edge: a circle that ran a little as it was poured, the same on every envelope. */
+const WAX_EDGE = ((): string => {
+  const centre = SEAL_SIZE / 2;
+  const points = Array.from({ length: 72 }, (_, at) => {
+    const angle = (at / 72) * Math.PI * 2;
+    const radius = 20.6 + 1.2 * Math.sin(7 * angle + 0.6) + 0.6 * Math.sin(11 * angle + 1.9);
+
+    return `${(centre + radius * Math.cos(angle)).toFixed(2)} ${(centre + radius * Math.sin(angle)).toFixed(2)}`;
+  });
+
+  return `M${points.join(' L')} Z`;
+})();
+
+/**
+ * A seal pressed into sealing wax: the poured edge, the round face the
+ * stamp left, and the mark raised in it. Drawn whole; the envelope shows it
+ * whole or in two halves.
+ */
+function WaxSeal(props: { readonly wax: WaxColours }): React.JSX.Element {
+  const { wax } = props;
+  const centre = SEAL_SIZE / 2;
+  const mark = 22;
+
+  return (
+    <View style={{ width: SEAL_SIZE, height: SEAL_SIZE }}>
+      <Svg width={SEAL_SIZE} height={SEAL_SIZE} viewBox={`0 0 ${String(SEAL_SIZE)} ${String(SEAL_SIZE)}`}>
+        <Path d={WAX_EDGE} fill={wax.body} />
+        <Path
+          d={`M${String(centre - 17)} ${String(centre - 8)} A 18.5 18.5 0 0 1 ${String(centre - 4)} ${String(centre - 18)}`}
+          fill="none"
+          stroke={wax.shine}
+          strokeOpacity={0.55}
+          strokeWidth={1.6}
+          strokeLinecap="round"
+        />
+        <Circle cx={centre} cy={centre} r={14.5} fill={wax.face} />
+        <Circle cx={centre} cy={centre} r={14.5} fill="none" stroke={wax.shine} strokeOpacity={0.45} strokeWidth={1.1} />
+      </Svg>
+      <View
+        style={{
+          position: 'absolute',
+          top: centre - waveMarkHeight(mark) / 2,
+          left: centre - mark / 2,
+        }}
+      >
+        <WaveMark width={mark} color={wax.shine} />
+      </View>
     </View>
   );
 }

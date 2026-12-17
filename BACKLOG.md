@@ -1891,6 +1891,31 @@ design canvas (page "landing") and asked for it in `site/`.
 
 ---
 
+## 3ψψψ+++++++++++++++++++++++++++++++++++++++++++++++++++++++. A wax seal, and the letter flies away — 2026-12-17
+
+The owner asked for the letter's closing and opening to be a little
+quicker, for a seal "as in the old days" when it closes, and for the
+letter to fly up and away.
+
+- **The seal is sealing wax** (`WaxSeal` in `Envelope.tsx`): a poured,
+  slightly uneven edge, the round face the stamp left, and the mark raised
+  in it, 46 pt where the ink circle was 38. The wax red is deeper and
+  browner than the danger red, so it reads as wax and never as a warning,
+  and a touch lighter on the dark theme.
+- **Closing** (2.65 s, was 2.9 s, with more in it): the letter goes in
+  (0.65 s, was 1.2), the flap comes down (0.45 s, was 0.7), the seal is
+  pressed on from above, large and faint, and lands with a small give of
+  the envelope (the haptic is felt at that moment); after a beat the
+  envelope dips a little and flies up past the top of the screen, getting
+  smaller and turning slightly. The words then rise into the middle it
+  left. Reduce Motion and a tap go straight to the end.
+- **Opening** (2.4 s, was 3.7 s): the seal breaks in two, the halves
+  parting, turning and falling as they fade (felt as it breaks), then the
+  flap, the letter and the card as before, each about a third quicker.
+- Checked on the iPhone 17e from screen recordings, frame by frame.
+- Canvas: boards LetterCloseAnim and LetterOpenAnim redrawn with the wax
+  seal, the new timing and the flight.
+
 ## 3ψψψ++++++++++++++++++++++++++++++++++++++++++++++++++++++. A sealed letter can be deleted where it is seen; it comes back on a new phone — 2026-12-17
 
 The owner asked for a way to delete a letter, "in case the person changes

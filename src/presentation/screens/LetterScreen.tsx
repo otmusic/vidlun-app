@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Alert, Animated, Easing, Pressable, ScrollView, View, type LayoutRectangle } from 'react-native';
+import { Alert, Animated, Easing, Pressable, ScrollView, View, type LayoutRectangle, type ViewStyle } from 'react-native';
 
 import { shareAt } from '@/application/use-cases/FindSpokenMoment';
 import type { LetterDay } from '@/application/use-cases/GetLetterDay';
@@ -38,18 +38,21 @@ import { letterDay, letterDeleteBodyKey, writtenAgo } from './letterWords';
 import { wordAt } from './spokenWord';
 
 /*
- * The opening, in milliseconds (canvas board LetterOpenAnim, 2026-12-15):
- * the seal goes, the flap lifts, the letter comes up out of the envelope and
- * opens out into the page's own card while the envelope drops away.
+ * The opening, in milliseconds (canvas board LetterOpenAnim): the wax seal
+ * breaks in two, the flap lifts, the letter comes up out of the envelope
+ * and opens out into the page's own card while the envelope drops away.
+ * Quicker since 2026-12-17 (owner's word).
  */
-const SEAL_OFF = [300, 800] as const;
-const FLAP_UP = [800, 1600] as const;
-const INTRO_OFF = [900, 1500] as const;
-const SHEET_UP = [1700, 2500] as const;
-const GROW = [2500, 3300] as const;
-const SHEET_OFF = [3300, 3600] as const;
-const PAGE_IN = [3200, 3700] as const;
+const SEAL_OFF = [200, 560] as const;
+const FLAP_UP = [520, 1040] as const;
+const INTRO_OFF = [580, 980] as const;
+const SHEET_UP = [1100, 1620] as const;
+const GROW = [1620, 2150] as const;
+const SHEET_OFF = [2150, 2350] as const;
+const PAGE_IN = [2080, 2400] as const;
 const DONE = PAGE_IN[1];
+/** The seal's halves part: a little apart, a little turned, and down, as wax falls. */
+const BREAK = Easing.out(Easing.quad);
 /** How far the letter rises out of the envelope before it opens out. */
 const SHEET_OUT = -120;
 /** How far the envelope drops as it goes. */
@@ -151,7 +154,8 @@ export function LetterScreen(props: {
       return;
     }
 
-    const timer = setTimeout(onOpening, FLAP_UP[0]);
+    // Felt as the seal breaks.
+    const timer = setTimeout(onOpening, SEAL_OFF[0]);
 
     Animated.timing(time, { toValue: DONE, duration: DONE, easing: Easing.linear, useNativeDriver: true }).start(
       () => {
@@ -348,10 +352,7 @@ export function LetterScreen(props: {
                   opacity: switchAt(time, GROW[0], false),
                   transform: [{ translateY: during(time, SHEET_UP[0], SHEET_UP[1], [0, SHEET_OUT]) }],
                 },
-                seal: {
-                  opacity: during(time, SEAL_OFF[0], SEAL_OFF[1], [1, 0]),
-                  transform: [{ scale: during(time, SEAL_OFF[0], SEAL_OFF[1], [1, 0.6]) }],
-                },
+                sealHalves: { left: sealHalf(time, -1), right: sealHalf(time, 1) },
               }}
             />
           </View>
@@ -556,6 +557,25 @@ function ThatDay(props: {
       </View>
     </SwipeGroup>
   );
+}
+
+/** One half of the broken seal, `side` -1 for the left and 1 for the right. */
+function sealHalf(time: Animated.Value, side: -1 | 1): Animated.WithAnimatedValue<ViewStyle> {
+  return {
+    opacity: during(time, SEAL_OFF[0] + 120, SEAL_OFF[1], [1, 0]),
+    transform: [
+      { translateX: during(time, SEAL_OFF[0], SEAL_OFF[1], [0, side * 10], BREAK) },
+      { translateY: during(time, SEAL_OFF[0], SEAL_OFF[1], [0, 7], Easing.in(Easing.quad)) },
+      {
+        rotate: time.interpolate({
+          inputRange: [SEAL_OFF[0], SEAL_OFF[1]],
+          outputRange: ['0deg', `${String(side * 16)}deg`],
+          easing: BREAK,
+          extrapolate: 'clamp',
+        }),
+      },
+    ],
+  };
 }
 
 /**
