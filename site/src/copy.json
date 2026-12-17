@@ -36,104 +36,19 @@
       "alt": "Головний екран Vidlun: «Як ти сьогодні?» і кнопка запису"
     },
     "demo": {
-      "label": "Як це працює",
-      "alt": "Демонстрація застосунку Vidlun",
-      "steps": [
-        "Почни",
-        "Говори",
-        "Обери емоції",
-        "Підсумок місяця",
-        "Афірмації"
-      ]
+      "alt": "Демонстрація застосунку Vidlun"
     },
     "app": {
       "date": "П’ятниця, 16 жовтня",
-      "days": [
-        "сб",
-        "нд",
-        "пн",
-        "вт",
-        "ср",
-        "чт",
-        "пт"
-      ],
-      "yesterday": "Розповісти про вчора",
-      "week": "Підсумок тижня ›",
       "prompt": "Як ти сьогодні?",
       "recordHint": "Натисни, щоб розповісти",
-      "writeInstead": "Спробуй текстом",
+      "writeInstead": "Написати текстом",
       "echoKicker": "Місяць тому цього дня",
       "echoFeeling": "Спокій",
       "echoText": "«Вечірня прогулянка з Анною. Майже не говорили — і це було ідеально.»",
       "entryWhen": "15 жовтня · 21:40",
       "entryText": "Неспокійна ніч, увесь день як у тумані. Увечері подзвонила мама — і стало легше.",
-      "entryFeelings": "Втома · Надія",
-      "listening": "Записую",
-      "recHint": "Не поспішай. Можеш робити паузи.",
-      "leave": "Вийти",
-      "pause": "Пауза",
-      "done": "Готово",
-      "thinking": "Складаю відлуння",
-      "thinkingHint": "Розпізнаю твої слова та шукаю в них ключові емоції. Це займе кілька секунд.",
-      "newEntry": "Новий запис · 9:41",
-      "words": "Твої слова",
-      "transcript": "«День на роботі був довгий, багато дзвінків. Увечері прогулянка в парку, і стало спокійніше. Завтра знову зустрічі, але вже не так страшно.»",
-      "topics": "Теми",
-      "topicList": [
-        "робота",
-        "прогулянка"
-      ],
-      "chooseEmotion": "Обери емоцію",
-      "question": "Що ти зараз відчуваєш?",
-      "emotions": [
-        "Втома",
-        "Спокій",
-        "Стрес",
-        "Вдячність",
-        "Задоволення",
-        "Сонливість",
-        "Тривога"
-      ],
-      "own": "Надія",
-      "addEmotion": "+ Додати емоцію",
-      "together": "Обрати разом",
-      "chooseMood": "Обери настрій",
-      "moodTitle": "Який зараз настрій?",
-      "moods": [
-        "Високий",
-        "Добрий",
-        "Рівний",
-        "Низький",
-        "Дуже низький"
-      ],
-      "save": "Зберегти",
-      "saved": "Збережено",
-      "month": "Жовтень",
-      "moodByDay": "настрій по днях",
-      "weekHeads": [
-        "пн",
-        "вт",
-        "ср",
-        "чт",
-        "пт",
-        "сб",
-        "нд"
-      ],
-      "yourEmotions": "Твої емоції",
-      "monthEmotions": [
-        "Спокій",
-        "Втома",
-        "Надія"
-      ],
-      "affirmKicker": "Афірмація",
-      "affirmTitle": "Вибери афірмацію",
-      "affirmHint": "У кожній — тепле слово для тебе.",
-      "affirmCaption": "Твоя афірмація на сьогодні",
-      "affirmText": "Я слухаю своє тіло — воно знає, що мені потрібно."
-    },
-    "film": {
-      "title": "Подивись Vidlun у дії",
-      "label": "Відео: запис дня голосом, емоції, афірмація, тиждень і місяць у Vidlun"
+      "entryFeelings": "Втома · Надія"
     },
     "faq": {
       "title": "Поширені запитання",
@@ -198,104 +113,19 @@
       "alt": "Vidlun’s home screen: “How are you today?” and the record button"
     },
     "demo": {
-      "label": "How it works",
-      "alt": "The Vidlun app, step by step",
-      "steps": [
-        "Start",
-        "Talk",
-        "Choose emotions",
-        "Monthly summary",
-        "Affirmations"
-      ]
+      "alt": "The Vidlun app, step by step"
     },
     "app": {
       "date": "Friday, October 16",
-      "days": [
-        "Sat",
-        "Sun",
-        "Mon",
-        "Tue",
-        "Wed",
-        "Thu",
-        "Fri"
-      ],
-      "yesterday": "Talk about yesterday",
-      "week": "Week summary ›",
       "prompt": "How are you today?",
       "recordHint": "Tap to talk",
-      "writeInstead": "Type instead",
+      "writeInstead": "Write instead",
       "echoKicker": "A month ago today",
       "echoFeeling": "Calm",
       "echoText": "“Evening walk with Anna. We barely talked and it was perfect.”",
       "entryWhen": "October 15 · 9:40 PM",
       "entryText": "A restless night, the whole day in a fog. Mum called in the evening and it got easier.",
-      "entryFeelings": "Tired · Hopeful",
-      "listening": "Recording",
-      "recHint": "Take your time. It’s okay to pause.",
-      "leave": "Leave",
-      "pause": "Pause",
-      "done": "Done",
-      "thinking": "Writing your echo",
-      "thinkingHint": "Recognizing your words and looking for the key emotions. This takes a few seconds.",
-      "newEntry": "New entry · 9:41",
-      "words": "Your words",
-      "transcript": "“Long day at work, lots of calls. A walk in the park in the evening, and things got calmer. More meetings tomorrow, but it’s not so scary anymore.”",
-      "topics": "Topics",
-      "topicList": [
-        "work",
-        "walk"
-      ],
-      "chooseEmotion": "Choose an emotion",
-      "question": "What are you feeling right now?",
-      "emotions": [
-        "Tired",
-        "Calm",
-        "Stressed",
-        "Grateful",
-        "Content",
-        "Sleepy",
-        "Anxious"
-      ],
-      "own": "Hopeful",
-      "addEmotion": "+ Add an emotion",
-      "together": "Choose together",
-      "chooseMood": "Choose a mood",
-      "moodTitle": "What’s your mood right now?",
-      "moods": [
-        "High",
-        "Good",
-        "Steady",
-        "Low",
-        "Very low"
-      ],
-      "save": "Save",
-      "saved": "Saved",
-      "month": "October",
-      "moodByDay": "mood by day",
-      "weekHeads": [
-        "M",
-        "T",
-        "W",
-        "T",
-        "F",
-        "S",
-        "S"
-      ],
-      "yourEmotions": "Your emotions",
-      "monthEmotions": [
-        "Calm",
-        "Tired",
-        "Hopeful"
-      ],
-      "affirmKicker": "Affirmation",
-      "affirmTitle": "Pick an affirmation",
-      "affirmHint": "Each holds a kind word for you.",
-      "affirmCaption": "Your affirmation for today",
-      "affirmText": "I am allowed to feel good."
-    },
-    "film": {
-      "title": "See Vidlun in action",
-      "label": "Video: a day told by voice, emotions, an affirmation, the week and the month in Vidlun"
+      "entryFeelings": "Tired · Hopeful"
     },
     "faq": {
       "title": "Frequently asked questions",

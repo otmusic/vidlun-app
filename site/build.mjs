@@ -7,11 +7,11 @@
  * demo as the page scrolls.
  *
  * The page follows the landing brief agreed on 2026-11-26 (design canvas,
- * page "landing"): a hero whose words stay while its pinned phone plays the
- * app's own flow as the page scrolls, and questions. The
- * phone's screens are the app's interface drawn in HTML at
- * 390 × 844 and scaled, not screenshots: they follow the theme, translate
- * with the page and weigh nothing.
+ * page "landing"): a hero with its words, the store and a phone, and
+ * questions. Since 2026-12-17 (owner's word) the hero's phone plays the app
+ * itself: the App Store preview's moments, recorded on the simulator and cut
+ * by ph-video/make_video.py --phone, muted and looping, with no player around
+ * it. The share image still draws Home in HTML at 390 × 844 (homeScreen).
  *
  * legal/site is not tracked; it is rebuilt before every deploy, so
  * everything the page needs is copied in here. `--preview` also writes
@@ -59,8 +59,8 @@ function fingerprint(file) {
   return createHash('sha1').update(readFileSync(join(ROOT, 'site', file))).digest('hex').slice(0, 8);
 }
 const ogUrl = (lang) => `${SITE}/og/og-${lang}.jpg?v=${fingerprint(`og/og-${lang}.jpg`)}`;
-/** The landing video and its poster (ph-video/make_video.py --landing), versioned the same way. */
-const videoUrl = (lang, ext) => `/video/landing-${lang}.${ext}?v=${fingerprint(`video/landing-${lang}.${ext}`)}`;
+/** The hero phone's video and its poster (ph-video/make_video.py --phone), versioned the same way. */
+const phoneUrl = (lang, ext) => `/video/phone-${lang}.${ext}?v=${fingerprint(`video/phone-${lang}.${ext}`)}`;
 
 const escape = (text) =>
   String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -72,204 +72,55 @@ const THEME_ICONS = {
   dark: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></svg>',
 };
 
-// ---------------------------------------------------------------- the app's own interface, for the phone
+// ---------------------------------------------------------------- the app's Home, for the share image
 
 const MIC = '<svg class="a-mic" viewBox="0 0 28 34" aria-hidden="true"><rect x="9" y="2" width="10" height="15" rx="5"/><path d="M4 15a10 10 0 0 0 20 0M14 25v6"/></svg>';
 const MARK = '<svg class="a-mark" viewBox="0 0 52 20" aria-hidden="true"><path d="M2 12C5 2 8 2 10 12s5 8 8-3 5-3 7 2"/><circle cx="32" cy="12" r="2"/><circle cx="39" cy="12" r="1.6" opacity=".7"/><circle cx="45" cy="12" r="1.3" opacity=".45"/></svg>';
-const TRASH = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6"/></svg>';
-const BACK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>';
-const CROSS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>';
-const TICK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
-const PLAY = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 3.6 16 10 6 16.4z"/></svg>';
 const BRIGHT_HEAD = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21v-3.5C5.6 15.9 4.5 13.6 4.5 11c0-4.4 3.6-8 8-8 4.1 0 7 2.9 7 6.6l1.5 3-1.5.5v2.1c0 1.1-.9 2-2 2h-2V21"/><path class="f" d="M11.3 6.4c.36 2.15 1.33 3.12 3.48 3.48-2.15.36-3.12 1.33-3.48 3.48-.36-2.15-1.33-3.12-3.48-3.48 2.15-.36 3.12-1.33 3.48-3.48z"/><path class="f" d="M15.7 5.2c.14.82.5 1.18 1.32 1.32-.82.14-1.18.5-1.32 1.32-.14-.82-.5-1.18-1.32-1.32.82-.14 1.18-.5 1.32-1.32z"/></svg>';
 const PENCIL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>';
-const SPARK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4z"/></svg>';
+/** The plan button's crown, as PlanButton draws it (Feather has none). */
+const CROWN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 8.5 8 12.5l4-6.5 4 6.5 4.5-4-1.8 10H5.3Z"/><path d="M5.5 21h13"/></svg>';
 const TABS = [
   '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.4 12 4l9 7.4M5.6 10.6V20h12.8v-9.4"/></svg>',
   '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.6h10.5a1.9 1.9 0 0 1 1.9 1.9V20.4H7.9A1.9 1.9 0 0 1 6 18.5V3.6ZM9.6 8.4h5.4M9.6 12.4h5.4"/></svg>',
+  '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.6 20v-6.4M12 20V4.6M18.4 20v-10"/></svg>',
   '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.4" r="3.8"/><path d="M4.8 20c1.6-4 4.3-5.6 7.2-5.6s5.6 1.6 7.2 5.6"/></svg>',
 ];
 
-const tap = (name) => `<i class="a-tap" data-tap="${name}"></i>`;
 const tabs = (active) => `<div class="a-tabs">${TABS.map((icon, i) => `<i><span${i === active ? ' class="on"' : ''}>${icon}</span></i>`).join('')}</div>`;
 
-/** The capture card's header: back, "new entry", the bin, and its three steps. */
-function cardHead(a, step) {
-  const bars = [0, 1, 2].map((i) => `<i${i < step ? ' class="on"' : ''}></i>`).join('');
-  return `<div class="a-head"><div class="a-head-row"><span class="a-icon">${step > 1 ? BACK : ''}</span><span class="a-kick">${escape(a.newEntry)}</span><span class="a-icon a-bin">${TRASH}</span></div><div class="a-steps">${bars}</div></div>`;
-}
-
 /**
- * Home as it looks with a journal behind it: the week painted by mood (the
- * same days as the month's calendar, today still empty), the affirmation
- * waiting in the corner, and under the button the way to type, a month-ago
- * echo and the last entry running under the tab bar.
+ * Home as 1.17 draws it (no week strip since 2026-12-16): the plan's crown,
+ * the date in the middle and the affirmation waiting opposite; under the
+ * button the pill to write instead, a month-ago echo and the last entry
+ * (yesterday's, so no plaque offers yesterday) running under the tab bar.
  */
-const WEEK_MOODS = [4, 4, 3, 2, 3, 2, null];
-
-function homeScreen(a, live) {
-  const strip = a.days
-    .map((day, i) => `<div${WEEK_MOODS[i] === null ? '' : ` style="--t:var(--m${WEEK_MOODS[i]})"`}>${escape(day)}<b></b></div>`)
-    .join('');
-  return `<div class="a-scr a-home on"${live ? ' data-scene="home"' : ''}>
-  <div class="a-date"><span>${escape(a.date)}</span><span class="af-mark">${BRIGHT_HEAD}</span></div>
-  <div class="a-strip">${strip}</div>
-  <div class="a-links"><span>${escape(a.yesterday)}</span><span>${escape(a.week)}</span></div>
+function homeScreen(a) {
+  return `<div class="a-scr a-home on">
+  <div class="a-date"><span class="a-plan">${CROWN}</span><span class="a-today">${escape(a.date)}</span><span class="af-mark">${BRIGHT_HEAD}</span></div>
   <div class="a-h1">${escape(a.prompt)}</div>
-  <div class="a-rec"><div class="a-btn"><span class="a-gloss"></span>${MIC}${MARK}</div>${live ? tap('rec') : ''}</div>
+  <div class="a-rec"><div class="a-btn"><span class="a-gloss"></span>${MIC}${MARK}</div></div>
   <div class="a-hint">${escape(a.recordHint)}</div>
-  <div class="a-write">${PENCIL}${escape(a.writeInstead)}</div>
+  <div class="a-write"><span>${PENCIL}${escape(a.writeInstead)}</span></div>
   <div class="a-echo"><div class="a-echo-head"><span class="a-dots"><i></i><i></i><i></i></span><span>${escape(a.echoKicker)}</span><em>${escape(a.echoFeeling)}</em></div><p>${escape(a.echoText)}</p></div>
   <div class="a-entry"><div class="a-entry-when"><i></i>${escape(a.entryWhen)}</div><p>${escape(a.entryText)}</p><div class="a-entry-feel">${escape(a.entryFeelings)}</div></div>
   ${tabs(0)}
 </div>`;
 }
 
-function liveScreens(a) {
-  const heights = [36, 28, 38, 21, 58, 25, 28, 72, 35, 86, 43, 34, 46, 30, 64, 45, 24, 48, 19, 17, 14];
-  const bars = heights.map((h, i) => `<i style="height:${h}px;animation-duration:${(0.55 + ((i * 37) % 9) / 20).toFixed(2)}s;animation-delay:-${(((i * 53) % 10) / 10).toFixed(1)}s"></i>`).join('');
-  const wave = [8, 14, 22, 30, 18, 11, 25, 33, 20, 13, 9, 17, 28, 34, 24, 15, 10, 21, 31, 26, 16, 12, 19, 29, 23, 14, 9, 18, 27, 20].map((h, i) => `<i style="height:${h}px"${i === 0 ? ' class="on"' : ''}></i>`).join('');
-  const keys = ['tired', 'calm'];
-  const chips = a.emotions
-    .map((label, i) => (i < 2 ? `<span class="a-chip" data-chip="${keys[i]}">${escape(label)}${CROSS}${tap(keys[i])}</span>` : `<span class="a-chip">${escape(label)}</span>`))
-    .join('');
-  const moodTones = ['m5', 'm4', 'm3', 'm2', 'm2'];
-  const rows = a.moods.map((label, i) => `<div class="a-mrow"><i class="${moodTones[i]}"></i><span>${escape(label)}</span>${TICK}${i === 1 ? tap('good') : ''}</div>`).join('');
-  // October 2026 starts on a Thursday; the 16th is the evening the demo follows.
-  const moods = { 1: 4, 2: 4, 3: 5, 4: 4, 5: 3, 6: 4, 7: 3, 8: 4, 9: 3, 10: 4, 11: 4, 12: 3, 13: 2, 14: 3, 15: 2 };
-  const cells = ['<i></i>', '<i></i>', '<i></i>'];
-  for (let day = 1; day <= 31; day += 1) {
-    if (day < 16) cells.push(`<i><b class="m${moods[day]}"></b></i>`);
-    else if (day === 16) cells.push('<i class="today"><b></b></i>');
-    else cells.push('<i><b class="later"></b></i>');
-  }
-  const counts = [[6, 7], [5, 6], [1, 2]];
-  const emotionBars = a.monthEmotions
-    .map((label, i) => `<div class="a-ebar" style="--a:${counts[i][0]};--b:${counts[i][1]}"><div><span>${escape(label)}<em>+1</em></span><b><s>${counts[i][0]}</s><u>${counts[i][1]}</u></b></div><span class="a-track"><span></span></span></div>`)
-    .join('');
-  return `${homeScreen(a, true)}
-<div class="a-scr a-recs" data-scene="rec"><div class="a-room">
-  <div class="a-top"><div class="a-live">${escape(a.listening)}</div><div class="a-timer">0:00</div></div>
-  <div class="a-bars">${bars}</div>
-  <div class="a-bottom"><div class="a-rhint">${escape(a.recHint)}</div><div class="a-ctrls">
-    <div class="a-ctrl leave"><span class="c"><b>${CROSS}</b></span>${escape(a.leave)}</div>
-    <div class="a-ctrl pause"><span class="c"><b><i></i><i></i></b></span>${escape(a.pause)}</div>
-    <div class="a-ctrl done"><span class="c"><b>${TICK}</b>${tap('done')}</span>${escape(a.done)}</div>
-  </div></div>
-</div></div>
-<div class="a-scr a-proc" data-scene="proc">
-  <div class="a-proc-title">${escape(a.thinking)}<span><i></i><i></i><i></i></span></div>
-  <div class="a-skel"><i></i><i></i><i></i><i></i></div>
-  <p>${escape(a.thinkingHint)}</p>
-</div>
-<div class="a-scr a-card rise" data-scene="words">
-  ${cardHead(a, 1)}
-  <div class="a-title">${escape(a.words)}</div>
-  <div class="a-said">
-    <div class="a-player"><span class="a-play">${PLAY}</span><span class="a-wave">${wave}</span><span class="a-len">0:24</span></div>
-    <p>${escape(a.transcript)}</p>
-    <div class="a-kick">${escape(a.topics)}</div>
-    <div class="a-topics">${a.topicList.map((t) => `<span>${escape(t)}</span>`).join('')}</div>
-  </div>
-  <div class="a-cta"><span>${escape(a.chooseEmotion)}${tap('next1')}</span></div>
-</div>
-<div class="a-scr a-card" data-scene="feel">
-  ${cardHead(a, 2)}
-  <div class="a-title">${escape(a.question)}</div>
-  <div class="a-chips">${chips}<span class="a-own" data-word="${escape(a.own)}" data-state="add"><span class="a-chip typing"><span class="a-own-text"></span><i class="caret"></i></span><span class="a-chip on">${escape(a.own)}${CROSS}</span><span class="a-add">${escape(a.addEmotion)}${tap('add')}</span></span></div>
-  <div class="a-together">${SPARK}${escape(a.together)}</div>
-  <div class="a-cta"><span class="a-mood-btn dim">${escape(a.chooseMood)}${tap('next2')}</span></div>
-</div>
-<div class="a-scr a-card" data-scene="mood">
-  ${cardHead(a, 3)}
-  <div class="a-title big">${escape(a.moodTitle)}</div>
-  <div class="a-moods">${rows}</div>
-  <div class="a-cta"><span>${escape(a.save)}${tap('save')}</span></div>
-</div>
-<div class="a-scr a-saved" data-scene="saved"><div>${escape(a.saved)}</div></div>
-<div class="a-scr a-month" data-scene="month">
-  <div class="a-month-head"><div>${escape(a.month)}</div><span>${escape(a.moodByDay)}</span></div>
-  <div class="a-cal">${a.weekHeads.map((h) => `<i class="h">${escape(h)}</i>`).join('')}${cells.join('')}</div>
-  <div class="a-sub">${escape(a.yourEmotions)}</div>
-  <div class="a-ebars">${emotionBars}</div>
-</div>
-${affirmScreen(a)}`;
-}
-
-/*
- * The affirmation picker's five shapes, drawn as the app draws them
- * (AffirmationCharm.tsx): from circles in a 100-point box, lit from the upper
- * left with a soft gloss, each with a happy face on it in its own deep
- * colour. The places are one of the app's own balanced layouts, fixed here
- * so the demo looks the same every time; the flower in the middle is the one
- * picked, and its colour grows to the whole screen.
- */
-const FLOWER = [0, 60, 120, 180, 240, 300]
-  .map((angle) => `<circle cx="${+(50 + 26 * Math.cos((angle * Math.PI) / 180)).toFixed(2)}" cy="${+(50 + 26 * Math.sin((angle * Math.PI) / 180)).toFixed(2)}" r="21"/>`)
-  .join('');
-const SHAPES = {
-  circle: '<circle cx="50" cy="50" r="48"/>',
-  cloud: '<circle cx="28" cy="58" r="24"/><circle cx="54" cy="42" r="32"/><circle cx="78" cy="60" r="22"/><rect x="4" y="54" width="96" height="32" rx="16"/>',
-  flower: `${FLOWER}<circle cx="50" cy="50" r="26"/>`,
-  heart: '<path d="M50 90C22 70 5 54 5 34 5 19 16 8 30 8c9 0 16 5 20 12 4-7 11-12 20-12 14 0 25 11 25 26 0 20-17 36-45 56z"/>',
-  star: '<path d="M50 12 63.5 35.4 89.9 41 71.9 61.1 74.7 88 50 77 25.3 88 28.1 61.1 10.1 41 36.5 35.4Z" stroke-width="12" stroke-linejoin="round"/>',
-};
-/** Where a face sits lower or higher on its shape, as a share of the shape, so it sits on the body and not the box. */
-const FACE_SHIFT = { circle: 0, cloud: 0.05, flower: 0, heart: -0.03, star: 0.025 };
-const EYES = '<circle cx="14" cy="16" r="2.4"/><circle cx="26" cy="16" r="2.4"/>';
-const SMILE = '<path class="s" d="M13 23Q20 30 27 23"/>';
-const LOVE_EYE = (x, y) => `<path d="M${x} ${y + 3.2}c-2.6-1.9-4.3-3.3-4.3-5.1 0-1.3 1-2.3 2.2-2.3.9 0 1.6.5 2.1 1.2.5-.7 1.2-1.2 2.1-1.2 1.2 0 2.2 1 2.2 2.3 0 1.8-1.7 3.2-4.3 5.1z"/>`;
-const FACES = {
-  smile: EYES + SMILE,
-  grin: `${EYES}<path d="M12.5 22.5H27.5Q27.5 30.5 20 30.5Q12.5 30.5 12.5 22.5Z"/>`,
-  joy: `<path class="s" d="M10.5 17.5Q14 13 17.5 17.5"/><path class="s" d="M22.5 17.5Q26 13 29.5 17.5"/>${SMILE}`,
-  wink: `<circle cx="14" cy="16" r="2.4"/><path class="s" d="M22.5 16.5Q26 13.5 29.5 16.5"/>${SMILE}`,
-  love: LOVE_EYE(14, 15.5) + LOVE_EYE(26, 15.5) + SMILE,
-};
-const face = (name) => `<svg class="ch-face" viewBox="0 0 40 40">${FACES[name]}</svg>`;
-const CHARMS = [
-  { shape: 'circle', tint: 'mint', face: 'smile', x: 22, y: 236, size: 136, turn: -8 },
-  { shape: 'cloud', tint: 'sky', face: 'wink', x: 228, y: 272, size: 140, turn: 6 },
-  { shape: 'flower', tint: 'pink', face: 'love', x: 120, y: 446, size: 150, turn: -5 },
-  { shape: 'heart', tint: 'peach', face: 'grin', x: 22, y: 632, size: 136, turn: 7 },
-  { shape: 'star', tint: 'sun', face: 'joy', x: 228, y: 660, size: 140, turn: -10 },
-];
-const PICKED = CHARMS[2];
-
-function charm(c, i) {
-  const body = SHAPES[c.shape];
-  const style = `left:${c.x}px;top:${c.y}px;width:${c.size}px;height:${c.size}px;--f:var(--c-${c.tint});--d:var(--c-${c.tint}-d);--turn:${c.turn}deg;--i:${i};--fl:${3.6 + i * 0.43}s;--dr:${((3.6 + i * 0.43) * 1.6).toFixed(2)}s;--lo:${FACE_SHIFT[c.shape] * 100}%`;
-  return `<span class="ch" style="${style}"><i class="ch-shadow"></i><span class="ch-rise"><span class="ch-body"><svg viewBox="0 0 100 100"><defs><radialGradient id="cg${i}" gradientUnits="userSpaceOnUse" cx="38" cy="32" r="74" fx="34" fy="26"><stop offset="0" class="g0"/><stop offset=".55" class="g1"/><stop offset="1" class="g2"/></radialGradient><clipPath id="cc${i}">${body}</clipPath></defs><g fill="url(#cg${i})" stroke="url(#cg${i})">${body}</g><g clip-path="url(#cc${i})"><ellipse cx="33" cy="26" rx="17" ry="9" fill="#fff" opacity=".42" transform="rotate(-28 33 26)"/></g></svg>${face(c.face)}</span></span></span>`;
-}
-
-/** The mark the picker wears beside its heading: a head with a spark of light in it. */
-
-/** The five to pick from, and the picked one's colour over the whole screen with its words. */
-function affirmScreen(a) {
-  const cx = PICKED.x + PICKED.size / 2;
-  const cy = PICKED.y + PICKED.size / 2;
-  return `<div class="a-scr a-affirm" data-scene="affirm">
-  <div class="af-pick">
-    <div class="af-top"><span class="a-kick">${escape(a.affirmKicker)}</span>${CROSS}</div>
-    <div class="af-title"><span class="af-mark">${BRIGHT_HEAD}</span><span>${escape(a.affirmTitle)}</span></div>
-    <p class="af-hint">${escape(a.affirmHint)}</p>
-  </div>
-  ${CHARMS.map(charm).join('')}
-  <i class="af-bloom" style="left:${cx}px;top:${cy}px"></i>
-  <span class="af-spot" style="left:${cx}px;top:${cy}px">${tap('pick')}</span>
-  <div class="af-words">
-    <div class="af-top"><span class="a-kick">${escape(a.affirmCaption)}</span>${CROSS}</div>
-    <i class="af-gap"></i>
-    ${face(PICKED.face)}
-    <p>${escape(a.affirmText)}</p>
-    <i class="af-gap low"></i>
-  </div>
-</div>`;
-}
-
 /** A phone frame round the app's screens; the frame carries the description, the screens are decoration. */
 function phone(label, screens) {
   return `<div class="phone" role="img" aria-label="${escape(label)}"><div class="screen"><div class="app" aria-hidden="true">${screens}<div class="a-status"><span>9:41</span><i class="island"></i><i class="batt"><b></b></i></div></div></div></div>`;
+}
+
+/**
+ * The hero's phone: the same frame round a video of the app. It has no
+ * controls and no sound, and plays only while it is on screen and motion is
+ * welcome (HERO_SCRIPT); until then, and without scripts, the poster shows
+ * Home. The video is the light app on either theme, as the app was recorded.
+ */
+function videoPhone(label, lang) {
+  return `<div class="phone" role="img" aria-label="${escape(label)}"><div class="screen"><video class="phone-video" muted loop playsinline preload="auto" disablepictureinpicture disableremoteplayback aria-hidden="true" poster="${phoneUrl(lang, 'jpg')}"><source src="${phoneUrl(lang, 'mp4')}" type="video/mp4"></video></div></div>`;
 }
 
 // ---------------------------------------------------------------- the page's own parts
@@ -325,201 +176,17 @@ p{margin:0}
 .minifacts li{display:flex;align-items:center;gap:9px}
 .minifacts li::before{content:"";width:6px;height:6px;border-radius:3px;background:var(--ink);flex:none}
 
-/* the phone */
+/* the phone: the hero's plays a video; the share image's draws Home (APP_CSS) */
 .phone{--s:.7;position:relative;flex:none;width:calc(390px * var(--s) + 20px);height:calc(844px * var(--s) + 20px);border-radius:calc(62px * var(--s) + 10px);padding:10px;background:var(--bezel);box-shadow:var(--shadow)}
 .screen{position:relative;width:calc(390px * var(--s));height:calc(844px * var(--s));border-radius:calc(62px * var(--s));overflow:hidden;isolation:isolate;transform:translateZ(0);background:var(--canvas)}
 .app{position:absolute;left:0;top:0;width:390px;height:844px;transform:scale(var(--s));transform-origin:0 0;font-family:"IBM Plex Sans",-apple-system,sans-serif;font-size:15px;line-height:1.4;color:var(--ink);text-align:left}
 .glow{position:relative;display:flex;justify-content:center;align-items:center}
+.phone-video{display:block;width:100%;height:100%;object-fit:cover;background:#FBF7F0}
 .glow::before{content:"";position:absolute;width:min(560px,100vw);height:min(560px,100vw);border-radius:50%;background:radial-gradient(closest-side,var(--glow),transparent 72%);z-index:-1}
 
-/* the app's screens */
-.app svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.a-status{position:absolute;left:0;right:0;top:0;height:54px;padding:0 34px 0 44px;display:flex;align-items:center;justify-content:space-between;font-weight:600;font-size:16px;z-index:6}
-.a-status .island{position:absolute;left:136px;top:11px;width:118px;height:34px;border-radius:20px;background:#000}
-.a-status .batt{width:22px;height:11px;border-radius:3px;border:1.5px solid var(--ink);padding:1.5px;display:flex}
-.a-status .batt b{flex:1;border-radius:1px;background:var(--ink)}
-.a-scr{position:absolute;inset:0;background:var(--canvas);opacity:0;visibility:hidden;transform:translateY(16px);transition:opacity .35s var(--ease),transform .35s var(--ease),visibility 0s .35s}
-.a-scr.on{opacity:1;visibility:visible;transform:none;transition:opacity .35s var(--ease),transform .35s var(--ease)}
-.a-scr.rise{transform:translateY(40px)}
-.a-scr.rise.on{transform:none}
-.a-tap{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(22,24,29,.16);box-shadow:0 0 0 2px rgba(255,255,255,.9),0 4px 14px rgba(22,24,29,.25);opacity:0;pointer-events:none;z-index:5}
-.a-tap.go{animation:a-tap .6s ease-out}
-@keyframes a-tap{0%{transform:scale(1.5);opacity:0}35%{transform:scale(1);opacity:1}70%{transform:scale(.86);opacity:1}100%{transform:scale(1.25);opacity:0}}
-.a-home{padding:70px 22px 0}
-.a-date{height:44px;display:flex;align-items:center;justify-content:space-between;font-size:13px;letter-spacing:1.3px;text-transform:uppercase;color:var(--ink-soft)}
-.a-strip{display:flex;gap:6px;margin-top:20px}
-.a-strip div{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:12px;line-height:16px}
-.a-strip b{width:100%;height:34px;border:1.5px solid var(--ink);border-radius:12px;display:flex;align-items:center;justify-content:center}
-.a-strip b::after{content:"";width:7px;height:7px;border-radius:4px;background:var(--ink)}
-.a-strip div[style]{color:var(--t)}
-.a-strip div[style] b{border-color:color-mix(in srgb,var(--t) 33%,transparent);background:color-mix(in srgb,var(--t) 12%,var(--canvas));box-shadow:0 3px 4px color-mix(in srgb,var(--t) var(--lift),transparent)}
-.a-strip div[style] b::after{background:var(--t)}
-.a-links{display:flex;justify-content:space-between;margin-top:12px;font-size:14px;line-height:21px;color:var(--ink-soft)}
-.a-h1{margin-top:20px;font:500 31px/36px Unbounded,sans-serif;letter-spacing:-.9px}
-.a-rec{position:relative;width:196px;height:196px;margin:12px auto 0;display:flex;align-items:center;justify-content:center}
-.a-btn{position:relative;width:152px;height:152px;border-radius:76px;background:var(--rec);box-shadow:0 14px 28px rgba(22,24,29,.22);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;overflow:hidden}
-.a-gloss{position:absolute;left:18px;top:14px;width:80px;height:44px;border-radius:40px;background:rgba(255,255,255,.07);transform:rotate(-14deg)}
-.app .a-mic{width:34px;height:41px;stroke:#FBF7F0;stroke-width:2.6}
-.app .a-mark{width:52px;height:20px;stroke:#D7F26B;stroke-width:3;fill:none}
-.app .a-mark circle{fill:#D7F26B;stroke:none}
-.a-hint{margin-top:4px;text-align:center;font-size:15px;line-height:24px;color:var(--ink-soft)}
-.a-write{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:14px;font-size:15px;line-height:22px;color:var(--ink-faint)}
-.app .a-write svg{width:18px;height:18px;stroke-width:1.8}
-.a-echo{margin-top:20px;border-radius:24px;background:var(--accent-soft);padding:16px 18px 18px}
-.a-echo-head{display:flex;align-items:center;gap:9px;font-size:12px;line-height:16px;letter-spacing:1.4px;text-transform:uppercase;color:var(--accent-ink)}
-.a-echo-head em{margin-left:auto;font-style:normal;font-size:14px;letter-spacing:0;text-transform:none;color:var(--chip)}
-.a-dots{display:flex;align-items:center;gap:3px}
-.a-dots i{width:7px;height:7px;border-radius:4px;background:var(--m4)}
-.a-dots i+i{width:5px;height:5px;opacity:.45}.a-dots i+i+i{opacity:.2}
-.a-echo p{margin:10px 0 0;font-size:17px;line-height:24px}
-.a-entry{margin-top:12px;border-radius:24px;border:1px solid var(--line);background:var(--paper);padding:16px 18px}
-.a-entry-when{display:flex;align-items:center;gap:9px;font-size:14px;line-height:20px;color:var(--ink-soft)}
-.a-entry-when i{width:9px;height:9px;border-radius:5px;background:var(--m2)}
-.a-entry p{margin:8px 0 6px;font-size:16px;line-height:23px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.a-entry-feel{font-size:14px;line-height:20px;color:var(--chip)}
-.a-tabs{position:absolute;left:14px;right:14px;bottom:26px;height:66px;border-radius:999px;background:color-mix(in srgb,var(--canvas) 86%,transparent);border:1px solid var(--line);padding:0 8px;display:flex;align-items:center}
-.a-tabs i{flex:1;display:flex;justify-content:center}
-.a-tabs span{width:46px;height:46px;border-radius:23px;display:flex;align-items:center;justify-content:center;color:var(--ink-soft)}
-.a-tabs span.on{background:var(--ink);color:var(--canvas)}
-.a-tabs svg{width:23px;height:23px;stroke-width:2.1}
-.a-recs{padding:59px 12px 34px;display:flex}
-.a-room{flex:1;border-radius:34px;border:1px solid var(--line);background:var(--paper);padding:44px 26px 34px;display:flex;flex-direction:column;align-items:center;justify-content:space-between}
-.a-top{display:flex;flex-direction:column;align-items:center;gap:8px}
-.a-live{display:flex;align-items:center;gap:8px;font-size:13px;line-height:18px;letter-spacing:1.3px;text-transform:uppercase;color:var(--ink-soft)}
-.a-live::before{content:"";width:8px;height:8px;border-radius:4px;background:var(--m5)}
-.a-timer{font:400 36px/43px Unbounded,sans-serif;letter-spacing:-.7px;font-variant-numeric:tabular-nums}
-.a-bars{display:flex;align-items:center;gap:5px;height:108px}
-.a-bars i{width:6px;border-radius:3px;background:var(--bar2);animation:a-bar 1s ease-in-out infinite alternate}
-.a-bars i:nth-child(3n+1){background:var(--bar1)}
-@keyframes a-bar{0%{transform:scaleY(.35)}50%{transform:scaleY(1)}100%{transform:scaleY(.5)}}
-.a-bottom{width:100%;display:flex;flex-direction:column;align-items:center;gap:18px}
-.a-rhint{font-size:15px;line-height:24px;color:var(--ink-soft);text-align:center}
-.a-ctrls{width:100%;display:grid;grid-template-columns:repeat(3,1fr)}
-.a-ctrl{justify-self:center;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:13px;line-height:18px;color:var(--ink-soft)}
-.a-ctrl .c{position:relative;width:84px;height:84px;display:flex;align-items:center;justify-content:center}
-.a-ctrl b{width:64px;height:64px;border-radius:32px;display:flex;align-items:center;justify-content:center}
-.a-ctrl svg{width:25px;height:25px;stroke-width:2.3}
-.a-ctrl.leave{color:var(--leave-ink)}.a-ctrl.leave b{background:color-mix(in srgb,var(--leave) 11%,transparent);color:var(--leave)}
-.a-ctrl.done{color:var(--done-ink)}.a-ctrl.done b{background:color-mix(in srgb,var(--done) 13%,transparent);color:var(--done)}
-.a-ctrl.pause b{width:84px;height:84px;border-radius:42px;background:var(--disc);gap:7px;box-shadow:0 12px 24px rgba(22,24,29,.18)}
-.a-ctrl.pause b i{width:6px;height:21px;border-radius:2px;background:var(--disc-glyph)}
-.a-proc{padding:82px 24px 40px;display:flex;flex-direction:column;gap:30px}
-.a-proc-title{display:flex;align-items:center;gap:10px;font:500 22px/31px Unbounded,sans-serif;letter-spacing:-.44px}
-.a-proc-title span{display:flex;gap:4px;padding-bottom:4px}
-.a-proc-title i{width:5px;height:5px;border-radius:3px;background:var(--accent);animation:a-dot 1.1s ease-in-out infinite}
-.a-proc-title i:nth-child(2){animation-delay:.18s}.a-proc-title i:nth-child(3){animation-delay:.36s}
-@keyframes a-dot{0%,100%{opacity:.25}50%{opacity:1}}
-.a-skel{border:1px solid var(--line);border-radius:26px;background:var(--paper);padding:24px;display:flex;flex-direction:column;gap:12px}
-.a-skel i{height:19px;border-radius:8px;background:var(--skel)}
-.a-skel i:first-child{height:13px;width:44%;margin-bottom:6px}.a-skel i:nth-child(3){width:82%}.a-skel i:nth-child(4){width:58%}
-.a-proc p{font-size:14px;line-height:21px;color:var(--ink-faint)}
-.a-card{padding:50px 22px 0;display:flex;flex-direction:column;gap:14px}
-.a-head{display:flex;flex-direction:column;gap:10px}
-.a-head-row{height:44px;display:flex;align-items:center;justify-content:space-between}
-.a-icon{width:33px;display:flex}.a-icon svg{width:22px;height:22px}.a-bin{justify-content:flex-end;color:#D93A2E}
-.a-kick{font-size:13px;line-height:18px;letter-spacing:1.3px;text-transform:uppercase;color:var(--ink-faint)}
-.a-steps{display:flex;gap:6px}.a-steps i{flex:1;height:3px;border-radius:2px;background:var(--line)}.a-steps i.on{background:var(--ink)}
-.a-title{font:500 25px/30px Unbounded,sans-serif;letter-spacing:-.8px}
-.a-title.big{font-size:27px;line-height:32px}
-.a-said{border-radius:22px;background:var(--line-soft);padding:18px 20px;display:flex;flex-direction:column;gap:14px}
-.a-said p{font-size:17px;line-height:27px}
-.a-player{display:flex;align-items:center;gap:12px}
-.a-play{flex:none;width:42px;height:42px;border-radius:21px;background:var(--ink);color:var(--canvas);display:flex;align-items:center;justify-content:center}
-.a-play svg{width:15px;height:15px;fill:currentColor;stroke:none}
-.a-wave{flex:1;display:flex;align-items:center;gap:3px;height:34px}.a-wave i{flex:1;border-radius:2px;background:var(--line)}.a-wave i.on{background:var(--m5)}
-.a-len{font-size:14px;color:var(--ink-soft);font-variant-numeric:tabular-nums}
-.a-topics{display:flex;flex-wrap:wrap;gap:8px;margin-top:-6px}
-.a-topics span{border:1.5px solid var(--line);border-radius:999px;padding:6px 13px;font-size:14px;line-height:21px;color:var(--ink-soft)}
-.a-cta{position:absolute;left:0;right:0;bottom:0;padding:22px 22px 30px;background:linear-gradient(to bottom,transparent,var(--canvas) 22px)}
-.a-cta>span{position:relative;display:block;width:100%;padding:17px 20px;border-radius:999px;background:var(--ink);color:var(--canvas);font-weight:500;font-size:16px;line-height:21px;text-align:center;transition:opacity .25s}
-.a-cta>span.dim{opacity:.4}
-.a-chips{display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px}
-/*
- * A word keeps its width when it is picked: the mark that takes it off grows
- * into the room its side padding gives up (14px either way), so the words
- * after it stay where they are instead of jumping along the row.
- */
-.a-chip{position:relative;display:inline-flex;align-items:center;border:1.5px solid var(--chip);border-radius:999px;padding:6px 15px;font-size:14px;line-height:21px;color:var(--chip);transition:background .25s,padding .25s var(--ease)}
-.app .a-chip svg{flex:none;width:0;height:10px;margin-left:0;opacity:0;stroke-width:2.8;transition:width .25s var(--ease),margin .25s var(--ease),opacity .2s}
-.a-chip.on{background:color-mix(in srgb,var(--chip) 14%,transparent);padding:6px 7px 6px 9px}
-.app .a-chip.on svg{width:10px;margin-left:4px;opacity:1}
-.a-own{display:contents}
-.a-own>span{display:none}
-.a-own[data-state="add"] .a-add,.a-own[data-state="typing"] .typing,.a-own[data-state="done"] .a-chip.on{display:inline-flex}
-.a-add{position:relative;align-items:center;border:1.5px dashed var(--line);border-radius:999px;padding:6px 13px;font-size:14px;line-height:21px;color:var(--ink-soft)}
-.caret{display:inline-block;width:1.5px;height:17px;background:var(--chip);margin-left:1px;animation:a-caret 1s steps(1) infinite}
-@keyframes a-caret{50%{opacity:0}}
-.a-together{align-self:center;display:flex;align-items:center;gap:7px;margin-top:10px;font-size:15px;font-weight:500;color:var(--accent-ink)}
-.a-together svg{width:14px;height:14px;fill:currentColor;stroke:none}
-.a-moods{display:flex;flex-direction:column;gap:4px;margin:4px -16px 0}
-.a-mrow{position:relative;display:flex;align-items:center;gap:14px;height:56px;border-radius:18px;padding:0 16px;font-size:17px;transition:background .25s}
-.a-mrow>i{width:14px;height:14px;border-radius:7px;flex:none}
-.a-mrow>span{flex:1}
-.a-mrow>svg{width:20px;height:20px;stroke:var(--m5);stroke-width:2.6;opacity:0}
-.a-mrow.on{background:var(--lime-soft);font-weight:600;color:var(--lime-ink)}
-.a-mrow.on>svg{opacity:1}
-.m5{background:var(--m5)}.m4{background:var(--m4)}.m3{background:var(--m3)}.m2{background:var(--m2)}
-.a-saved{display:flex;align-items:center;justify-content:center;font:500 27px/31px Unbounded,sans-serif;letter-spacing:-.8px}
-.a-month{padding:70px 22px 40px;display:flex;flex-direction:column;gap:18px}
-.a-month-head{display:flex;align-items:flex-end;justify-content:space-between}
-.a-month-head div{font:500 27px/31px Unbounded,sans-serif;letter-spacing:-.8px}
-.a-month-head span{font-size:14px;color:var(--ink-soft)}
-.a-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;border:1px solid var(--line);border-radius:22px;background:var(--paper);padding:16px 14px}
-.a-cal i{height:34px;display:flex;align-items:center;justify-content:center;font-style:normal}
-.a-cal i.h{height:18px;font-size:12px;color:var(--ink-faint)}
-.a-cal b{width:12px;height:12px;border-radius:50%}
-.a-cal b.later{border:1.5px solid var(--line)}
-.a-cal .today b{border:1.5px dashed var(--ink-faint);transition:all .45s var(--ease)}
-.a-month.has-day .today b{width:30px;height:30px;border:0;background:radial-gradient(circle,var(--m4) 0 7px,var(--lime) 7.5px)}
-.a-sub{font:500 21px/25px Unbounded,sans-serif;letter-spacing:-.4px;margin-top:6px}
-.a-ebars{display:flex;flex-direction:column;gap:14px}
-.a-ebar>div{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:7px}
-.a-ebar>div>span{font-size:15px;line-height:24px}
-.a-ebar em{display:none;margin-left:8px;font-style:normal;font-size:12px;line-height:18px;background:var(--lime);color:#16181D;border-radius:999px;padding:0 8px}
-.a-month.plus .a-ebar em{display:inline-block;animation:a-plus .35s var(--ease) both}
-@keyframes a-plus{from{opacity:0;transform:translateY(6px)}}
-.a-ebar b{font:500 15px/19px Unbounded,sans-serif;color:var(--ink-soft);font-variant-numeric:tabular-nums}
-.a-ebar s,.a-ebar u{text-decoration:none}
-.a-ebar u{display:none}.a-month.plus .a-ebar u{display:inline}.a-month.plus .a-ebar s{display:none}
-.a-track{display:block;height:8px;border-radius:4px;background:var(--line);overflow:hidden}
-.a-track span{display:block;height:100%;border-radius:4px;background:var(--chip);width:calc(var(--a) / 7 * 100%);transition:width .6s var(--ease)}
-.a-month.plus .a-track span{width:calc(var(--b) / 7 * 100%)}
-.a-affirm{overflow:hidden}
-.af-pick{padding:70px 22px 0}
-.af-top{height:24px;display:flex;align-items:center;justify-content:space-between}
-.af-top svg{width:22px;height:22px;stroke-width:2.2}
-.af-title{display:flex;align-items:center;gap:12px;margin:26px 0 6px;font:500 27px/34px Unbounded,sans-serif;letter-spacing:-.8px}
-.af-mark{flex:none;width:44px;height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 34% 28%,color-mix(in srgb,var(--c-orchid),#fff 50%),var(--c-orchid) 60%,color-mix(in srgb,var(--c-orchid),var(--c-orchid-d) 22%));color:var(--c-orchid-d)}
-.app .af-mark svg{width:23px;height:23px;stroke-width:1.8}
-.app .af-mark .f{fill:currentColor;stroke:none}
-.af-hint{font-size:14px;line-height:21px;color:var(--ink-soft)}
-.ch{position:absolute;animation:ch-drift var(--dr) ease-in-out calc(var(--i) * -1.3s) infinite alternate;transition:opacity .42s calc(var(--i) * 80ms)}
-.a-affirm:not(.on) .ch{opacity:0}
-.ch-shadow{position:absolute;left:15%;top:90%;width:70%;height:17%;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--d) 34%,transparent),color-mix(in srgb,var(--d) 12%,transparent) 60%,transparent);animation:ch-ground var(--fl) ease-in-out calc(var(--i) * -.9s) infinite alternate}
-.ch-rise{position:absolute;inset:0;animation:ch-rise var(--fl) ease-in-out calc(var(--i) * -.9s) infinite alternate}
-.ch-body{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;transform:rotate(var(--turn));transition:transform .42s cubic-bezier(.2,.9,.3,1.2) calc(var(--i) * 80ms)}
-.a-affirm:not(.on) .ch-body{transform:rotate(var(--turn)) scale(.6)}
-.app .ch-body>svg{position:absolute;inset:0;width:100%;height:100%;stroke:none}
-.app .ch-body .g0{stop-color:color-mix(in srgb,var(--f),#fff 55%)}.app .ch-body .g1{stop-color:var(--f)}.app .ch-body .g2{stop-color:color-mix(in srgb,var(--f),var(--d) 38%)}
-.app .ch-face{position:relative;width:50%;height:50%;top:var(--lo);fill:var(--d);stroke:none}
-.app .ch-face .s{fill:none;stroke:var(--d);stroke-width:2.6}
-@keyframes ch-rise{from{transform:translateY(-4.5%)}to{transform:translateY(4.5%)}}
-@keyframes ch-drift{from{transform:translateX(-2.2%)}to{transform:translateX(2.2%)}}
-@keyframes ch-ground{from{opacity:.55;transform:scale(.8)}to{opacity:1;transform:none}}
-.af-bloom{position:absolute;width:1140px;height:1140px;margin:-570px 0 0 -570px;border-radius:50%;background:var(--c-pink);transform:scale(.072);opacity:0;z-index:3;transition:transform .56s cubic-bezier(.65,0,.35,1),opacity 0s .56s}
-.af-spot{position:absolute;width:0;height:0;z-index:5}
-.af-words{position:absolute;inset:0;z-index:4;padding:70px 22px 40px;display:flex;flex-direction:column;opacity:0;transform:translateY(18px);transition:opacity .2s,transform .2s}
-.af-words .a-kick{color:var(--ink-soft)}
-.af-gap{flex:1}.af-gap.low{flex:1.4}
-.app .af-words .ch-face{--d:var(--c-pink-d);top:0;width:72px;height:72px;margin:0 0 18px -6px}
-.af-words p{font-size:34px;line-height:46px}
-.a-affirm.bloomed .ch{opacity:0;transition:opacity .22s}
-.a-affirm.bloomed .af-bloom{transform:none;opacity:1;transition:transform .56s cubic-bezier(.65,0,.35,1)}
-.a-affirm.bloomed .af-words{opacity:1;transform:none;transition:opacity .38s .56s cubic-bezier(.2,.7,.3,1),transform .38s .56s cubic-bezier(.2,.7,.3,1)}
-
-/* the hero: its words and the store stay put while its phone plays the app; the steps run under the phone */
+/* the hero: its words, the phone playing the app, and the store */
 .hero h1{font-size:clamp(34px,3.2vw,46px);letter-spacing:-.03em}
-.stage{min-height:calc(100svh - var(--head));grid-template-rows:minmax(0,1fr) auto;row-gap:18px;padding-block:24px;align-items:center}
+.stage{min-height:calc(100svh - var(--head));grid-template-rows:minmax(0,1fr);row-gap:18px;padding-block:24px;align-items:center}
 .hero-text{grid-column:1/5;grid-row:1;display:flex;flex-direction:column;gap:24px}
 .demo-phone{grid-column:5/9;grid-row:1}
 .hero-store{grid-column:10/13;grid-row:1;display:flex;flex-direction:column;align-items:flex-start;gap:20px}
@@ -528,28 +195,9 @@ p{margin:0}
 .hero-text,.hero-store{animation:rise .6s var(--ease) both}.hero-store{animation-delay:.1s}
 .demo-phone{animation:rise .8s .12s var(--ease) both}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}}
-.prog{grid-column:4/10;grid-row:2;justify-self:center;width:100%;max-width:660px}
-.prog ol{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));list-style:none;margin:0;padding:0}
-.prog ol::before,.prog ol::after{content:"";position:absolute;left:10%;top:7px;height:2px;background:var(--line)}
-.prog ol::before{right:10%}
-.prog ol::after{width:calc(var(--at,0) * 20%);background:var(--ink);transition:width .4s var(--ease)}
-.prog a{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;padding:2px 3px 0;text-align:center;text-wrap:balance;text-decoration:none;font-size:14px;line-height:18px;color:var(--ink-faint);transition:color .3s}
-.prog a i{position:relative;width:12px;height:12px;border-radius:50%;background:var(--canvas);border:2px solid var(--line);transition:background .3s,border-color .3s,box-shadow .3s}
-.prog li.done a i{background:var(--ink);border-color:var(--ink)}
-.prog li.on a{color:var(--ink);font-weight:600}
-.prog li.on a i{background:var(--ink);border-color:var(--ink);box-shadow:0 0 0 4px var(--lime)}
-.js .demo{height:calc(100svh - var(--head) + 4.4 * 40svh)}
-.js .stage{position:sticky;top:var(--head);height:calc(100svh - var(--head))}
-html:not(.js) .prog{display:none}
+.js .stage{height:calc(100svh - var(--head))}
 @media (max-height:640px),(max-width:1079px) and (max-height:899px){.qr-block{display:none}}
-@media (prefers-reduced-motion: reduce){.hero-text,.hero-store,.demo-phone{animation:none}.a-scr,.a-scr.rise{transform:none!important;transition:opacity .2s linear,visibility 0s .2s}.a-scr.on{transition:opacity .2s linear}.a-bars i,.caret,.a-proc-title i,.ch,.ch-rise,.ch-shadow{animation:none}.a-tap.go{animation:none}.prog a,.prog a i,.prog ol::after,.a-chip,.a-chip svg,.a-mrow,.a-track span,.a-cal .today b,.ch,.ch-body,.af-bloom,.af-words{transition:none!important}}
-
-/* the video: the App Store preview's moments in the Product Hunt frame, with its music; it plays only when asked */
-.film{padding-top:clamp(72px,8vw,120px)}
-.film h2{grid-column:1/13;font-size:clamp(28px,3vw,44px);letter-spacing:-.03em}
-.film-frame{grid-column:1/13;margin-top:clamp(24px,3vw,40px);aspect-ratio:16/9;border-radius:26px;overflow:hidden;border:1px solid var(--line);background:var(--paper);box-shadow:var(--shadow)}
-.film video{display:block;width:100%;height:100%}
-@media (max-width:760px){.film-frame{border-radius:18px}}
+@media (prefers-reduced-motion: reduce){.hero-text,.hero-store,.demo-phone{animation:none}}
 
 /* questions */
 .faq-sec h2{font-size:clamp(28px,3vw,44px);letter-spacing:-.03em}
@@ -569,18 +217,17 @@ footer a:hover{color:var(--ink)}
 footer .made{margin-right:auto;order:-1}
 .bar{position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:30;display:none;align-items:center;justify-content:center;gap:10px;height:54px;border-radius:999px;background:var(--ink);color:var(--canvas);font-weight:500;font-size:17px;text-decoration:none;box-shadow:0 12px 30px -10px rgba(22,24,29,.45);transform:translateY(140%);transition:transform .3s var(--ease)}
 
-/* 1079 and narrower: the store moves under the words, the steps stay under the phone */
+/* 1079 and narrower: the store moves under the words */
 @media (max-width:1079px){
-.stage{grid-template-rows:minmax(0,1fr) auto auto minmax(0,1fr) auto}
+.stage{grid-template-rows:minmax(0,1fr) auto auto minmax(0,1fr)}
 .hero-text{grid-column:1/7;grid-row:2}
 .hero-store{grid-column:1/7;grid-row:3;margin-top:12px}
 .demo-phone{grid-column:7/13;grid-row:1/5}
-.prog{grid-column:7/13;grid-row:5}
 .demo-phone.glow::before{width:min(560px,52vw);height:min(560px,52vw)}
 .faq-sec h2,.faq{grid-column:1/13}.faq{margin-top:24px}
 }
 
-/* phones: one column, the words over the phone and the steps under it; the store button waits at the bottom */
+/* phones: one column, the words over the phone; the store button waits at the bottom */
 @media (max-width:760px){
 .g{display:block}
 .hero h1{font-size:clamp(30px,8.6vw,38px)}
@@ -594,8 +241,6 @@ footer .made{margin-right:auto;order:-1}
 .js .stage{display:flex;flex-direction:column;align-items:stretch;gap:14px;padding:14px 0 84px}
 .js .demo-phone{flex:1;min-height:0;margin:0}
 .js .hero-store{display:none}
-.prog{max-width:none}
-.prog a{font-size:12px;line-height:16px;gap:8px}
 .bar{display:flex}
 .past-hero .bar{transform:none}
 footer{padding-bottom:96px}
@@ -605,6 +250,53 @@ footer{padding-bottom:96px}
 .hero .lede{font-size:15px;line-height:1.4}
 .js .stage{gap:10px;padding-bottom:76px}
 }
+`;
+
+/** Home's own styles, for the share image only: the page itself shows the app as a video. */
+const APP_CSS = `
+.app svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.a-status{position:absolute;left:0;right:0;top:0;height:54px;padding:0 34px 0 44px;display:flex;align-items:center;justify-content:space-between;font-weight:600;font-size:16px;z-index:6}
+.a-status .island{position:absolute;left:136px;top:11px;width:118px;height:34px;border-radius:20px;background:#000}
+.a-status .batt{width:22px;height:11px;border-radius:3px;border:1.5px solid var(--ink);padding:1.5px;display:flex}
+.a-status .batt b{flex:1;border-radius:1px;background:var(--ink)}
+.a-scr{position:absolute;inset:0;background:var(--canvas);opacity:0;visibility:hidden;transform:translateY(16px);transition:opacity .35s var(--ease),transform .35s var(--ease),visibility 0s .35s}
+.a-scr.on{opacity:1;visibility:visible;transform:none;transition:opacity .35s var(--ease),transform .35s var(--ease)}
+.a-home{padding:70px 22px 0}
+.a-date{height:44px;display:flex;align-items:center;gap:10px;font-size:13px;letter-spacing:1.3px;text-transform:uppercase;color:var(--ink-faint)}
+.a-today{flex:1;text-align:center}
+.a-plan{flex:none;width:44px;height:44px;border-radius:22px;border:1px solid var(--line);background:var(--paper);display:flex;align-items:center;justify-content:center;color:var(--ink-soft)}
+.app .a-plan svg{width:20px;height:20px;stroke-width:1.9}
+.a-h1{margin-top:44px;font:500 27px/31px Unbounded,sans-serif;letter-spacing:-.8px}
+.a-rec{position:relative;width:196px;height:196px;margin:38px auto 0;display:flex;align-items:center;justify-content:center}
+.a-btn{position:relative;width:152px;height:152px;border-radius:76px;background:var(--rec);box-shadow:0 14px 28px rgba(22,24,29,.22);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;overflow:hidden}
+.a-gloss{position:absolute;left:18px;top:14px;width:80px;height:44px;border-radius:40px;background:rgba(255,255,255,.07);transform:rotate(-14deg)}
+.app .a-mic{width:34px;height:41px;stroke:#FBF7F0;stroke-width:2.6}
+.app .a-mark{width:52px;height:20px;stroke:#D7F26B;stroke-width:3;fill:none}
+.app .a-mark circle{fill:#D7F26B;stroke:none}
+.a-hint{margin-top:2px;text-align:center;font-size:15px;line-height:24px;color:var(--ink-soft)}
+.a-write{display:flex;justify-content:center;margin-top:20px}
+.a-write span{min-height:44px;display:flex;align-items:center;gap:9px;padding:10px 18px;border-radius:999px;border:1px solid var(--line);background:var(--paper);font-size:15px;line-height:22px;color:var(--ink)}
+.app .a-write svg{width:18px;height:18px;stroke-width:1.8;color:var(--ink-soft)}
+.a-echo{margin-top:18px;border-radius:24px;background:var(--accent-soft);padding:16px 18px 18px}
+.a-echo-head{display:flex;align-items:center;gap:9px;font-size:12px;line-height:16px;letter-spacing:1.4px;text-transform:uppercase;color:var(--accent-ink)}
+.a-echo-head em{margin-left:auto;font-style:normal;font-size:14px;letter-spacing:0;text-transform:none;color:var(--chip)}
+.a-dots{display:flex;align-items:center;gap:3px}
+.a-dots i{width:7px;height:7px;border-radius:4px;background:var(--m4)}
+.a-dots i+i{width:5px;height:5px;opacity:.45}.a-dots i+i+i{opacity:.2}
+.a-echo p{margin:10px 0 0;font-size:17px;line-height:24px}
+.a-entry{margin-top:26px;border-radius:24px;border:1px solid var(--line);background:var(--paper);padding:16px 18px}
+.a-entry-when{display:flex;align-items:center;gap:9px;font-size:14px;line-height:20px;color:var(--ink-soft)}
+.a-entry-when i{width:9px;height:9px;border-radius:5px;background:var(--m2)}
+.a-entry p{margin:8px 0 6px;font-size:16px;line-height:23px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.a-entry-feel{font-size:14px;line-height:20px;color:var(--chip)}
+.a-tabs{position:absolute;left:14px;right:14px;bottom:26px;height:66px;border-radius:999px;background:color-mix(in srgb,var(--canvas) 86%,transparent);border:1px solid var(--line);padding:0 8px;display:flex;align-items:center}
+.a-tabs i{flex:1;display:flex;justify-content:center}
+.a-tabs span{width:46px;height:46px;border-radius:23px;display:flex;align-items:center;justify-content:center;color:var(--ink-soft)}
+.a-tabs span.on{background:var(--ink);color:var(--canvas)}
+.a-tabs svg{width:23px;height:23px;stroke-width:2.1}
+.af-mark{flex:none;width:44px;height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 34% 28%,color-mix(in srgb,var(--c-orchid),#fff 50%),var(--c-orchid) 60%,color-mix(in srgb,var(--c-orchid),var(--c-orchid-d) 22%));color:var(--c-orchid-d)}
+.app .af-mark svg{width:23px;height:23px;stroke-width:1.8}
+.app .af-mark .f{fill:currentColor;stroke:none}
 `;
 
 // ---------------------------------------------------------------- scripts
@@ -619,77 +311,34 @@ apply(stored());
 })();`;
 
 /**
- * The hero's phone, walked by the scroll and never driving it: the stage is
- * pinned, its words and the store stay as they are, and where the page is
- * decides which screen the phone shows and how far along it is. Each of the
- * five steps owns a stretch of the section (W, in 40svh units; the first is
- * short, so the first tap comes as soon as the page moves, and .js .demo's
- * height holds their sum), and inside it a stretch of the app's own timeline
- * (milliseconds of a twenty-five-second walk through the flow), so a tap or
- * a typed letter lands at the same place every time. The top of the page is
- * the start of the walk: the home screen.
- *
- * The phone is sized from what the stage leaves it, not from the window's
- * height: on a phone the browser's bars fold away as the page scrolls, which
- * grows the window but not the stage (100svh), and there the words above
- * the phone and the steps under it keep their room.
+ * The hero's phone is sized from what the stage leaves it, not from the
+ * window's height: on a phone the browser's bars fold away as the page
+ * scrolls, which grows the window but not the stage (100svh), and there the
+ * words above the phone keep their room. Its video plays while it is on
+ * screen, never when motion is unwelcome, and a refused play (Low Power Mode)
+ * leaves the poster.
  *
  * The header's download button and, on a phone, the store bar at the bottom
  * show while the hero's own App Store badge is out of sight, to the end of
  * the page; on a phone that badge is not drawn at all, so the bar is there
  * from the start.
  */
-const DEMO_SCRIPT = `
-(function(){var d=document.documentElement,demo=document.querySelector('.demo');if(!demo)return;
-var stage=demo.querySelector('.stage'),app=demo.querySelector('.app'),words=demo.querySelector('.hero-text'),prog=demo.querySelector('.prog');
-var marks=prog.querySelectorAll('li');
-var W=[.4,1,1,1,1],C=[0];W.forEach(function(w,k){C.push(C[k]+w)});var sum=C[5];
-var R=[[700,1900],[2300,8900],[8900,20200],[20200,22600],[22600,25000]];
-var S={home:[0,2300],rec:[2300,7600],proc:[7600,8900],words:[8900,11400],feel:[11400,16800],mood:[16800,19000],saved:[19000,20200],month:[20200,22600],affirm:[22600,1e9]};
-var TAPS={rec:1500,done:7050,next1:10850,tired:12300,calm:13100,add:13900,next2:16150,good:17600,save:18450,pick:23600};
-var scenes={},taps={};
-app.querySelectorAll('[data-scene]').forEach(function(e){scenes[e.dataset.scene]=e});
-app.querySelectorAll('[data-tap]').forEach(function(e){taps[e.dataset.tap]=e});
-var q=function(s){return app.querySelector(s)};
-var timer=q('.a-timer'),own=q('.a-own'),typed=q('.a-own-text'),moodBtn=q('.a-mood-btn'),rows=app.querySelectorAll('.a-mrow'),month=q('.a-month'),affirm=scenes.affirm;
-var tired=q('[data-chip="tired"]'),calm=q('[data-chip="calm"]'),word=own.dataset.word;
-var still=window.matchMedia('(prefers-reduced-motion: reduce)');
-var last={};
-function set(k,v,f){if(last[k]!==v){last[k]=v;f(v)}}
-function render(t,i){
-Object.keys(S).forEach(function(k){set('s'+k,t>=S[k][0]&&t<S[k][1],function(v){scenes[k].classList.toggle('on',v)})});
-Object.keys(TAPS).forEach(function(k){set('t'+k,t>=TAPS[k]-300&&t<TAPS[k]+300,function(v){var e=taps[k];if(v&&e&&!still.matches){e.classList.remove('go');void e.offsetWidth;e.classList.add('go')}})});
-var secs=t>=S.rec[0]&&t<S.rec[1]?Math.min(24,Math.floor((t-S.rec[0])/4700*24)):0;
-set('timer',secs,function(v){timer.textContent='0:'+(v<10?'0':'')+v});
-set('tired',t>=TAPS.tired+120,function(v){tired.classList.toggle('on',v);moodBtn.classList.toggle('dim',!v)});
-set('calm',t>=TAPS.calm+120,function(v){calm.classList.toggle('on',v)});
-set('own',t<TAPS.add+200?'add':t<TAPS.next2?'typing':'done',function(v){own.dataset.state=v});
-var from=TAPS.add+350;
-set('typed',t<from?0:Math.max(0,Math.min(word.length,Math.floor((t-from)/190)+1)),function(v){typed.textContent=word.slice(0,v)});
-set('mood',t>=TAPS.good+120?1:2,function(v){rows.forEach(function(r,k){r.classList.toggle('on',k===v)})});
-set('day',t>=S.month[0]+500,function(v){month.classList.toggle('has-day',v)});
-set('plus',t>=S.month[0]+1000,function(v){month.classList.toggle('plus',v)});
-set('bloom',t>=TAPS.pick+150,function(v){affirm.classList.toggle('bloomed',v)});
-set('step',i,function(v){marks.forEach(function(e,k){e.classList.toggle('on',k===v);e.classList.toggle('done',k<v)});prog.style.setProperty('--at',v)});
-}
-function top(){return parseFloat(getComputedStyle(stage).top)||0}
-function frame(){var r=demo.getBoundingClientRect(),h=top(),total=demo.offsetHeight-stage.offsetHeight;
-var u=Math.max(0,Math.min(1,(h-r.top)/total))*sum,i=0;while(i<4&&u>=C[i+1])i++;var f=Math.min(1,(u-C[i])/W[i]);
-render(r.top>h?0:R[i][0]+f*(R[i][1]-R[i][0]),i)}
+const HERO_SCRIPT = `
+(function(){var d=document.documentElement,hero=document.querySelector('.hero');if(!hero)return;
+var stage=hero.querySelector('.stage'),words=hero.querySelector('.hero-text'),ph=hero.querySelector('.phone'),v=hero.querySelector('video');
 function size(){var c=getComputedStyle(stage),wide=innerWidth>760,gap=parseFloat(c.rowGap)||0;
-var room=stage.clientHeight-parseFloat(c.paddingTop)-parseFloat(c.paddingBottom)-prog.offsetHeight-gap-(wide?0:words.offsetHeight+gap);
-var s=wide?Math.max(.42,Math.min(.78,(room-24)/844)):Math.max(.2,Math.min(.56,(room-12)/844));
-demo.querySelector('.phone').style.setProperty('--s',s.toFixed(3))}
-var busy=false;
-addEventListener('scroll',function(){if(!busy){busy=true;requestAnimationFrame(function(){busy=false;frame()})}},{passive:true});
-addEventListener('resize',function(){size();frame()});
-marks.forEach(function(e,k){e.querySelector('a').addEventListener('click',function(ev){ev.preventDefault();
-var r=demo.getBoundingClientRect(),total=demo.offsetHeight-stage.offsetHeight;
-window.scrollTo({top:scrollY+r.top-top()+Math.ceil(C[k]/sum*total)+2,behavior:still.matches?'auto':'smooth'})})});
-var badge=demo.querySelector('.hero-store .badge');
-if('IntersectionObserver' in window){new IntersectionObserver(function(en){d.classList.toggle('past-hero',!en[0].isIntersecting)},{rootMargin:'-80px 0px 0px 0px'}).observe(badge)}
-size();frame();
-if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){size();frame()});
+var room=stage.clientHeight-parseFloat(c.paddingTop)-parseFloat(c.paddingBottom)-(wide?0:words.offsetHeight+gap);
+var s=wide?Math.max(.42,Math.min(.78,(room-24)/844)):Math.max(.2,Math.min(.62,(room-12)/844));
+ph.style.setProperty('--s',s.toFixed(3))}
+addEventListener('resize',size);size();
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(size);
+var still=window.matchMedia('(prefers-reduced-motion: reduce)'),seen=true;
+function go(){if(seen&&!still.matches){var p=v.play();if(p&&p.catch)p.catch(function(){})}else{v.pause()}}
+if(still.addEventListener)still.addEventListener('change',go);
+var io='IntersectionObserver' in window;
+if(io){new IntersectionObserver(function(en){seen=en[0].isIntersecting;go()}).observe(v)}else{go()}
+var badge=hero.querySelector('.hero-store .badge');
+if(io){new IntersectionObserver(function(en){d.classList.toggle('past-hero',!en[0].isIntersecting)},{rootMargin:'-80px 0px 0px 0px'}).observe(badge)}
 })();`;
 
 // ---------------------------------------------------------------- the page
@@ -703,7 +352,6 @@ function page(lang) {
       <button type="button" data-set="dark" aria-pressed="false" onclick="vidlunTheme('dark')" title="${escape(c.theme.dark)}">${THEME_ICONS.dark}<span>${escape(c.theme.dark)}</span></button>
     </div>`;
   const qr = `<div class="qr">${QR}</div>`;
-  const steps = c.demo.steps;
 
   const body = `<script>document.documentElement.classList.add('js')</script>
 <a class="skip" href="#main">${escape(c.skip)}</a>
@@ -716,31 +364,19 @@ function page(lang) {
   </div>
 </div></header>
 <main id="main" class="wrap">
-  <section class="hero demo" id="how">
+  <section class="hero" id="how">
     <div class="stage g">
       <div class="hero-text">
         <h1>${escape(c.hero.title)}</h1>
         <p class="lede">${escape(c.hero.sub)}</p>
       </div>
-      <div class="demo-phone glow">${phone(c.demo.alt, liveScreens(c.app))}</div>
+      <div class="demo-phone glow">${videoPhone(c.demo.alt, lang)}</div>
       <div class="hero-store">
         <div class="qr-block">${qr}<p class="qr-hint">${escape(c.hero.qr)}</p></div>
         ${badge(c)}
         <hr>
         <ul class="minifacts">${c.hero.facts.map((fact) => `<li>${escape(fact)}</li>`).join('')}</ul>
       </div>
-      <nav class="prog" aria-label="${escape(c.demo.label)}">
-        <ol>${steps.map((step, i) => `<li${i === 0 ? ' class="on"' : ''}><a href="#how"><i></i><span>${escape(step)}</span></a></li>`).join('')}</ol>
-      </nav>
-    </div>
-  </section>
-
-  <section class="film g" id="video">
-    <h2>${escape(c.film.title)}</h2>
-    <div class="film-frame">
-      <video controls playsinline preload="none" width="1920" height="1080" poster="${videoUrl(lang, 'jpg')}" aria-label="${escape(c.film.label)}">
-        <source src="${videoUrl(lang, 'mp4')}" type="video/mp4">
-      </video>
     </div>
   </section>
 
@@ -760,7 +396,7 @@ function page(lang) {
 </footer>
 <a class="bar" href="${APP_STORE}">${escape(c.badge)}</a>
 <script>${THEME_SCRIPT}</script>
-<script>${DEMO_SCRIPT}</script>`;
+<script>${HERO_SCRIPT}</script>`;
 
   const canonical = lang === 'en' ? `${SITE}/en` : `${SITE}/`;
   const jsonLd = JSON.stringify({
@@ -829,7 +465,7 @@ ${body}
   const previewFile = `<title>${escape(lang === 'en' ? 'Vidlun landing (EN)' : c.title)}</title>
 <link rel="stylesheet" href="${fonts}">
 <style>${CSS}</style>
-${body.replace(/href="\/(en|privacy|terms|support)(-en)?(#[a-z0-9-]+)?"/g, (m) => m.replace('href="/', `href="${SITE}/`)).replace('href="/"', `href="${SITE}/"`)}`;
+${body.replace(/href="\/(en|privacy|terms|support)(-en)?(#[a-z0-9-]+)?"/g, (m) => m.replace('href="/', `href="${SITE}/`)).replace('href="/"', `href="${SITE}/"`).replace(/(src|poster)="\/video\//g, `$1="${SITE}/video/`)}`;
   return { full, previewFile };
 }
 
@@ -872,7 +508,7 @@ function ogPage(lang) {
   ].join('');
   return `<!doctype html>
 <html lang="${lang}" data-theme="light">
-<head><meta charset="utf-8"><style>${fonts}${CSS}${OG_CSS}</style></head>
+<head><meta charset="utf-8"><style>${fonts}${CSS}${APP_CSS}${OG_CSS}</style></head>
 <body class="og">
 <div class="og-text">
   <div class="og-brand">Vidlun</div>
@@ -880,7 +516,7 @@ function ogPage(lang) {
   <p class="og-sub">${escape(c.hero.sub)}</p>
   <div class="og-foot">${BADGE}<span>vidlun.app</span></div>
 </div>
-<div class="og-phone glow">${phone(c.hero.alt, homeScreen(c.app, false))}</div>
+<div class="og-phone glow">${phone(c.hero.alt, homeScreen(c.app))}</div>
 </body>
 </html>
 `;
