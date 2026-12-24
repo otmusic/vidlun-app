@@ -1,3 +1,4 @@
+import { NEW_FEATURES, type NewFeature } from '../../domain/entities/NewFeature';
 import type { AffirmationFrequency } from '../../domain/ports/IAffirmationReminders';
 import {
   DEFAULT_SETTINGS,
@@ -86,6 +87,7 @@ function merge(parsed: unknown): Settings {
         ? record['journalLock']
         : DEFAULT_SETTINGS.journalLock,
     moodChart: chartOr(record['moodChart']),
+    seenFeatures: featuresOr(record['seenFeatures']),
   };
 }
 
@@ -114,6 +116,11 @@ function versionOr(value: unknown): string | null {
 
 function chartOr(value: unknown): Settings['moodChart'] {
   return value === 'bars' || value === 'line' ? value : DEFAULT_SETTINGS.moodChart;
+}
+
+/** Absent in a record from before the update, which is what makes the new things new there. */
+function featuresOr(value: unknown): readonly NewFeature[] {
+  return Array.isArray(value) ? NEW_FEATURES.filter((feature) => value.includes(feature)) : [];
 }
 
 function minuteOr(value: unknown, fallback: number): number {

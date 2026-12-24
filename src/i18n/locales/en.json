@@ -339,6 +339,8 @@
   "tab.journal": "Journal",
   "tab.stats": "Statistics",
   "tab.me": "Me",
+  "tab.withNews": "{{tab}}, something new",
+  "news.new": "new",
   "turn.question": "What are you feeling right now?",
   "turn.hint": "You can pick one emotion or a few.",
   "turn.together": "Choose together",

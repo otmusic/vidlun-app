@@ -1,6 +1,7 @@
 import type { Emotion } from '@/domain/entities/Emotion';
 import type { EmotionVocabulary } from '@/domain/entities/EmotionVocabulary';
 import { affirmationFrequencyFor, readsInFull, type Entitlement } from '@/domain/entities/Entitlement';
+import type { NewFeature } from '@/domain/entities/NewFeature';
 import type { LockMethod } from '@/domain/ports/IScreenLock';
 import type { Settings } from '@/domain/ports/ISettings';
 import type { StoreRelease } from '@/domain/ports/IStoreListing';
@@ -14,14 +15,16 @@ import { wordsOffered, wordsWithoutReading } from '../components/emotionTone';
 import { FeedbackSheet } from '../components/FeedbackSheet';
 import { WishSheet } from '../components/WishSheet';
 import { MilestoneSheet } from '../components/MilestoneSheet';
-import { TabBar } from '../components/TabBar';
+import { TABS, TabBar } from '../components/TabBar';
 import { Toast, type ToastLine } from '../components/Toast';
 import { UndoToast } from '../components/UndoToast';
 import { letterSteps } from '../hooks/letterSteps';
 import type { CaptureFlow, CaptureStage, Notice } from '../hooks/useCaptureFlow';
+import { useFeatureNews } from '../hooks/useFeatureNews';
 import { SwipeBack } from '../components/SwipeBack';
 import { EntryDetailScreen } from './EntryDetailScreen';
 import { drawnOf, nextStack, screenKeyOf } from './screenStack';
+import { newsOn } from './featureNews';
 import { tabFor } from './tabFor';
 import { useTheme } from '../theme/ThemeProvider';
 import { HistoryScreen } from './HistoryScreen';
@@ -91,6 +94,7 @@ export interface CaptureFlowScreenProps {
 
 export function CaptureFlowScreen(props: CaptureFlowScreenProps): React.JSX.Element {
   const tab = tabFor(props.flow.stage);
+  const { news, markSeen } = useFeatureNews(props.settings, props.flow.letters, props.onSettingsChange);
   /*
    * The sheets are held here, above the tab bar, rather than inside the
    * screens that open them: they cover the bar while open, and drawing
@@ -185,6 +189,8 @@ export function CaptureFlowScreen(props: CaptureFlowScreenProps): React.JSX.Elem
                   setAddingWish(true);
                 }}
                 covered={!top || affirmationFrom !== null}
+                news={news}
+                onNewsSeen={markSeen}
               />
             </SwipeBack>
           </Layer>
@@ -193,6 +199,7 @@ export function CaptureFlowScreen(props: CaptureFlowScreenProps): React.JSX.Elem
       {tab === null ? null : (
         <TabBar
           active={tab}
+          marked={TABS.filter((each) => newsOn(each, news).length > 0)}
           t={props.t}
           onSelect={(next) => {
             if (next === 'home') {
@@ -445,6 +452,9 @@ function Stage(
     readonly onAddWish: () => void;
     /** Drawn under the screen on top, or under the affirmation. */
     readonly covered: boolean;
+    /** The new things not pointed out yet. */
+    readonly news: readonly NewFeature[];
+    readonly onNewsSeen: (features: readonly NewFeature[]) => void;
   },
 ): React.JSX.Element {
   const { flow, t } = props;
@@ -803,6 +813,8 @@ function Stage(
           }}
           onOpenLetters={flow.openLetters}
           onDeleteLetter={flow.deleteLetter}
+          news={newsOn('me', props.news)}
+          onNewsSeen={props.onNewsSeen}
         />
       );
 

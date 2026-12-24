@@ -96,7 +96,10 @@ export interface Palette {
    * the one it fixed for "lonely". The colour of an entry is its mood's.
    */
   readonly tag: string;
-  /** Deleting an entry. Red, and only ever a control's colour, never a feeling's. */
+  /**
+   * Deleting an entry, and the dot over something new (owner's word,
+   * 2026-12-23). Red, and only ever a control's colour, never a feeling's.
+   */
   readonly danger: string;
   /**
    * What a sheet lays over the screen behind it. Darker than the 42% two

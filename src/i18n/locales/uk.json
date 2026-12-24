@@ -339,6 +339,8 @@
   "tab.journal": "Щоденник",
   "tab.stats": "Статистика",
   "tab.me": "Я",
+  "tab.withNews": "{{tab}}, є нове",
+  "news.new": "нове",
   "turn.question": "Що ти зараз відчуваєш?",
   "turn.hint": "Можеш обрати одну емоцію або кілька.",
   "turn.together": "Обрати разом",

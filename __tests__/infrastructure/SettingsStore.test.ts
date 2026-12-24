@@ -1,3 +1,4 @@
+import { NEW_FEATURES } from '@/domain/entities/NewFeature';
 import { DEFAULT_SETTINGS } from '@/domain/ports/ISettings';
 import { SettingsStore } from '@/infrastructure/settings/SettingsStore';
 import { InMemoryKeyValueStore } from './fakes';
@@ -48,6 +49,7 @@ describe('SettingsStore', () => {
       affirmationFrequency: 'monthly',
       journalLock: true,
       moodChart: 'line',
+      seenFeatures: ['futureLetter'],
     });
 
     expect(await subject.read()).toEqual({
@@ -64,6 +66,7 @@ describe('SettingsStore', () => {
       affirmationFrequency: 'monthly',
       journalLock: true,
       moodChart: 'line',
+      seenFeatures: ['futureLetter'],
     });
   });
 
@@ -95,6 +98,29 @@ describe('SettingsStore', () => {
     expect(read.journalLock).toBe(false);
   });
 
+  it('calls nothing new on a fresh install, where everything is', async () => {
+    const { subject } = setup();
+
+    expect((await subject.read()).seenFeatures).toEqual(NEW_FEATURES);
+  });
+
+  it('takes a record from before the update for someone who has seen none of the new things', async () => {
+    const { store, subject } = setup();
+    await store.setItem('vidlun.settings', JSON.stringify({ locale: 'uk', hasOnboarded: true }));
+
+    expect((await subject.read()).seenFeatures).toEqual([]);
+  });
+
+  it('forgets a thing that is no longer pointed out', async () => {
+    const { store, subject } = setup();
+    await store.setItem(
+      'vidlun.settings',
+      JSON.stringify({ hasOnboarded: true, seenFeatures: ['oldThing', 'futureLetter', 7] }),
+    );
+
+    expect((await subject.read()).seenFeatures).toEqual(['futureLetter']);
+  });
+
   it('falls back to defaults rather than failing on an unreadable file', async () => {
     const { store, subject } = setup();
     await store.setItem('vidlun.settings', 'not json');
@@ -120,6 +146,7 @@ describe('SettingsStore', () => {
       affirmationFrequency: 'weekly',
       journalLock: false,
       moodChart: 'bars',
+      seenFeatures: [],
     });
   });
 

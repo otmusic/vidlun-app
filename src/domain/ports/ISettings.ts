@@ -1,3 +1,4 @@
+import { NEW_FEATURES, type NewFeature } from '../entities/NewFeature';
 import type { AffirmationFrequency } from './IAffirmationReminders';
 
 /**
@@ -53,6 +54,8 @@ export interface Settings {
    * the chart opens the way it was left rather than resetting every visit.
    */
   readonly moodChart: MoodChartView;
+  /** The new things already pointed out (owner's word, 2026-12-23), so each is once. */
+  readonly seenFeatures: readonly NewFeature[];
 }
 
 /**
@@ -80,6 +83,12 @@ export const DEFAULT_SETTINGS: Settings = {
   affirmationFrequency: 'weekly',
   journalLock: false,
   moodChart: 'bars',
+  /*
+   * All of them for someone who has just installed Vidlun: to them the whole
+   * app is new, and a dot on one corner of it says nothing. A record stored
+   * before this field existed is an update, and reads as none seen.
+   */
+  seenFeatures: NEW_FEATURES,
 };
 
 /**

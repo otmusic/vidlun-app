@@ -3,6 +3,7 @@ import { Alert, Pressable, ScrollView, Switch, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
 import { affirmationFrequencyFor, readsInFull, type Entitlement } from '@/domain/entities/Entitlement';
+import type { NewFeature } from '@/domain/entities/NewFeature';
 import type { AffirmationFrequency } from '@/domain/ports/IAffirmationReminders';
 import type { LockMethod } from '@/domain/ports/IScreenLock';
 import type { Settings, ThemeChoice } from '@/domain/ports/ISettings';
@@ -14,8 +15,10 @@ import { TAB_BAR_ROOM } from '../components/TabBar';
 import { Button, TapTarget } from '../components/Button';
 import { Icon, ICON_SIZE } from '../components/Icon';
 import { ModalSheet, SheetClose } from '../components/ModalSheet';
+import { NewGlow } from '../components/NewGlow';
 import { useDrawnSides } from '../hooks/useDrawnSides';
 import { useDrawnTop } from '../hooks/useDrawnTop';
+import { useNewsHere } from '../hooks/useFeatureNews';
 import { useLargeText } from '../hooks/useLargeText';
 import { useTheme } from '../theme/ThemeProvider';
 import { backupWhen } from './backupWhen';
@@ -110,12 +113,16 @@ export function ProfileScreen(props: {
   /** "My letters": every letter with its replies. */
   readonly onOpenLetters: () => void;
   readonly onDeleteLetter: (id: string) => void;
+  /** What on this page is new and not pointed out yet. */
+  readonly news: readonly NewFeature[];
+  readonly onNewsSeen: (features: readonly NewFeature[]) => void;
 }): React.JSX.Element {
   const theme = useTheme();
   const large = useLargeText();
   const top = useDrawnTop(70);
   const sides = useDrawnSides();
   const { settings, t } = props;
+  const news = useNewsHere(props.news, props.onNewsSeen);
   const [pickingTime, setPickingTime] = useState(false);
   const [pickingLetterDay, setPickingLetterDay] = useState(false);
   /*
@@ -153,6 +160,7 @@ export function ProfileScreen(props: {
         letters={props.letters}
         today={props.today}
         locale={settings.locale}
+        isNew={news.includes('futureLetter')}
         t={t}
         onWrite={() => {
           setPickingLetterDay(true);
@@ -688,6 +696,8 @@ function Letters(props: {
   readonly letters: LetterShelf | null;
   readonly today: Date;
   readonly locale: Locale;
+  /** Lit on the first visit after the update that brought the letters. */
+  readonly isNew: boolean;
   readonly t: Translate;
   readonly onWrite: () => void;
   readonly onOpen: (id: string) => void;
@@ -767,8 +777,13 @@ function Letters(props: {
   }
 
   return (
-    <Section>
-      <Row title={t('letter.title')} hint={t('letter.hint')} onPress={props.onWrite}>
+    <Section isNew={props.isNew}>
+      <Row
+        title={t('letter.title')}
+        hint={t('letter.hint')}
+        newLabel={props.isNew ? t('news.new') : undefined}
+        onPress={props.onWrite}
+      >
         <Pill label={t('letter.write')} />
       </Row>
       {all}
@@ -836,6 +851,8 @@ function Section(props: {
   readonly children: React.ReactNode;
   /** A quiet line under the card, aligned with the rows' text. */
   readonly footer?: string;
+  /** Lights the card: something in it came with an update. */
+  readonly isNew?: boolean;
 }): React.JSX.Element {
   const theme = useTheme();
 
@@ -851,6 +868,7 @@ function Section(props: {
           paddingHorizontal: 20,
         }}
       >
+        {props.isNew === true ? <NewGlow radius={22} /> : null}
         {props.children}
       </View>
       {props.footer === undefined ? null : (
@@ -900,6 +918,8 @@ function backupHint(
 function Row(props: {
   readonly title: string;
   readonly hint?: string;
+  /** "New" in the app's words, for the row of a lit card. */
+  readonly newLabel?: string;
   readonly children: React.ReactNode;
   readonly onPress?: () => void;
 }): React.JSX.Element {
@@ -918,7 +938,7 @@ function Row(props: {
       }}
     >
       <View style={large ? { alignSelf: 'stretch' } : { flex: 1 }}>
-        <Heading title={props.title} hint={props.hint} />
+        <Heading title={props.title} hint={props.hint} isNew={props.newLabel !== undefined} />
       </View>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>{props.children}</View>
     </View>
@@ -927,21 +947,34 @@ function Row(props: {
   return props.onPress === undefined ? (
     body
   ) : (
-    <Pressable accessibilityRole="button" accessibilityLabel={props.title} onPress={props.onPress}>
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={props.newLabel === undefined ? props.title : `${props.title}, ${props.newLabel}`}
+      onPress={props.onPress}
+    >
       {body}
     </Pressable>
   );
 }
 
 /** A row's name and the line under it that says how it stands. */
-function Heading(props: { readonly title: string; readonly hint?: string }): React.JSX.Element {
+function Heading(props: {
+  readonly title: string;
+  readonly hint?: string;
+  /** The line under the name in ink: grey is too faint on a lit card. */
+  readonly isNew?: boolean;
+}): React.JSX.Element {
   return (
     <View style={{ gap: 3 }}>
       <AppText variant="body" style={{ fontSize: 16 }}>
         {props.title}
       </AppText>
       {props.hint === undefined ? null : (
-        <AppText variant="secondary" color="inkFaint" style={{ fontSize: 13, letterSpacing: 0 }}>
+        <AppText
+          variant="secondary"
+          color={props.isNew === true ? 'ink' : 'inkFaint'}
+          style={{ fontSize: 13, letterSpacing: 0 }}
+        >
           {props.hint}
         </AppText>
       )}

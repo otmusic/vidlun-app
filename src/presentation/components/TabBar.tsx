@@ -6,6 +6,7 @@ import type { Translate, TranslationKey } from '@/i18n';
 
 import { useColumnSides } from '../hooks/useColumn';
 import { useTheme } from '../theme/ThemeProvider';
+import { NewDot } from './NewDot';
 import { Volume } from './Volume';
 
 /**
@@ -49,9 +50,15 @@ const LABELS: Record<Tab, TranslationKey> = {
  *
  * The selected tab is a filled disc, not a coloured glyph: the accent means
  * Vidlun is speaking, and which page you are on is not Vidlun speaking.
+ *
+ * A tab with something new on it carries a red dot (owner's word,
+ * 2026-12-23), and none while it is the open one: the page itself shows what
+ * is new there.
  */
 export function TabBar(props: {
   readonly active: Tab;
+  /** The tabs with something new on them. */
+  readonly marked: readonly Tab[];
   readonly t: Translate;
   readonly onSelect: (tab: Tab) => void;
 }): React.JSX.Element {
@@ -80,13 +87,15 @@ export function TabBar(props: {
     >
       {TABS.map((tab) => {
         const selected = tab === props.active;
+        const marked = !selected && props.marked.includes(tab);
+        const label = props.t(LABELS[tab]);
 
         return (
           <Pressable
             key={tab}
             accessibilityRole="tab"
             accessibilityState={{ selected }}
-            accessibilityLabel={props.t(LABELS[tab])}
+            accessibilityLabel={marked ? props.t('tab.withNews', { tab: label }) : label}
             onPress={() => {
               props.onSelect(tab);
             }}
@@ -107,6 +116,7 @@ export function TabBar(props: {
                 tab={tab}
                 color={selected ? theme.palette.onSolid : theme.palette.inkSoft}
               />
+              {marked ? <NewDot style={{ position: 'absolute', top: 8, right: 8 }} /> : null}
             </View>
           </Pressable>
         );

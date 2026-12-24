@@ -2003,6 +2003,33 @@ outlines and a red wax seal; the affirmations are soft lit shapes with faces.
   boards LetterCloseAnim, LetterOpenAnim and the letters' list, and the Word
   file, still show the wax. In 1.18 (90).
 
+## 3ψψψ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++. A red dot over what is new — 2026-12-23
+
+Owner: «потрібно зробити функціонал щоб помічати новий функціонал поміткою
+щоб звертати увагу, наприклад ми додали листа має відмічатись червоним бейджом
+вкладка я і при переходи підсвічувати секція листа».
+
+After an update the tab with something new on it carries a red dot. Opening
+the tab puts the dot out and lights the new thing's card: lavender ground, an
+accent edge and the same dot in its corner. The light comes on once and stays
+until the page is left. The next visit is an ordinary one.
+
+- **To point out the next thing:** add its id to `NEW_FEATURES`
+  (`domain/entities/NewFeature.ts`), its tab to `TAB_OF` and, where it can be
+  in use already, a line to `featuresInUse` (`screens/featureNews.ts`), then
+  light its card from `useNewsHere` with `NewGlow`. Take the old id off.
+- **Once per person**, kept in the settings as `seenFeatures`, written the
+  moment the page opens, so closing the app from there does not bring it back.
+- **Not on a fresh install:** everything is new there. `DEFAULT_SETTINGS`
+  counts all of it as seen; a stored record without the field is an update.
+- **Not for who uses it already:** someone with a letter gets no dot, and it
+  is written down as seen, so deleting the letter does not bring one.
+- The dot has no count and does not blink (§7.5). A screen reader hears "Me,
+  something new" and "A letter to your future self, new". The light fades in,
+  or is simply there with Reduce Motion.
+- Looked at on the simulator in both languages, light, dark and very large
+  text. Not on the canvas yet. In 1.18 (90).
+
 ## 3ψψψ+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++. "Came true" on its own ground in the letters — 2026-12-23
 
 Owner: «в мої листи зливається збулося з текстом, хотілось би це якось
