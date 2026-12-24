@@ -73,6 +73,8 @@ describe('the hidden file a backup restores from', () => {
       hasRecording: true,
       openedAt: null,
       replyIds: [],
+      wishes: [],
+      wishesRead: false,
     };
     const text = writeEnvelope(JOURNAL, new Map(), {
       letters: [toStoredLetter(letter)],

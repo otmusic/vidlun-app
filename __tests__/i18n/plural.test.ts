@@ -14,6 +14,7 @@ const COUNTED = [
   'letter.agoDay',
   'letter.agoMonth',
   'letter.agoYear',
+  'letter.count',
 ];
 
 describe('counted words', () => {

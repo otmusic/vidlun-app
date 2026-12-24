@@ -21,6 +21,8 @@ export function TextEntryScreen(props: {
   readonly locale: Locale;
   /** The day the text is for when it is not today: a missed yesterday. */
   readonly about: Date | null;
+  /** What the field opens with: a spoken reply's words, when saving them failed. */
+  readonly initial?: string;
   readonly onSubmit: (text: string) => void;
   /**
    * Tells the same entry by voice instead; null while the microphone is
@@ -36,7 +38,7 @@ export function TextEntryScreen(props: {
   readonly heading?: { readonly kicker: string; readonly title: string; readonly send: string };
 }): React.JSX.Element {
   const theme = useTheme();
-  const [text, setText] = useState('');
+  const [text, setText] = useState(props.initial ?? '');
   const empty = text.trim().length === 0;
   const onRecord = props.onRecord;
 

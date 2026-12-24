@@ -1,47 +1,44 @@
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Pressable, useWindowDimensions } from 'react-native';
+import { Animated, Easing, Pressable, useWindowDimensions, View } from 'react-native';
 
 import type { Locale, Translate } from '@/i18n';
 
 import { AppText } from '../components/AppText';
 import { Button } from '../components/Button';
-import { during, Envelope, ENVELOPE_HEIGHT, flapLayers } from '../components/Envelope';
-import { lengthOnCard } from '../components/recordingLength';
+import { during, Envelope, ENVELOPE_HEIGHT, EnvelopeShadow, flapLayers, switchAt } from '../components/Envelope';
 import { useTheme } from '../theme/ThemeProvider';
 import { letterDay } from './letterWords';
 import { Screen } from './Screen';
 
 /*
  * The sealing, in milliseconds (canvas board LetterCloseAnim): the letter
- * goes down into the envelope, the flap comes over it, a wax seal is pressed
- * onto its point, and the envelope flies up and away before the day it
- * opens is said. Quicker since 2026-12-17, the seal and the flight added
- * the same day (owner's word).
+ * goes down into the envelope, the flap comes over it, the envelope shuts its
+ * eyes, and it flies up and away before the day it opens is said. The flight
+ * is of 2026-12-17; the wax seal of that day went on 2026-12-24, when the
+ * envelope took the affirmations' style (owner's word).
  */
 const SHEET_DOWN = [0, 650] as const;
 const FLAP_DOWN = [600, 1050] as const;
-const STAMP = [1100, 1500] as const;
-/** The moment the seal meets the paper: felt, and the envelope gives under it. */
-const STAMP_LANDS = 1290;
-const FLY = [1750, 2400] as const;
-const WORDS_IN = [2150, 2650] as const;
+/** The flap is down: felt, and the envelope gives under it. */
+const CLOSED = FLAP_DOWN[1];
+/** A moment after, its eyes shut: it sleeps until its day. */
+const SLEEPS = CLOSED + 90;
+const FLY = [1700, 2350] as const;
+const WORDS_IN = [2100, 2600] as const;
 const DONE = WORDS_IN[1];
-/** How far above its place the letter waits while its words are being recognised. */
-const SHEET_RAISED = -96;
+/** How far above its place the letter waits while its words are being recognised, its foot still in the envelope. */
+const SHEET_RAISED = -72;
 /** The envelope's room above the words (its height, its margin and the gap), halved: the words rise into the middle it leaves. */
 const ENVELOPE_ROOM = ENVELOPE_HEIGHT + 32 + 14;
 const WORDS_RISE = -ENVELOPE_ROOM / 2;
 /** Taking off: slow at first, then gone. */
 const TAKE_OFF = Easing.bezier(0.5, 0, 0.75, 0);
-/** A stamp comes down faster as it nears the paper. */
-const PRESS = Easing.in(Easing.quad);
 
 /**
  * After "Done": the letter sealed on screen. While the take is still being
  * recognised the letter waits over the open envelope; once it is sealed, it
- * goes in, the envelope closes under a wax seal and flies away. A tap
- * finishes it at once, and Reduce Motion shows the end without the
- * movement.
+ * goes in, the envelope closes, falls asleep and flies away. A tap finishes
+ * it at once, and Reduce Motion shows the end without the movement.
  *
  * The words and the button are laid out from the first frame and only
  * shown later, so the envelope never moves when they appear; the words
@@ -49,13 +46,13 @@ const PRESS = Easing.in(Easing.quad);
  */
 export function LetterSealedScreen(props: {
   readonly opensOn: Date;
-  /** The take's length; null for a typed letter. */
-  readonly durationMs: number | null;
+  /** Spoken rather than typed: the sheet that goes in carries a voice, not lines. */
+  readonly voice: boolean;
   /** False while the words are being recognised. */
   readonly sealed: boolean;
   readonly locale: Locale;
   readonly t: Translate;
-  /** The seal landed: felt as well as seen. */
+  /** The envelope closed: felt as well as seen. */
   readonly onSealed: () => void;
   readonly onHome: () => void;
 }): React.JSX.Element {
@@ -86,7 +83,7 @@ export function LetterSealedScreen(props: {
       return;
     }
 
-    const timer = setTimeout(feel, STAMP_LANDS);
+    const timer = setTimeout(feel, CLOSED);
 
     Animated.timing(time, { toValue: DONE, duration: DONE, easing: Easing.linear, useNativeDriver: true }).start(
       () => {
@@ -133,7 +130,7 @@ export function LetterSealedScreen(props: {
       {
         scale: Animated.multiply(
           time.interpolate({
-            inputRange: [STAMP_LANDS, STAMP_LANDS + 70, STAMP_LANDS + 260],
+            inputRange: [CLOSED, CLOSED + 70, CLOSED + 260],
             outputRange: [1, 0.965, 1],
             extrapolate: 'clamp',
           }),
@@ -150,23 +147,11 @@ export function LetterSealedScreen(props: {
       },
     ],
   };
-  const stamp = {
-    opacity: during(time, STAMP[0], STAMP[0] + 90, [0, 1]),
-    transform: [
-      { translateY: during(time, STAMP[0], STAMP_LANDS, [-34, 0], PRESS) },
-      {
-        scale: time.interpolate({
-          inputRange: [STAMP[0], STAMP_LANDS, STAMP_LANDS + 90, STAMP[1]],
-          outputRange: [1.55, 0.9, 1.05, 1],
-          extrapolate: 'clamp',
-        }),
-      },
-    ],
+  /* It stays where the envelope stood, smaller and fainter as that rises: most of what makes it read as leaving the ground. */
+  const shadow = {
+    opacity: during(time, FLY[0], FLY[0] + 380, [1, 0]),
+    transform: [{ scale: during(time, FLY[0], FLY[0] + 380, [1, 0.6]) }],
   };
-  const kicker =
-    props.durationMs === null
-      ? t('letter.kicker')
-      : t('letter.kickerLength', { length: lengthOnCard(props.durationMs) });
 
   return (
     <Screen>
@@ -175,17 +160,20 @@ export function LetterSealedScreen(props: {
         onPress={skip}
         style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 14 }}
       >
-        <Animated.View style={[{ marginBottom: 32 }, flight]}>
-          <Envelope
-            voice={props.durationMs !== null}
-            layers={{
-              flapBehind: flap.behind,
-              flapFront: flap.front,
-              sheet: { transform: [{ translateY: during(time, SHEET_DOWN[0], SHEET_DOWN[1], [SHEET_RAISED, 0]) }] },
-              seal: stamp,
-            }}
-          />
-        </Animated.View>
+        <View style={{ marginBottom: 32 }}>
+          <EnvelopeShadow style={shadow} />
+          <Animated.View style={flight}>
+            <Envelope
+              voice={props.voice}
+              layers={{
+                flapBehind: flap.behind,
+                flapFront: flap.front,
+                sheet: { transform: [{ translateY: during(time, SHEET_DOWN[0], SHEET_DOWN[1], [SHEET_RAISED, 0]) }] },
+                asleep: switchAt(time, SLEEPS, true),
+              }}
+            />
+          </Animated.View>
+        </View>
         <Animated.View
           accessibilityElementsHidden={!finished}
           importantForAccessibility={finished ? 'auto' : 'no-hide-descendants'}
@@ -196,11 +184,12 @@ export function LetterSealedScreen(props: {
             transform: [{ translateY: during(time, WORDS_IN[0], WORDS_IN[1], [WORDS_RISE + 8, WORDS_RISE]) }],
           }}
         >
-          <AppText variant="caption" color="inkFaint" align="center">
-            {kicker}
-          </AppText>
           <AppText variant="display" align="center">
-            {t('letter.opensOnTitle', { date: letterDay(props.opensOn, props.locale) })}
+            {t('letter.title')}
+          </AppText>
+          {/* The day is what the page is for, so it keeps the full ink over the note. */}
+          <AppText variant="lede" align="center">
+            {t('letter.sealedUntil', { date: letterDay(props.opensOn, props.locale) })}
           </AppText>
           <AppText variant="body" color="inkSoft" align="center" style={{ maxWidth: 300 }}>
             {t('letter.sealedNote')}

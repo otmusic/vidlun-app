@@ -13,12 +13,6 @@ import { emotionLabel, emotionWordsIn, moodTint } from './emotionDisplay';
 import { lengthOnCard, lengthSpoken } from './recordingLength';
 import { snippetOf } from '../screens/journalSearch';
 
-/** A reply to a letter to oneself: the line under its card that goes back to the letter. */
-export interface EntryReply {
-  readonly label: string;
-  readonly onOpen: () => void;
-}
-
 /**
  * A dot in the entry's own colour, the day and time, the sentence, and the
  * emotions under it in the one blue (owner's word, 2026-11-16: the first
@@ -33,10 +27,6 @@ export interface EntryReply {
  * runs beside it, as in Voice Memos (owner's word, 2026-12-09, canvas
  * variant B): a minute of speech is eight lines of text, and the journal
  * showed two entries a screen.
- *
- * A reply to an opened letter carries one more line at the bottom, an
- * envelope and the letter's day, that opens the letter (owner's pick,
- * 2026-12-17, canvas board LetterReplyAJournal).
  */
 export function EntryCard(props: {
   readonly entry: MoodEntry;
@@ -58,7 +48,6 @@ export function EntryCard(props: {
   readonly found?: SearchQuery | null;
   /** A topic tapped: the journal narrowed to it. */
   readonly onTopic?: (topic: string) => void;
-  readonly reply?: EntryReply;
 }): React.JSX.Element {
   const theme = useTheme();
   const words = emotionWordsIn(props.entry.cleanTranscript, props.t);
@@ -162,31 +151,6 @@ export function EntryCard(props: {
           </View>
         )}
       </View>
-      {props.reply === undefined ? null : (
-        <Pressable
-          accessibilityRole="button"
-          onPress={props.reply.onOpen}
-          style={({ pressed }) => ({
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: 8,
-            minHeight: 44,
-            borderTopWidth: 1,
-            borderTopColor: theme.palette.line,
-            paddingTop: 8,
-            marginBottom: -8,
-            opacity: pressed ? 0.6 : 1,
-          })}
-        >
-          <Icon name="mail" size={16} color="inkSoft" />
-          <AppText variant="secondary" color="inkSoft" style={{ flex: 1, fontSize: 13, lineHeight: 19 }}>
-            {props.reply.label}
-          </AppText>
-          <AppText variant="secondary" color="inkFaint" style={{ fontSize: 13, lineHeight: 19 }}>
-            ›
-          </AppText>
-        </Pressable>
-      )}
     </Pressable>
   );
 }

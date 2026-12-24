@@ -6,14 +6,15 @@ import { useLargeText } from '../hooks/useLargeText';
 import { useTheme } from '../theme/ThemeProvider';
 
 /**
- * A letter whose day has come (owner's word, 2026-12-15): the envelope, who
- * it is from and when it was written, and "Open". On home in place of the
- * latest entry, and in "Me" in place of "Record". At a large text size the
- * button goes under the words.
+ * A letter whose day has come (owner's word, 2026-12-15): the envelope, that
+ * it is time to open it, and "Open". When it was written and how long it runs
+ * are not said here: a typed letter has no length, and the letter's own page
+ * says the day (owner's word, 2026-12-23). On home in place of the latest
+ * entry, and in "Me" in place of "Record". At a large text size the button
+ * goes under the words.
  */
 export function LetterCard(props: {
   readonly title: string;
-  readonly meta: string;
   readonly action: string;
   readonly onOpen: () => void;
   /** Inside a card of its own on home; bare inside the profile's section. */
@@ -25,7 +26,7 @@ export function LetterCard(props: {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${props.title}, ${props.meta}`}
+      accessibilityLabel={props.title}
       accessibilityHint={props.action}
       onPress={props.onOpen}
       style={[
@@ -50,14 +51,9 @@ export function LetterCard(props: {
     >
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, flex: large ? undefined : 1 }}>
         <Icon name="mail" size={20} color="ink" />
-        <View style={{ flex: 1, gap: 2 }}>
-          <AppText variant="body" style={{ fontSize: 16 }}>
-            {props.title}
-          </AppText>
-          <AppText variant="secondary" color="inkFaint" style={{ fontSize: 13, letterSpacing: 0 }}>
-            {props.meta}
-          </AppText>
-        </View>
+        <AppText variant="body" style={{ flex: 1, fontSize: 16 }}>
+          {props.title}
+        </AppText>
       </View>
       <View
         style={{

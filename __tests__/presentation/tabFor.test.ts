@@ -1,10 +1,10 @@
 import { MoodEntry } from '@/domain/entities/MoodEntry';
 import { Confidence } from '@/domain/value-objects/Confidence';
 import { whenPlansAsked, type CaptureStage, type TopicStage } from '@/presentation/hooks/useCaptureFlow';
-import type { OpenLetterStage } from '@/presentation/hooks/useLetterFlow';
+import type { LettersStage } from '@/presentation/hooks/useLetterFlow';
 import { tabFor } from '@/presentation/screens/tabFor';
 
-function detail(from: 'idle' | 'history', backTo: TopicStage | OpenLetterStage | null = null): CaptureStage {
+function detail(from: 'idle' | 'history', backTo: TopicStage | LettersStage | null = null): CaptureStage {
   return {
     kind: 'detail',
     from,
@@ -81,24 +81,41 @@ describe('the tab bar', () => {
       hasRecording: true,
       openedAt: new Date(2026, 11, 15, 10, 0),
       replyIds: [],
+      wishes: [],
+      wishesRead: false,
     } as const;
-    const opened = { kind: 'letter', letter, firstTime: true, recordingUri: null, speech: null, day: null, heard: false } as const;
+    const opened = {
+      kind: 'letter',
+      letter,
+      firstTime: true,
+      recordingUri: null,
+      speech: null,
+      step: 'letter',
+      nextChoice: null,
+      heard: false,
+    } as const;
 
     expect(tabFor({ ...opened, from: 'idle' })).toBe('home');
     expect(tabFor({ ...opened, from: 'settings' })).toBe('me');
-    expect(tabFor({ ...opened, from: 'history' })).toBe('journal');
+    // "My letters" is behind "Me", and so is a letter opened from it.
+    expect(tabFor({ kind: 'letters' })).toBe('me');
+    expect(tabFor({ ...opened, from: 'letters' })).toBe('me');
+    // The pages after it are the same letter's.
+    expect(tabFor({ ...opened, from: 'idle', step: 'reply' })).toBe('home');
+    expect(tabFor({ ...opened, from: 'letters', step: 'reply' })).toBe('me');
+    expect(tabFor({ ...opened, from: 'settings', step: 'next' })).toBe('me');
     // Answering it is speaking or typing an entry: no bar, as for any other.
     expect(tabFor({ kind: 'recording', about: null, reply: { ...opened, from: 'idle' } })).toBeNull();
     expect(tabFor({ kind: 'writing', about: null, reply: { ...opened, from: 'idle' } })).toBeNull();
-    // An entry of the letter's day, opened from under it, lights the same tab.
-    expect(tabFor(detail('idle', { ...opened, from: 'settings' }))).toBe('me');
+    // A reply opened from "My letters" lights the same tab.
+    expect(tabFor(detail('idle', { kind: 'letters' }))).toBe('me');
   });
 
   it('stays off while a letter is spoken, typed or sealed', () => {
     const choice = { opensOn: new Date(2026, 11, 15), delay: 'year' } as const;
 
-    expect(tabFor({ kind: 'letterRecording', choice })).toBeNull();
-    expect(tabFor({ kind: 'letterWriting', choice })).toBeNull();
+    expect(tabFor({ kind: 'letterRecording', choice, after: null })).toBeNull();
+    expect(tabFor({ kind: 'letterWriting', choice, after: null })).toBeNull();
     expect(tabFor({ kind: 'letterSealed', opensOn: choice.opensOn, durationMs: null, letter: null })).toBeNull();
   });
 

@@ -79,8 +79,8 @@ export interface HomeScreenProps {
   readonly onAffirmation: (origin: BloomOrigin) => void;
   /** Home is drawn under another screen, kept for a swipe back: nothing on it moves or sounds. */
   readonly covered?: boolean;
-  /** A letter to one's future self whose day has come, with its line; null on every other day. */
-  readonly dueLetter: { readonly meta: string } | null;
+  /** A letter to one's future self has come to its day: its card stands under the button. */
+  readonly hasDueLetter: boolean;
   readonly onOpenLetter: () => void;
 }
 
@@ -332,18 +332,17 @@ export function HomeScreen(props: HomeScreenProps): React.JSX.Element {
         * On a letter's day the letter takes the latest entry's place (canvas
         * board LetterHome, 2026-12-15): one thing under the button, not two.
         */}
-      {props.dueLetter === null ? null : (
+      {!props.hasDueLetter ? null : (
         <View style={{ marginTop: 22 }}>
           <LetterCard
             framed
-            title={props.t('letter.fromYou')}
-            meta={props.dueLetter.meta}
+            title={props.t('letter.due')}
             action={props.t('letter.open')}
             onOpen={props.onOpenLetter}
           />
         </View>
       )}
-      {recent.length === 0 || props.dueLetter !== null ? null : (
+      {recent.length === 0 || props.hasDueLetter ? null : (
         <SwipeGroup>
           <View style={{ gap: 12, marginTop: 6 }}>
             {recent.map((entry) => (

@@ -8,7 +8,7 @@ import type {
   TopicsStage,
   TurnStage,
 } from '@/presentation/hooks/useCaptureFlow';
-import { backKeyOf, nextStack, screenKeyOf } from '@/presentation/screens/screenStack';
+import { backKeyOf, drawnOf, nextStack, screenKeyOf } from '@/presentation/screens/screenStack';
 
 function entry(id: string): MoodEntry {
   return MoodEntry.create({
@@ -84,18 +84,57 @@ describe('the screens kept under the one on top', () => {
       hasRecording: false,
       openedAt: new Date(2026, 11, 15, 10, 0),
       replyIds: [],
+      wishes: [],
+      wishesRead: false,
     } as const;
-    const opened = { kind: 'letter', letter, firstTime: false, recordingUri: null, speech: null, day: null, heard: true } as const;
+    const opened = {
+      kind: 'letter',
+      letter,
+      firstTime: false,
+      recordingUri: null,
+      speech: null,
+      step: 'letter',
+      nextChoice: null,
+      heard: true,
+    } as const;
 
     expect(keys(nextStack([HOME], { ...opened, from: 'idle' }))).toEqual(['idle', 'letter']);
     expect(keys(nextStack([{ kind: 'settings' }], { ...opened, from: 'settings' }))).toEqual(['letter']);
-    // From a reply's card in the journal, the journal stays under it as it was left.
-    expect(keys(nextStack([HISTORY], { ...opened, from: 'history' }))).toEqual(['history', 'letter']);
+    // "My letters" stays under a letter opened from it, scrolled where it was.
+    expect(keys(nextStack([{ kind: 'letters' }], { ...opened, from: 'letters' }))).toEqual(['letters', 'letter']);
     // A reply begun from it does not keep the letter under the take: its voice would go on.
     const reply = { ...opened, from: 'idle' } as const;
 
     expect(keys(nextStack([HOME, reply], { kind: 'recording', about: null, reply }))).toEqual(['recording']);
     expect(keys(nextStack([HOME, reply], { kind: 'writing', about: null, reply }))).toEqual(['writing']);
+
+    // The page after the letter has the letter under it, to go back to as it was left.
+    const onward = { ...reply, step: 'reply' } as const;
+    const stack = nextStack([HOME, reply], onward);
+
+    expect(keys(stack)).toEqual(['idle', 'letter', 'letterReply']);
+    expect(backKeyOf(onward)).toBe('letter');
+    expect(keys(nextStack(stack, reply))).toEqual(['idle', 'letter']);
+    // What is begun there goes back there.
+    expect(keys(nextStack(stack, { kind: 'writing', about: null, reply: onward }))).toEqual(['writing']);
+    expect(backKeyOf({ kind: 'writing', about: null, reply: onward })).toBe('letterReply');
+
+    // The next letter is a page further, with both under it and the letter still drawn.
+    const next = { ...onward, step: 'next' } as const;
+    const whole = nextStack(stack, next);
+
+    expect(keys(whole)).toEqual(['idle', 'letter', 'letterReply', 'letterNext']);
+    expect(keys(drawnOf(whole))).toEqual(['letter', 'letterReply', 'letterNext']);
+    expect(backKeyOf(next)).toBe('letterReply');
+    expect(keys(nextStack(whole, onward))).toEqual(['idle', 'letter', 'letterReply']);
+    // Out of the letter from its last page.
+    expect(keys(nextStack(whole, HOME))).toEqual(['idle']);
+  });
+
+  it('draws the top screen and the one under it', () => {
+    expect(drawnOf([])).toEqual([]);
+    expect(drawnOf([HOME])).toEqual([HOME]);
+    expect(keys(drawnOf([HOME, HISTORY, detail('a')]))).toEqual(['history', 'detail:a']);
   });
 
   it('starts again when a screen is opened that does not go back to the top one', () => {
@@ -203,7 +242,7 @@ describe('where a screen goes back to', () => {
     expect(backKeyOf(topic)).toBe('topics');
     expect(backKeyOf(card)).toBe('topic');
     expect(keys(nextStack([week, topics], topic))).toEqual(['stats', 'topics', 'topic']);
-    expect(keys(nextStack([week, topics, topic], card))).toEqual(['topics', 'topic', 'detail:a']);
+    expect(keys(nextStack([week, topics, topic], card))).toEqual(['stats', 'topics', 'topic', 'detail:a']);
     expect(keys(nextStack([week, topics, topic], topics))).toEqual(['stats', 'topics']);
   });
 

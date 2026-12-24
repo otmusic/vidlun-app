@@ -24,7 +24,7 @@ import type { CompactRecordings } from '@/application/use-cases/CompactRecording
 import type { GetHistory, HistoryDay } from '@/application/use-cases/GetHistory';
 import type { DealAffirmations } from '@/application/use-cases/DealAffirmations';
 import { mayWriteAnother } from '@/domain/entities/Entitlement';
-import { MoodEntry } from '@/domain/entities/MoodEntry';
+import { MoodEntry, type EntrySource } from '@/domain/entities/MoodEntry';
 import { type CardTopics, keptTopics, withTopicAdded, withTopicToggled } from '@/domain/entities/Topic';
 import type { LegalDocumentKind } from '@/i18n/legal';
 import type { GetMonthSummary, MonthSummary } from '@/application/use-cases/GetMonthSummary';
@@ -74,6 +74,7 @@ import {
   useLetterFlow,
   type LetterDependencies,
   type LetterFlow,
+  type LettersStage,
   type LetterStage,
   type OpenLetterStage,
 } from './useLetterFlow';
@@ -232,12 +233,21 @@ export type CaptureStage =
    *
    * `reply` is the opened letter the entry answers (owner's pick,
    * 2026-12-17): the screens name the letter and ask what to say to oneself
-   * now, leaving goes back to it, and the saved entry is tied to it by
-   * `answering`, set in the same place.
+   * now, and both leaving and saving go back to it. A reply has no card
+   * (owner's word, 2026-12-22): its words are saved as they were said.
+   *
+   * `text` is what the field opens with: the words of a spoken reply that
+   * could not be saved, so they are not said twice.
    */
   | { readonly kind: 'recording'; readonly about: Date | null; readonly reply?: OpenLetterStage }
-  | { readonly kind: 'writing'; readonly about: Date | null; readonly reply?: OpenLetterStage }
-  | { readonly kind: 'processing' }
+  | {
+      readonly kind: 'writing';
+      readonly about: Date | null;
+      readonly reply?: OpenLetterStage;
+      readonly text?: string;
+    }
+  /** `reply` while a spoken reply's words are recognised: no card follows, so none is outlined. */
+  | { readonly kind: 'processing'; readonly reply?: OpenLetterStage }
   /**
    * A take recorded before the phone could hear, kept until it can. The
    * screen shows the download and lets the person leave; the take waits for
@@ -270,6 +280,8 @@ export type CaptureStage =
       readonly offersGrounding: boolean;
       /** True when the entry was saved without Vidlun's answer, which is still owed. */
       readonly unheard: boolean;
+      /** The letter a saved reply goes back to; absent for an entry, which goes home. */
+      readonly reply?: OpenLetterStage;
     }
   /** The grounding exercise. Keeps nothing, and must never learn to. */
   | {
@@ -336,10 +348,10 @@ export type CaptureStage =
       /**
        * The month it was opened from, as it stood, when it was opened from
        * the month heard in its own voice or its chart, the topic's page it
-       * was opened from, the week whose chart it was chosen on, or the
-       * letter whose day it was written on: closing goes back there instead.
+       * was opened from, the week whose chart it was chosen on, or "My
+       * letters", where it is a reply: closing goes back there instead.
        */
-      readonly backTo: MonthStage | TopicStage | StatsStage | OpenLetterStage | null;
+      readonly backTo: MonthStage | TopicStage | StatsStage | LettersStage | null;
       readonly entry: MoodEntry;
       /** Null while it is being looked up, and if there is none. */
       readonly recordingUri: string | null;
@@ -1223,20 +1235,7 @@ export function useCaptureFlow(dependencies: CaptureDependencies): CaptureFlow {
   );
 
   const letterFlow = useLetterFlow(dependencies, { stage, setStage, fail, setMicStatus });
-  const { reloadLetters, openDueLetter, readLetterDay } = letterFlow;
-
-  /*
-   * The cards under an opened letter say which entries kept their voice and
-   * for how long, as the journal's do, so the lengths are read as the page
-   * opens: the letter can be the first page opened since the app started.
-   */
-  const onLetter = stage.kind === 'letter';
-
-  useEffect(() => {
-    if (onLetter) {
-      void dependencies.findRecordedEntries.execute().then(setRecorded).catch(() => undefined);
-    }
-  }, [dependencies.findRecordedEntries, onLetter]);
+  const { reloadLetters, reloadLetterThread, openDueLetter } = letterFlow;
 
   const [update, setUpdate] = useState<StoreRelease | null>(null);
   const updateCheckedAt = useRef<number | null>(null);
@@ -1377,27 +1376,73 @@ export function useCaptureFlow(dependencies: CaptureDependencies): CaptureFlow {
     readonly unheard: (words: Spoken) => MoodEntry;
   } | null>(null);
 
-  /** The letter the entry being made answers (2026-12-17); null for every other entry. */
-  const answering = useRef<string | null>(null);
+  /** A reply being written: a second tap on "Share" must not save it twice. */
+  const savingReply = useRef(false);
 
   /*
-   * A saved reply is tied to its letter. Never what a save fails on: the
-   * entry is written by then, and stands on its own without the tie.
+   * A reply to an opened letter is saved as it was said, with no card (owner's
+   * word, 2026-12-22): it is in no statistics, so there is nothing to name a
+   * feeling or a mood for. Nor is it sent to be read, since the words the
+   * reading would suggest have nowhere to go: like the letter, it stays on
+   * the phone.
+   *
+   * The tie to the letter is never what a save fails on: the entry is written
+   * by then, and stands on its own without it.
    */
-  const answerLetter = useCallback(
-    async (entryId: string): Promise<void> => {
-      const letterId = answering.current;
-
-      answering.current = null;
-
-      if (letterId === null) {
+  const saveReply = useCallback(
+    (spoken: Spoken, source: EntrySource, reply: OpenLetterStage) => {
+      if (savingReply.current) {
         return;
       }
 
-      await dependencies.answerFutureLetter.execute(letterId, entryId).catch(() => undefined);
-      reloadLetters();
+      savingReply.current = true;
+
+      const entry = dependencies.createUnheardEntry.execute(spoken, source);
+
+      dependencies.confirmEntry
+        .execute({
+          proposed: entry,
+          confirmed: entry,
+          recordingUri: dependencies.keepRecordings ? (takeUri.current ?? undefined) : undefined,
+        })
+        .then(async () => {
+          const answered = await dependencies.answerFutureLetter
+            .execute(reply.letter.id, entry.id)
+            .catch(() => null);
+
+          reloadLetters();
+          dependencies.haptics.success();
+          letTakeGo();
+          measureVoices();
+
+          /*
+           * Not where this goes, but it counts the day's entries. The reply is
+           * saved whether or not it can be read, so that is no failed save.
+           */
+          const refreshed = await dependencies.getHomeView.execute(RECENT_LIMIT).catch(() => null);
+
+          if (refreshed !== null) {
+            setHome(refreshed);
+          }
+
+          setStage({
+            kind: 'saved',
+            streakDays: refreshed?.streakDays ?? 0,
+            offersGrounding: false,
+            unheard: false,
+            reply: { ...reply, letter: answered ?? reply.letter },
+          });
+        })
+        .catch((error: unknown) => {
+          // Typed words are still in their field; spoken ones are put in it.
+          letTakeGo();
+          fail(error, source === 'text' ? undefined : { kind: 'writing', about: null, reply, text: spoken.text });
+        })
+        .finally(() => {
+          savingReply.current = false;
+        });
     },
-    [dependencies.answerFutureLetter, reloadLetters],
+    [dependencies, fail, letTakeGo, measureVoices, reloadLetters],
   );
 
   /*
@@ -1434,7 +1479,6 @@ export function useCaptureFlow(dependencies: CaptureDependencies): CaptureFlow {
         })
         .then(async () => {
           await dependencies.unheardEntries.add(confirmed.id);
-          await answerLetter(confirmed.id);
           dependencies.haptics.success();
           letTakeGo();
           measureVoices();
@@ -1471,7 +1515,7 @@ export function useCaptureFlow(dependencies: CaptureDependencies): CaptureFlow {
           });
         });
     },
-    [answerLetter, dependencies, fail, letTakeGo, measureVoices, noteReviewMoment],
+    [dependencies, fail, letTakeGo, measureVoices, noteReviewMoment],
   );
 
   const ask = useCallback(
@@ -1586,12 +1630,15 @@ export function useCaptureFlow(dependencies: CaptureDependencies): CaptureFlow {
     return false;
   }, [dependencies.hasNarrativeAccess, home, openSubscription]);
 
-  const record = useCallback(() => {
+  const record = useCallback((reply?: OpenLetterStage) => {
     // Not awaited, and its failure is not ours: the take must start now, and
     // an unopened model only means the transcription pays for it later.
     void dependencies.transcribeTake.prepare();
+
     // The same for the network: the token and the connection, readied while the person talks.
-    dependencies.warmAnalysis?.();
+    if (reply === undefined) {
+      dependencies.warmAnalysis?.();
+    }
 
     dependencies.recorder
       .start()
@@ -1600,7 +1647,13 @@ export function useCaptureFlow(dependencies: CaptureDependencies): CaptureFlow {
         dependencies.haptics.settle();
 
         holdTake(take.uri);
-        setStage({ kind: 'processing' });
+        setStage({ kind: 'processing', reply });
+
+        if (reply !== undefined) {
+          saveReply(await dependencies.transcribeTake.execute(take), 'voice', reply);
+
+          return;
+        }
 
         // Alongside the recognition, not after it: both read the same file.
         const voice = hearVoice(take.uri);
@@ -1619,9 +1672,9 @@ export function useCaptureFlow(dependencies: CaptureDependencies): CaptureFlow {
       .catch((error: unknown) => {
         // Nothing heard, or nothing could be: the take has no entry to go to.
         letTakeGo();
-        fail(error, { kind: 'idle' });
+        fail(error, reply ?? { kind: 'idle' });
       });
-  }, [ask, dependencies, fail, hearVoice, letTakeGo]);
+  }, [ask, dependencies, fail, hearVoice, letTakeGo, saveReply]);
 
   /*
    * A take being asked for, from the tap to the recording screen. The
@@ -1639,7 +1692,6 @@ export function useCaptureFlow(dependencies: CaptureDependencies): CaptureFlow {
     startingTake.current = true;
 
     backfillAt.current = about;
-    answering.current = reply?.letter.id ?? null;
     dependencies.haptics.tap();
 
     /*
@@ -1666,10 +1718,10 @@ export function useCaptureFlow(dependencies: CaptureDependencies): CaptureFlow {
         }
 
         setStage({ kind: 'recording', about, reply });
-        record();
+        record(reply);
       })
       .catch((error: unknown) => {
-        fail(error, { kind: 'idle' });
+        fail(error, reply ?? { kind: 'idle' });
       })
       .finally(() => {
         startingTake.current = false;
@@ -1694,7 +1746,6 @@ export function useCaptureFlow(dependencies: CaptureDependencies): CaptureFlow {
         }
 
         backfillAt.current = waiting.recordedAt;
-        answering.current = null;
         holdTake(waiting.recording.uri);
         setParked(null);
 
@@ -2022,7 +2073,6 @@ export function useCaptureFlow(dependencies: CaptureDependencies): CaptureFlow {
           keptOwnWords: declined,
         })
         .then(async () => {
-          await answerLetter(draft.id);
           dependencies.haptics.success();
 
           letTakeGo();
@@ -2044,7 +2094,7 @@ export function useCaptureFlow(dependencies: CaptureDependencies): CaptureFlow {
           fail(error, backTo);
         });
     },
-    [answerLetter, dependencies, fail, letTakeGo, measureVoices, noteReviewMoment],
+    [dependencies, fail, letTakeGo, measureVoices, noteReviewMoment],
   );
 
   const confirm = useCallback(() => {
@@ -2114,12 +2164,9 @@ export function useCaptureFlow(dependencies: CaptureDependencies): CaptureFlow {
     ),
     cancel: useCallback(() => {
       dependencies.recorder.cancel();
-      answering.current = null;
       setStage(stage.kind === 'recording' && stage.reply !== undefined ? stage.reply : { kind: 'idle' });
     }, [dependencies.recorder, stage]),
     leaveWriting: useCallback(() => {
-      answering.current = null;
-
       if (stage.kind === 'writing' && stage.reply !== undefined) {
         setStage(stage.reply);
 
@@ -2149,7 +2196,6 @@ export function useCaptureFlow(dependencies: CaptureDependencies): CaptureFlow {
         }
 
         backfillAt.current = null;
-        answering.current = stage.letter.id;
         setStage({ kind: 'writing', about: null, reply });
       },
       [beginTake, stage, withinDailyLimit],
@@ -2200,7 +2246,6 @@ export function useCaptureFlow(dependencies: CaptureDependencies): CaptureFlow {
       }
 
       backfillAt.current = null;
-      answering.current = null;
       setStage({ kind: 'writing', about: null });
     }, [withinDailyLimit]),
     startYesterday: useCallback(() => {
@@ -2213,22 +2258,30 @@ export function useCaptureFlow(dependencies: CaptureDependencies): CaptureFlow {
       const yesterdayEvening = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1, 21, 0);
 
       backfillAt.current = yesterdayEvening;
-      answering.current = null;
       setStage({ kind: 'writing', about: yesterdayEvening });
     }, [dependencies.clock, withinDailyLimit]),
     submitText: useCallback(
       (text: string) => {
         holdTake(null);
+
         // Full confidence for the same reason CreateTextEntry grants it:
         // nothing was heard, so nothing was misheard.
+        const typed: Spoken = { text: text.trim(), confidence: Confidence.of(1) };
+
+        if (stage.kind === 'writing' && stage.reply !== undefined) {
+          saveReply(typed, 'text', stage.reply);
+
+          return;
+        }
+
         ask(
-          { text: text.trim(), confidence: Confidence.of(1) },
+          typed,
           (words) => dependencies.createTextEntry.execute(words.text, backfillAt.current ?? undefined),
           (words) =>
             dependencies.createUnheardEntry.execute(words, 'text', backfillAt.current ?? undefined),
         );
       },
-      [ask, dependencies.createTextEntry],
+      [ask, dependencies.createTextEntry, saveReply, stage],
     ),
     confirm,
     backHome: useCallback(() => {
@@ -2273,6 +2326,13 @@ export function useCaptureFlow(dependencies: CaptureDependencies): CaptureFlow {
     ),
     keptAffirmation,
     leaveSaved: useCallback(() => {
+      // A reply goes back to the letter it answers, with its other questions still there.
+      if (stage.kind === 'saved' && stage.reply !== undefined) {
+        setStage(stage.reply);
+
+        return;
+      }
+
       setStage({ kind: 'idle' });
       reloadHome();
 
@@ -2284,7 +2344,7 @@ export function useCaptureFlow(dependencies: CaptureDependencies): CaptureFlow {
       setTimeout(() => {
         void dependencies.askForReview.ask().catch(() => undefined);
       }, REVIEW_AFTER_HOME_MS);
-    }, [reloadHome, dependencies.askForReview]),
+    }, [reloadHome, dependencies.askForReview, stage]),
     history,
     recorded,
     journalFilter,
@@ -2333,12 +2393,12 @@ export function useCaptureFlow(dependencies: CaptureDependencies): CaptureFlow {
           voice: null,
           from: current.kind === 'history' ? 'history' : 'idle',
           backTo:
-            current.kind === 'month' || current.kind === 'topic' || current.kind === 'stats'
+            current.kind === 'month' ||
+            current.kind === 'topic' ||
+            current.kind === 'stats' ||
+            current.kind === 'letters'
               ? current
-              : // The envelope opened once already: the way back is to the page.
-                current.kind === 'letter'
-                ? { ...current, firstTime: false }
-                : null,
+              : null,
           found: query === null ? null : (found ?? null),
           playFromMs: null,
         }));
@@ -2402,12 +2462,7 @@ export function useCaptureFlow(dependencies: CaptureDependencies): CaptureFlow {
       if (stage.kind === 'detail' && stage.backTo?.kind === 'month' && stage.backTo.month !== null) {
         readMonthMood(stage.backTo.month.monthStart);
       }
-
-      // So is the letter's day: the entry may have been changed on its page.
-      if (stage.kind === 'detail' && stage.backTo?.kind === 'letter') {
-        readLetterDay(stage.backTo.letter);
-      }
-    }, [readLetterDay, readMonthMood, reloadHome, stage]),
+    }, [readMonthMood, reloadHome, stage]),
     toggleOwnWord: useCallback((id: string) => {
       setStage((current) => {
         if (current.kind !== 'turn') {
@@ -2552,7 +2607,6 @@ export function useCaptureFlow(dependencies: CaptureDependencies): CaptureFlow {
     discardEntry: useCallback(() => {
       cardsAsked.current += 1;
       backfillAt.current = null;
-      answering.current = null;
       letTakeGo();
       setStage({ kind: 'idle' });
       reloadHome();
@@ -2723,8 +2777,6 @@ export function useCaptureFlow(dependencies: CaptureDependencies): CaptureFlow {
         const monthStart = backTo?.kind === 'month' ? (backTo.month?.monthStart ?? null) : null;
         const topicPage = backTo?.kind === 'topic' ? backTo : null;
         const week = backTo?.kind === 'stats' ? backTo.weeksBack : null;
-        // A letter's page, whether the entry was opened from it or swiped away on it.
-        const letter = backTo?.kind === 'letter' ? backTo.letter : stage.kind === 'letter' ? stage.letter : null;
 
         // Reloading rather than dropping the row locally: the streak is
         // counted from what is stored, and it may have just changed. History
@@ -2761,11 +2813,6 @@ export function useCaptureFlow(dependencies: CaptureDependencies): CaptureFlow {
               loadStats(week);
             }
 
-            // And the day a letter was written on.
-            if (letter !== null) {
-              readLetterDay(letter);
-            }
-
             if (monthStart !== null) {
               readMonthMood(monthStart);
               const voice = await dependencies.getMonthVoice.execute(monthStart).catch(() => null);
@@ -2786,7 +2833,6 @@ export function useCaptureFlow(dependencies: CaptureDependencies): CaptureFlow {
         dependencies.getMonthVoice,
         loadStats,
         loadTopicPage,
-        readLetterDay,
         readMonthMood,
         refreshAfterDelete,
         fail,
@@ -2808,14 +2854,14 @@ export function useCaptureFlow(dependencies: CaptureDependencies): CaptureFlow {
       void deleted
         .restore()
         .then(async () => {
-          if (stage.kind === 'letter') {
-            readLetterDay(stage.letter);
+          if (stage.kind === 'letters') {
+            reloadLetterThread();
           }
 
           await refreshAfterDelete();
         })
         .catch(fail);
-    }, [readLetterDay, refreshAfterDelete, fail, stage]),
+    }, [reloadLetterThread, refreshAfterDelete, fail, stage]),
     settleDelete: useCallback(() => {
       const deleted = pendingDelete.current;
 

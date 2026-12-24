@@ -15,6 +15,8 @@ const SEALED: FutureLetter = {
   hasRecording: true,
   openedAt: null,
   replyIds: [],
+  wishes: [],
+  wishesRead: false,
 };
 
 describe('a letter as it is written down', () => {
@@ -42,6 +44,54 @@ describe('a letter as it is written down', () => {
 
     expect(replyIds).toEqual([]);
     expect(fromStoredLetter(older)).toEqual(SEALED);
+  });
+
+  it('keeps its wishes and what became of them', () => {
+    const asked: FutureLetter = {
+      ...SEALED,
+      openedAt: new Date('2027-12-15T08:00:00.000Z'),
+      wishes: [
+        { id: 'w1', text: 'Finish the renovation', quote: 'finish the renovation', answer: 'cameTrue' },
+        { id: 'w2', text: 'Quieter evenings', quote: null, answer: null },
+        { id: 'w3', text: 'Draw', quote: 'draw', answer: 'skipped' },
+      ],
+      wishesRead: true,
+    };
+
+    expect(fromStoredLetter(JSON.parse(JSON.stringify(toStoredLetter(asked))))).toEqual(asked);
+  });
+
+  it('reads a letter written down before its wishes were asked about as not asked yet', () => {
+    const { wishes, wishesRead, ...older } = toStoredLetter(SEALED);
+
+    expect([wishes, wishesRead]).toEqual([[], false]);
+    expect(fromStoredLetter(older)).toEqual(SEALED);
+  });
+
+  it('takes the list alone for a letter read, where nothing else says it was', () => {
+    const { wishesRead, ...older } = toStoredLetter(SEALED);
+
+    expect(wishesRead).toBe(false);
+    expect(fromStoredLetter(older)?.wishesRead).toBe(true);
+    expect(fromStoredLetter({ ...older, wishes: null })?.wishesRead).toBe(false);
+  });
+
+  it('keeps one added by hand to a letter not read yet, and the letter as not read', () => {
+    const added: FutureLetter = {
+      ...SEALED,
+      openedAt: new Date('2027-12-15T08:00:00.000Z'),
+      wishes: [{ id: 'w1', text: 'Quieter evenings', quote: null, answer: 'cameTrue' }],
+    };
+
+    expect(fromStoredLetter(JSON.parse(JSON.stringify(toStoredLetter(added))))).toEqual(added);
+  });
+
+  it.each([
+    ['not a list', 'none'],
+    ['an unknown answer', [{ id: 'w1', text: 'Draw', quote: null, answer: 'maybe' }]],
+    ['a wish without its words', [{ id: 'w1', quote: null, answer: null }]],
+  ])('keeps the letter when its wishes are %s, as if they were never asked about', (_label, wishes) => {
+    expect(fromStoredLetter({ ...toStoredLetter(SEALED), wishes })).toEqual(SEALED);
   });
 
   it.each([

@@ -8,6 +8,9 @@ import type { Spoken } from './TranscribeTake';
  * heard, no mood, no words of Vidlun's, nothing cleaned up. The person's own
  * answer goes in on top, and `HearUnheardEntries` fills the rest in later.
  *
+ * A reply to an opened letter is made here too (owner's word, 2026-12-22):
+ * its words are all there is to it, and nothing is filled in later.
+ *
  * Nothing is stored here either — `ConfirmEntry` writes, as always.
  */
 export class CreateUnheardEntry {

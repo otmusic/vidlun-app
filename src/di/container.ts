@@ -56,7 +56,10 @@ import { ImportJournal } from '../application/use-cases/ImportJournal';
 import { BackUpJournal } from '../application/use-cases/BackUpJournal';
 import { DeleteFutureLetter } from '../application/use-cases/DeleteFutureLetter';
 import { GetFutureLetters } from '../application/use-cases/GetFutureLetters';
-import { GetLetterDay } from '../application/use-cases/GetLetterDay';
+import { GetLetterThread } from '../application/use-cases/GetLetterThread';
+import { AddLetterWish } from '../application/use-cases/AddLetterWish';
+import { AnswerLetterWish } from '../application/use-cases/AnswerLetterWish';
+import { FindLetterWishes } from '../application/use-cases/FindLetterWishes';
 import { AnswerFutureLetter } from '../application/use-cases/AnswerFutureLetter';
 import { OpenFutureLetter } from '../application/use-cases/OpenFutureLetter';
 import { RenewLetterNotice } from '../application/use-cases/RenewLetterNotice';
@@ -71,11 +74,14 @@ import { ShareSheetFileSharer } from '../infrastructure/files/ShareSheetFileShar
 import { MediaLibraryPhotos } from '../infrastructure/files/MediaLibraryPhotos';
 import { ExpoClipboard } from '../infrastructure/system/ExpoClipboard';
 import { JournalCodec } from '../infrastructure/persistence/JournalCodec';
+import { JournalWithoutReplies } from '../infrastructure/persistence/JournalWithoutReplies';
 import { CachedNarrativeGenerator } from '../infrastructure/analysis/CachedNarrativeGenerator';
 import { ClaudeNarrativeGenerator } from '../infrastructure/analysis/ClaudeNarrativeGenerator';
 import { ClaudeReflectionAnalyzer } from '../infrastructure/analysis/ClaudeReflectionAnalyzer';
+import { ClaudeWishFinder } from '../infrastructure/analysis/ClaudeWishFinder';
 import { FakeNarrativeGenerator } from '../infrastructure/analysis/FakeNarrativeGenerator';
 import { FakeReflectionAnalyzer } from '../infrastructure/analysis/FakeReflectionAnalyzer';
+import { FakeWishFinder } from '../infrastructure/analysis/FakeWishFinder';
 import { createEmotionVocabulary } from '../infrastructure/analysis/emotionVocabularyData';
 import {
   ExpoAudioRecorder,
@@ -224,8 +230,12 @@ export interface Container {
   readonly getFutureLetters: GetFutureLetters;
   readonly openFutureLetter: OpenFutureLetter;
   readonly deleteFutureLetter: DeleteFutureLetter;
-  readonly getLetterDay: GetLetterDay;
+  readonly getLetterThread: GetLetterThread;
   readonly answerFutureLetter: AnswerFutureLetter;
+  /** What an opened letter wished for, and what became of it (2026-12-22). */
+  readonly findLetterWishes: FindLetterWishes;
+  readonly answerLetterWish: AnswerLetterWish;
+  readonly addLetterWish: AddLetterWish;
   /** Sets the sealed letter's morning again, for one that came back from a backup. */
   readonly renewLetterNotice: RenewLetterNotice;
   readonly restoreJournal: RestoreJournal;
@@ -382,6 +392,7 @@ export function createContainer(dependencies: ContainerDependencies): Container 
     __DEV__ && readFakeAnalysis()
       ? Object.assign(new FakeNarrativeGenerator(), { forgetMonthOf: () => Promise.resolve() })
       : new CachedNarrativeGenerator(new ClaudeNarrativeGenerator(anthropic.messages), AsyncStorage);
+  const wishFinder = __DEV__ && readFakeAnalysis() ? new FakeWishFinder() : new ClaudeWishFinder(messages);
   // One for both kinds of notification, so each cancels only its own.
   const notificationCenter = expoNotificationCenter();
   // The version this build says it is, from app.json; the build number is not part of it.
@@ -391,6 +402,8 @@ export function createContainer(dependencies: ContainerDependencies): Container 
   // A folder of their own, so nothing that reads the journal's voices finds a sealed letter.
   const letterVoices = new FileRecordingStore(nativeBackup, LETTER_VOICES);
   const letters = new AsyncStorageFutureLetters(AsyncStorage);
+  // What the screens and the statistics read; the store itself is for writing, backups and the letters.
+  const journal = new JournalWithoutReplies(repository, letters);
   const letterNotice = new ExpoLetterNotice(notificationCenter);
   const letterShelf = { letters, voices: letterVoices };
   const montage = new NativeVoiceMontage({ lengths: montageLengths, compose: composeMontage });
@@ -401,6 +414,7 @@ export function createContainer(dependencies: ContainerDependencies): Container 
   const recordingLengths = new AsyncStorageRecordingLengths(AsyncStorage);
   const voiceAnalyzer = new NativeVoiceAnalyzer(analyzeVoice);
   const describeVoice = new DescribeVoice(voiceAnalyzer, voiceReadings, recordings);
+  const deleteEntry = new DeleteEntry(repository, revisionLog, recordings, voiceReadings, narratives);
 
   return {
     vocabulary,
@@ -415,8 +429,8 @@ export function createContainer(dependencies: ContainerDependencies): Container 
     createTextEntry: new CreateTextEntry(analyzer, vocabulary, clock, idGenerator),
     confirmEntry: new ConfirmEntry(repository, revisionLog, clock, recordings),
     reviseEntry: new ReviseEntry(vocabulary),
-    deleteEntry: new DeleteEntry(repository, revisionLog, recordings, voiceReadings, narratives),
-    getHistory: new GetHistory(repository),
+    deleteEntry,
+    getHistory: new GetHistory(journal),
     findRecording: new FindRecording(recordings),
     compactRecordings: new CompactRecordings(recordings),
     findRecordedEntries: new FindRecordedEntries(recordings, montage, recordingLengths),
@@ -428,7 +442,7 @@ export function createContainer(dependencies: ContainerDependencies): Container 
     measureVoices: new MeasureVoices(recordings, voiceReadings, voiceAnalyzer),
     describeVoice,
     findSpokenMoment: new FindSpokenMoment(new NativeSpeechTimeline(speechSpans)),
-    knownTopics: new KnownTopics(repository),
+    knownTopics: new KnownTopics(journal),
     /*
      * Through an outbox, so the sheet closes on the tap and a note the
      * network refused goes at the next chance. Without a proxy there is no
@@ -457,24 +471,24 @@ export function createContainer(dependencies: ContainerDependencies): Container 
       await voiceReadings.clear();
       await recordingLengths.clear();
     },
-    getHomeView: new GetHomeView(repository, clock, recordings),
+    getHomeView: new GetHomeView(journal, clock, recordings, repository),
     getMilestones: new GetMilestones(milestones),
     markMilestone: new MarkMilestone(milestones, clock, idGenerator),
     forgetMilestone: new ForgetMilestone(milestones),
-    getWeekSummary: new GetWeekSummary(repository, clock),
-    getWeekNeighbours: new GetWeekNeighbours(repository, clock),
-    getMonthSummary: new GetMonthSummary(repository, narratives, clock, describeVoice),
-    getMonthVoice: new GetMonthVoice(repository, recordings, montage),
-    getMonthMood: new GetMonthMood(repository),
+    getWeekSummary: new GetWeekSummary(journal, clock),
+    getWeekNeighbours: new GetWeekNeighbours(journal, clock),
+    getMonthSummary: new GetMonthSummary(journal, narratives, clock, describeVoice),
+    getMonthVoice: new GetMonthVoice(journal, recordings, montage),
+    getMonthMood: new GetMonthMood(journal),
     composeMonthVoice: new ComposeMonthVoice(montage),
-    getPastMonths: new GetPastMonths(repository, clock),
-    getWeekThemes: new GetWeekThemes(repository),
-    getTopicCounts: new GetTopicCounts(repository, clock),
-    getTopicPage: new GetTopicPage(repository, clock),
-    getWeekEmotions: new GetWeekEmotions(repository),
-    findMoodPatterns: new FindMoodPatterns(repository),
+    getPastMonths: new GetPastMonths(journal, clock),
+    getWeekThemes: new GetWeekThemes(journal),
+    getTopicCounts: new GetTopicCounts(journal, clock),
+    getTopicPage: new GetTopicPage(journal, clock),
+    getWeekEmotions: new GetWeekEmotions(journal),
+    findMoodPatterns: new FindMoodPatterns(journal),
     askForReview: new AskForReview(
-      repository,
+      journal,
       new AsyncStorageReviewAsks(AsyncStorage),
       new ExpoReviewPrompt((name) => requireOptionalNativeModule(name) !== null),
       installedVersion ?? 'unknown',
@@ -487,7 +501,7 @@ export function createContainer(dependencies: ContainerDependencies): Container 
     dealAffirmations: new DealAffirmations(new AsyncStorageDealtAffirmations(AsyncStorage), Math.random),
     purchases: SELLING ? purchasesFor(readRevenueCatKey()) : new EverythingFree(),
     selling: SELLING,
-    getVocabularyGrowth: new GetVocabularyGrowth(repository, clock),
+    getVocabularyGrowth: new GetVocabularyGrowth(journal, clock),
     backUpJournal: new BackUpJournal(repository, new JournalCodec(), recordings, backupArchive, clock, letterShelf),
     restoreJournal: new RestoreJournal(
       new ImportJournal(repository, new JournalCodec()),
@@ -500,9 +514,12 @@ export function createContainer(dependencies: ContainerDependencies): Container 
     sealFutureLetter: new SealFutureLetter(letters, letterVoices, letterNotice, clock, idGenerator),
     getFutureLetters: new GetFutureLetters(letters, clock),
     openFutureLetter: new OpenFutureLetter(letters, letterVoices, clock),
-    deleteFutureLetter: new DeleteFutureLetter(letters, letterVoices, letterNotice),
-    getLetterDay: new GetLetterDay(repository),
+    deleteFutureLetter: new DeleteFutureLetter(letters, letterVoices, letterNotice, deleteEntry),
+    getLetterThread: new GetLetterThread(letters, repository, clock),
     answerFutureLetter: new AnswerFutureLetter(letters),
+    findLetterWishes: new FindLetterWishes(letters, wishFinder, idGenerator),
+    answerLetterWish: new AnswerLetterWish(letters),
+    addLetterWish: new AddLetterWish(letters, idGenerator),
     renewLetterNotice: new RenewLetterNotice(letters, letterNotice, clock),
     fileSharer: new ShareSheetFileSharer(),
     photoLibrary: new MediaLibraryPhotos(),

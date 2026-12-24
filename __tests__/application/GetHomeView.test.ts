@@ -82,6 +82,26 @@ describe('GetHomeView', () => {
     expect((await useCase.execute(3)).writtenToday).toBe(2);
   });
 
+  it('counts a reply to a letter in the free daily limit, though the journal has none', async () => {
+    const journal = new InMemoryMoodEntryRepository();
+    const written = new InMemoryMoodEntryRepository();
+    const entry = entryOn(daysBefore(0, 8));
+
+    await journal.save(entry);
+    await written.save(entry);
+    await written.save(entryOn(daysBefore(0, 9)));
+
+    const view = await new GetHomeView(
+      journal,
+      new FixedClock(TODAY),
+      new InMemoryRecordingStore(),
+      written,
+    ).execute(3);
+
+    expect(view.writtenToday).toBe(2);
+    expect(view.recentEntries).toEqual([entry]);
+  });
+
   it('returns the newest entries up to the limit asked for', async () => {
     const useCase = await setup([entryOn(daysBefore(0)), entryOn(daysBefore(1)), entryOn(daysBefore(2))]);
 

@@ -30,6 +30,7 @@ export function tabFor(stage: CaptureStage): Tab | null {
     case 'history':
       return 'journal';
     case 'settings':
+    case 'letters':
       return 'me';
     case 'detail':
       if (stage.backTo !== null) {
@@ -39,7 +40,7 @@ export function tabFor(stage: CaptureStage): Tab | null {
       return stage.from === 'history' ? 'journal' : 'home';
     // An opened letter is read like an entry: lit where it was opened from.
     case 'letter':
-      return stage.from === 'settings' ? 'me' : stage.from === 'history' ? 'journal' : 'home';
+      return stage.from === 'idle' ? 'home' : 'me';
     default:
       return null;
   }

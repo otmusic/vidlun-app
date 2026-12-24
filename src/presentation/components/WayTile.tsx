@@ -6,9 +6,7 @@ import { useTheme } from '../theme/ThemeProvider';
 
 /**
  * One of two ways to say something, side by side with the other: by voice
- * or as text (canvas board LetterHow, 2026-12-15). `compact` is the shorter
- * pair inside a card, under an opened letter (board LetterReplyB,
- * 2026-12-17).
+ * or as text (canvas board LetterHow, 2026-12-15).
  */
 export function WayTile(props: {
   readonly icon: IconName;
@@ -16,10 +14,8 @@ export function WayTile(props: {
   readonly solid: boolean;
   readonly label: string;
   readonly onPress: () => void;
-  readonly compact?: boolean;
 }): React.JSX.Element {
   const theme = useTheme();
-  const compact = props.compact === true;
 
   return (
     <Pressable
@@ -28,16 +24,16 @@ export function WayTile(props: {
       onPress={props.onPress}
       style={({ pressed }) => ({
         flex: 1,
-        minHeight: compact ? 108 : 132,
+        minHeight: 132,
         borderWidth: 1,
         borderColor: theme.palette.line,
         borderRadius: theme.radii.tile,
         backgroundColor: theme.palette.canvas,
-        paddingVertical: compact ? 16 : 22,
+        paddingVertical: 22,
         paddingHorizontal: 12,
         alignItems: 'center',
         justifyContent: 'center',
-        gap: compact ? 10 : 12,
+        gap: 12,
         opacity: pressed ? 0.7 : 1,
       })}
     >

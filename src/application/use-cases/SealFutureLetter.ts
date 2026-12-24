@@ -74,6 +74,8 @@ export class SealFutureLetter {
       hasRecording,
       openedAt: null,
       replyIds: [],
+      wishes: [],
+      wishesRead: false,
     };
 
     await this.letters.save(letter);

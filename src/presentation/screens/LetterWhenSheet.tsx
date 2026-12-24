@@ -62,10 +62,7 @@ export function LetterWhenSheet(props: {
     }
   }, [props.open]);
 
-  const choice: LetterChoice =
-    picked.kind === 'delay'
-      ? { opensOn: letterOpeningDay(today, picked.delay), delay: picked.delay }
-      : { opensOn: picked.day, delay: null };
+  const choice = choiceOf(picked, today);
 
   return (
     <ModalSheet open={props.open} closeLabel={t('common.close')} onClose={props.onClose}>
@@ -94,46 +91,108 @@ export function LetterWhenSheet(props: {
           </View>
           <View style={{ gap: 6, marginBottom: 8 }}>
             <AppText variant="caption" color="inkSoft">
-              {t('letter.kicker')}
+              {t('letter.title')}
             </AppText>
             <AppText variant="display">{t('letter.howTitle')}</AppText>
           </View>
+          <HowToWrite
+            t={t}
+            opensOn={letterDay(choice.opensOn, locale)}
+            onPick={(by) => {
+              props.onStart(choice, by);
+            }}
+          />
         </>
       ) : (
-        <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12, marginBottom: 14 }}>
-          <View style={{ flexShrink: 1, gap: 6, paddingTop: 4 }}>
-            <AppText variant="caption" color="inkSoft">
-              {t('letter.kicker')}
-            </AppText>
-            <AppText variant="display">{t('letter.whenTitle')}</AppText>
-          </View>
-          <SheetClose label={t('common.close')} onPress={props.onClose} />
-        </View>
-      )}
-
-      {asking ? (
-        <HowToWrite
-          t={t}
-          opensOn={letterDay(choice.opensOn, locale)}
-          onPick={(by) => {
-            props.onStart(choice, by);
-          }}
-        />
-      ) : (
-        <WhenToOpen
-          t={t}
-          today={today}
-          locale={locale}
-          picked={picked}
-          calendar={calendar}
-          onPick={setPicked}
-          onCalendar={setCalendar}
-          onRecord={() => {
-            setAsking(true);
-          }}
-        />
+        <>
+          <WhenHead t={t} onClose={props.onClose} />
+          <WhenToOpen
+            t={t}
+            today={today}
+            locale={locale}
+            picked={picked}
+            calendar={calendar}
+            action={t('letter.record')}
+            onPick={setPicked}
+            onCalendar={setCalendar}
+            onAction={() => {
+              setAsking(true);
+            }}
+          />
+        </>
       )}
     </ModalSheet>
+  );
+}
+
+/**
+ * The same first question alone, for the next letter's page: how to write it
+ * is asked there, so the sheet only gives the day back.
+ */
+export function LetterDaySheet(props: {
+  readonly open: boolean;
+  readonly chosen: LetterChoice;
+  readonly today: Date;
+  readonly locale: Locale;
+  readonly t: Translate;
+  readonly onClose: () => void;
+  readonly onPick: (choice: LetterChoice) => void;
+}): React.JSX.Element {
+  const { t, today, chosen } = props;
+  const [picked, setPicked] = useState<Picked>(() => pickedOf(chosen));
+  const [calendar, setCalendar] = useState(false);
+
+  useEffect(() => {
+    if (props.open) {
+      setPicked(pickedOf(chosen));
+      setCalendar(false);
+    }
+    // The day the page shows, as the sheet opens; picking in it does not reach the page until "Done".
+  }, [props.open]);
+
+  return (
+    <ModalSheet open={props.open} closeLabel={t('common.close')} onClose={props.onClose}>
+      <WhenHead t={t} onClose={props.onClose} />
+      <WhenToOpen
+        t={t}
+        today={today}
+        locale={props.locale}
+        picked={picked}
+        calendar={calendar}
+        action={t('letter.done')}
+        onPick={setPicked}
+        onCalendar={setCalendar}
+        onAction={() => {
+          props.onPick(choiceOf(picked, today));
+        }}
+      />
+    </ModalSheet>
+  );
+}
+
+function choiceOf(picked: Picked, today: Date): LetterChoice {
+  return picked.kind === 'delay'
+    ? { opensOn: letterOpeningDay(today, picked.delay), delay: picked.delay }
+    : { opensOn: picked.day, delay: null };
+}
+
+function pickedOf(choice: LetterChoice): Picked {
+  return choice.delay === null ? { kind: 'day', day: choice.opensOn } : { kind: 'delay', delay: choice.delay };
+}
+
+function WhenHead(props: { readonly t: Translate; readonly onClose: () => void }): React.JSX.Element {
+  const { t } = props;
+
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12, marginBottom: 14 }}>
+      <View style={{ flexShrink: 1, gap: 6, paddingTop: 4 }}>
+        <AppText variant="caption" color="inkSoft">
+          {t('letter.title')}
+        </AppText>
+        <AppText variant="display">{t('letter.whenTitle')}</AppText>
+      </View>
+      <SheetClose label={t('common.close')} onPress={props.onClose} />
+    </View>
   );
 }
 
@@ -145,7 +204,9 @@ function WhenToOpen(props: {
   readonly calendar: boolean;
   readonly onPick: (picked: Picked) => void;
   readonly onCalendar: (open: boolean) => void;
-  readonly onRecord: () => void;
+  /** What the button under the days says. */
+  readonly action: string;
+  readonly onAction: () => void;
 }): React.JSX.Element {
   const { t, today, locale, picked, calendar } = props;
   const setPicked = props.onPick;
@@ -197,7 +258,7 @@ function WhenToOpen(props: {
       <AppText variant="secondary" color="inkSoft" style={{ marginTop: 16, marginBottom: 22 }}>
         {t('letter.whenNote')}
       </AppText>
-      <Button label={t('letter.record')} onPress={props.onRecord} />
+      <Button label={props.action} onPress={props.onAction} />
     </>
   );
 }

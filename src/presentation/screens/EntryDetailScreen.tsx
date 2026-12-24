@@ -66,6 +66,13 @@ export function EntryDetailScreen(props: {
   readonly locale: Locale;
   readonly t: Translate;
   readonly onDelete: (id: string) => void;
+  /**
+   * True for a reply to a letter, opened from "My letters". Its words are not
+   * read for emotions (owner's word, 2026-12-22), so having none is not a
+   * finding to name; and it is in no topic's page, so the topics an earlier
+   * one was saved with lead nowhere.
+   */
+  readonly reply: boolean;
   /** A topic tapped: the journal, narrowed to it (owner's word, 2026-11-24). */
   readonly onOpenTopic: (topic: string) => void;
   readonly onBack: () => void;
@@ -73,7 +80,7 @@ export function EntryDetailScreen(props: {
   const theme = useTheme();
   const top = useDrawnTop(70);
   const sides = useDrawnSides();
-  const { entry, t } = props;
+  const { entry, onOpenTopic, t } = props;
   const words = emotionWordsIn(entry.cleanTranscript, t);
   const tone = entry.mood === null ? null : toneFor(entry.mood.value);
   const heard = voiceLine(props.voice, t);
@@ -264,7 +271,7 @@ export function EntryDetailScreen(props: {
         </View>
       )}
 
-      {entry.emotionIds.length > 0 ? null : (
+      {entry.emotionIds.length > 0 || props.reply ? null : (
         /*
          * The same finding the card showed, kept when the entry is opened
          * again: §6 calls an empty proposal correct and common, and a card
@@ -297,9 +304,13 @@ export function EntryDetailScreen(props: {
                 key={tag}
                 label={tag}
                 tone="neutral"
-                onPress={() => {
-                  props.onOpenTopic(tag);
-                }}
+                onPress={
+                  props.reply
+                    ? undefined
+                    : () => {
+                        onOpenTopic(tag);
+                      }
+                }
               />
             ))}
           </View>

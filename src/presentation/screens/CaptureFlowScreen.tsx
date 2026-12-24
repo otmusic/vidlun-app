@@ -12,14 +12,16 @@ import { Animated, Linking, View, useWindowDimensions } from 'react-native';
 
 import { wordsOffered, wordsWithoutReading } from '../components/emotionTone';
 import { FeedbackSheet } from '../components/FeedbackSheet';
+import { WishSheet } from '../components/WishSheet';
 import { MilestoneSheet } from '../components/MilestoneSheet';
 import { TabBar } from '../components/TabBar';
 import { Toast, type ToastLine } from '../components/Toast';
 import { UndoToast } from '../components/UndoToast';
+import { letterSteps } from '../hooks/letterSteps';
 import type { CaptureFlow, CaptureStage, Notice } from '../hooks/useCaptureFlow';
 import { SwipeBack } from '../components/SwipeBack';
 import { EntryDetailScreen } from './EntryDetailScreen';
-import { nextStack, screenKeyOf } from './screenStack';
+import { drawnOf, nextStack, screenKeyOf } from './screenStack';
 import { tabFor } from './tabFor';
 import { useTheme } from '../theme/ThemeProvider';
 import { HistoryScreen } from './HistoryScreen';
@@ -48,9 +50,13 @@ import { MonthScreen } from './MonthScreen';
 import { MonthsScreen } from './MonthsScreen';
 import { VocabularyScreen } from './VocabularyScreen';
 import { TextEntryScreen } from './TextEntryScreen';
+import { LetterNextScreen } from './LetterNextScreen';
+import { LetterReplyScreen } from './LetterReplyScreen';
 import { LetterScreen } from './LetterScreen';
+import { goesOn, wishesFace } from './letterWishes';
 import { LetterSealedScreen } from './LetterSealedScreen';
-import { letterDay as letterDayOf, letterMeta, letterNoticeText, letterQuestionKey } from './letterWords';
+import { LettersScreen } from './LettersScreen';
+import { letterDay as letterDayOf, letterNoticeText, letterQuestionKey } from './letterWords';
 
 export interface CaptureFlowScreenProps {
   readonly flow: CaptureFlow;
@@ -98,6 +104,8 @@ export function CaptureFlowScreen(props: CaptureFlowScreenProps): React.JSX.Elem
    * and closing it leaves the journal exactly where it was.
    */
   const [affirmationFrom, setAffirmationFrom] = useState<BloomOrigin | null>(null);
+  /* Over the tab bar, so it is drawn here rather than by the letter's page. */
+  const [addingWish, setAddingWish] = useState(false);
   const kept = props.flow.keptAffirmation;
   const stageKind = props.flow.stage.kind;
   const { width } = useWindowDimensions();
@@ -113,7 +121,7 @@ export function CaptureFlowScreen(props: CaptureFlowScreenProps): React.JSX.Elem
     stack.current = nextStack(stack.current, props.flow.stage);
   }
 
-  const layers = stack.current.slice(-2);
+  const layers = drawnOf(stack.current);
   /* The answered card while it is written: drawn as it stood, and out of reach of touch. */
   const held = stack.current[stack.current.length - 1] !== props.flow.stage;
   /* Each screen's own place, so the one coming back starts where it stands. */
@@ -139,9 +147,10 @@ export function CaptureFlowScreen(props: CaptureFlowScreenProps): React.JSX.Elem
     }
   }
 
-  // Anything that takes the journal away takes the page over it too.
+  // Anything that takes the journal away takes the page over it too, and a letter its sheet.
   useEffect(() => {
     setAffirmationFrom(null);
+    setAddingWish(false);
   }, [stageKind]);
 
   /*
@@ -172,6 +181,9 @@ export function CaptureFlowScreen(props: CaptureFlowScreenProps): React.JSX.Elem
                   setWritingFeedback(true);
                 }}
                 onOpenAffirmation={setAffirmationFrom}
+                onAddWish={() => {
+                  setAddingWish(true);
+                }}
                 covered={!top || affirmationFrom !== null}
               />
             </SwipeBack>
@@ -224,6 +236,15 @@ export function CaptureFlowScreen(props: CaptureFlowScreenProps): React.JSX.Elem
         onSend={props.onFeedback}
         onClose={() => {
           setWritingFeedback(false);
+        }}
+      />
+      <WishSheet
+        open={addingWish}
+        more={(props.flow.letterWishes?.list ?? []).some((wish) => wish.answer !== 'skipped')}
+        t={props.t}
+        onAdd={props.flow.addLetterWish}
+        onClose={() => {
+          setAddingWish(false);
         }}
       />
       <Toast
@@ -348,6 +369,8 @@ function swipeBackFor(flow: CaptureFlow): (() => void) | null {
       return flow.leaveLetter;
     case 'letter':
       return flow.closeLetter;
+    case 'letters':
+      return flow.closeLetters;
     default:
       return null;
   }
@@ -418,6 +441,8 @@ function Stage(
   props: CaptureFlowScreenProps & {
     readonly onWriteFeedback: () => void;
     readonly onOpenAffirmation: (origin: BloomOrigin) => void;
+    /** "Add" under a letter's wishes. */
+    readonly onAddWish: () => void;
     /** Drawn under the screen on top, or under the affirmation. */
     readonly covered: boolean;
   },
@@ -504,7 +529,7 @@ function Stage(
       return (
         <LetterSealedScreen
           opensOn={flow.stage.opensOn}
-          durationMs={flow.stage.durationMs}
+          voice={flow.stage.durationMs !== null}
           sealed={flow.stage.letter !== null}
           locale={props.locale}
           t={t}
@@ -513,11 +538,52 @@ function Stage(
         />
       );
 
-    case 'letter':
+    case 'letter': {
+      const { letter } = flow.stage;
+      // The shelf may still name this letter as the one to be opened: it is read again just after.
+      const offersNext =
+        flow.letters !== null &&
+        flow.letters.sealed === null &&
+        (flow.letters.due === null || flow.letters.due.id === letter.id);
+      const wishes = wishesFace(letter, flow.letterWishes);
+      const steps = letterSteps(offersNext || flow.stage.step === 'next');
+      const place = { step: steps.indexOf(flow.stage.step) + 1, total: steps.length };
+
+      if (flow.stage.step === 'reply') {
+        return (
+          <LetterReplyScreen
+            t={t}
+            place={place}
+            onBack={flow.closeLetter}
+            onReply={flow.replyToLetter}
+            onOnward={offersNext ? flow.letterOnward : null}
+            onDone={flow.letterDone}
+          />
+        );
+      }
+
+      if (flow.stage.step === 'next') {
+        return (
+          <LetterNextScreen
+            locale={props.locale}
+            today={props.today}
+            t={t}
+            place={place}
+            choice={flow.stage.nextChoice}
+            onChoose={flow.chooseNextLetter}
+            onBack={flow.closeLetter}
+            onStart={(choice, by) => {
+              flow.startLetter(choice, by, letterNoticeText(props.today, props.locale, t));
+            }}
+            onDone={flow.letterDone}
+          />
+        );
+      }
+
       return (
         <LetterScreen
-          key={flow.stage.letter.id}
-          letter={flow.stage.letter}
+          key={letter.id}
+          letter={letter}
           recordingUri={flow.stage.recordingUri}
           speech={flow.stage.speech}
           firstTime={flow.stage.firstTime}
@@ -527,19 +593,30 @@ function Stage(
           onOpening={flow.letterOpening}
           onDelete={flow.deleteLetter}
           onBack={flow.closeLetter}
-          day={flow.stage.day}
-          readsAll={readsAll}
-          vocabulary={props.vocabulary}
-          recorded={flow.recorded}
-          onOpenEntry={flow.openEntry}
-          onOpenWeek={(label, entryIds) => {
-            flow.openJournalFocus({ label, entryIds });
-          }}
-          onOpenSubscription={flow.openSubscription}
-          onDeleteEntry={flow.deleteEntry}
+          covered={props.covered}
           heard={flow.stage.heard}
           onHeard={flow.letterHeard}
-          onReply={flow.replyToLetter}
+          wishes={wishes}
+          onReadWishes={flow.readLetterWishes}
+          onAnswerWish={flow.answerLetterWish}
+          onAddWish={props.onAddWish}
+          place={place}
+          onOnward={goesOn(wishes, flow.stage.heard) ? flow.letterOnward : null}
+        />
+      );
+    }
+
+    case 'letters':
+      return (
+        <LettersScreen
+          thread={flow.letterThread}
+          locale={props.locale}
+          t={t}
+          onBack={flow.closeLetters}
+          onOpenLetter={(id) => {
+            flow.openLetter(id, 'letters');
+          }}
+          onOpenEntry={flow.openEntry}
         />
       );
 
@@ -557,9 +634,10 @@ function Stage(
               : {
                   kicker: t('letter.replyTo', { date: letterDayOf(reply.letter.writtenAt, props.locale) }),
                   title: t('letter.replyTitle'),
-                  send: t('text.send'),
+                  send: t('letter.replySend'),
                 }
           }
+          initial={flow.stage.text}
           onSubmit={flow.submitText}
           // The mic is yesterday's only (owner's word, 2026-12-16): someone who
           // tapped "Write instead" on Home, or "As text" under a letter, has
@@ -571,6 +649,8 @@ function Stage(
     }
 
     case 'processing':
+      return <ProcessingScreen t={t} reply={flow.stage.reply !== undefined} />;
+
     case 'saving':
       return <ProcessingScreen t={t} />;
 
@@ -721,6 +801,7 @@ function Stage(
           onOpenLetter={(id) => {
             flow.openLetter(id, 'settings');
           }}
+          onOpenLetters={flow.openLetters}
           onDeleteLetter={flow.deleteLetter}
         />
       );
@@ -891,10 +972,6 @@ function Stage(
           onRecord={flow.startRecording}
           milestones={flow.milestones}
           onEditMilestone={flow.openMilestone}
-          replies={flow.letters?.replies ?? null}
-          onOpenLetter={(id) => {
-            flow.openLetter(id, 'history');
-          }}
         />
       );
 
@@ -914,6 +991,7 @@ function Stage(
           vocabulary={props.vocabulary}
           locale={props.locale}
           t={t}
+          reply={flow.stage.backTo?.kind === 'letters'}
           onOpenTopic={flow.openTopic}
           onDelete={flow.deleteEntry}
           onBack={flow.closeEntry}
@@ -970,7 +1048,7 @@ function Stage(
               props.onSettingsChange({ ...props.settings, updateLineClosed: flow.update.version });
             }
           }}
-          dueLetter={dueLetter === null ? null : { meta: letterMeta(dueLetter, props.today, props.locale, t) }}
+          hasDueLetter={dueLetter !== null}
           onOpenLetter={() => {
             if (dueLetter !== null) {
               flow.openLetter(dueLetter.id, 'idle');

@@ -23,6 +23,18 @@ export const TABS: readonly Tab[] = ['home', 'journal', 'stats', 'me'];
  */
 export const TAB_BAR_ROOM = 118;
 
+const HEIGHT = 66;
+
+/** 26 from the edge in the drawing, on a 34pt home indicator; the same 8pt below it here. */
+function bottomFor(inset: number): number {
+  return Math.max(12, inset - 8);
+}
+
+/** How far up from the screen's edge the bar reaches, for a button that stands right above it. */
+export function useTabBarTop(): number {
+  return bottomFor(useSafeAreaInsets().bottom) + HEIGHT;
+}
+
 const LABELS: Record<Tab, TranslationKey> = {
   home: 'tab.home',
   journal: 'tab.journal',
@@ -55,9 +67,8 @@ export function TabBar(props: {
         // status bar, and a wide window keeps the bar in the content's column.
         left: 14 + column.left,
         right: 14 + column.right,
-        // 26 in the drawing, on a 34pt home indicator; the same 8pt below it here.
-        bottom: Math.max(12, insets.bottom - 8),
-        height: 66,
+        bottom: bottomFor(insets.bottom),
+        height: HEIGHT,
         borderRadius: theme.radii.pill,
         backgroundColor: theme.palette.bar,
         borderWidth: 1,

@@ -1891,6 +1891,331 @@ design canvas (page "landing") and asked for it in `site/`.
 
 ---
 
+## 3ψψψ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++. The reply and the next letter are steps of their own — 2026-12-24
+
+Owner: «якщо відповідь на лист переходить на інший скрін то зверху додай наш
+степер і кнопка далі і новий лист також винеси в окрему сторінку, запис новго
+листа завжди має бути на новій сторінці».
+
+- **Three pages**, with the card's step bars at the top of each: the letter,
+  the reply (`LetterReplyScreen`), the next letter (`LetterNextScreen`).
+  «Далі» goes on, the arrow and the swipe go one page back, and each page is
+  found as it was left. `letterSteps.ts` holds the order.
+- **The next letter** always starts on its own page: the day it opens,
+  «Змінити день» (only that question, `LetterDaySheet`), «Голосом» and
+  «Текстом», and «Не зараз» to leave. A day chosen there is kept while the
+  letter is open.
+- **While another letter waits** there is nothing to start, so there are two
+  pages and the reply ends with «Готово».
+- **A letter with no goals** goes the same way now; the reply no longer stands
+  under it, where the pinned button would have covered it. «Далі» comes once
+  the letter is heard or read (`goesOn` in `letterWishes.ts`). This replaces
+  the "as before" of the section below.
+- `replyPlace` and the `LetterReply` component are gone. The stack of drawn
+  screens is one deeper (`DEPTH` 4) and keeps the letter drawn under its later
+  pages (`drawnOf`).
+- Seen on the simulator in both languages, dark, and with large text; a spoken
+  reply is not checked, it needs a phone. The Word file is retaken. The canvas
+  boards are not updated. In 1.18 (90).
+
+## 3ψψψ+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++. The reply after a letter with goals is a page of its own — 2026-12-24
+
+Owner: «де Лист собі заміни скрізь на Лист собі в майбутнє», and «якщо в
+записаному листі є цілі то блок з відповіддю та пропозицією написати новий
+лист винести в окрему сторінку типу як степ бай степ має бути щоб не
+загубились кнопки».
+
+- **The name** is «Лист собі в майбутнє» ("A letter to your future self")
+  everywhere: the kicker of the "when" and "how" sheets takes `letter.title`,
+  and `letter.kicker` is gone. The privacy text says it the same way
+  (`legal/PRIVACY.{uk,en}.md`, `privacy.{uk,en}.json`); not deployed. The
+  English `letter.hint` ("Write or record a letter to yourself") is the
+  owner's own text and stays.
+- **A letter with goals** has «Далі» pinned above the tab bar from the moment
+  there is a goal, however long the letter is and whether or not the goals are
+  answered: the same rule as the card's buttons (2026-11-23). It leads to
+  `LetterReplyScreen`: the question with the two ways to answer in the middle,
+  «Створити наступний лист» at the foot while no other letter waits.
+- **Back** (arrow or swipe) finds the letter as it was left, scroll, answers
+  and all; its voice stops when the page is left. A reply or a new letter
+  begun on the second page comes back to the second page.
+- **A letter with no goals** is as before: the reply stands under the card once
+  the letter is heard or read. A goal added by hand turns it into the first
+  kind. `replyPlace` in `letterWishes.ts` holds the rule.
+- `LetterReply` and `NextLetter` moved out of `LetterScreen` into a component
+  both pages use; `useTabBarTop` in `TabBar.tsx` says where the bar begins.
+- The Word file has the 22 screens this changed. The canvas boards are not
+  updated. In 1.18 (90).
+
+## 3ψψψ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++. The letter's texts, from the owner's marked-up pages — 2026-12-24
+
+Owner: «онови текст на тих скрінах що закинув», with 19 pages of the Word file,
+the new texts written under them.
+
+- **The sealed page** is titled «Лист собі в майбутнє», with the day it opens
+  under it and the note below that. The voice length is gone from it.
+- **The opened letter** is «Лист від тебе з минулого» in the notification, on
+  the opening envelope and in the header of its page, and it was «створено»,
+  not «записано». The notification's text is two lines: the day it was made,
+  and that today is the day to open it.
+- **The goals**: the last answer is «Вже не актуально» ("No longer relevant"),
+  the English title "What has come true?", and the sheet for a missed goal has
+  a title and a line of its own (`letter.wishAddMoreTitle`,
+  `letter.wishAddNote`).
+- **The reply** asks «Що хочеш сказати собі з минулого?», and its button on
+  the text screen is «Відповісти на лист» (`letter.replySend`); every other
+  text screen keeps `text.send`.
+- «Лист написано» on the card («Лист створено» since later the same day, by the
+  owner's word; "Letter created" in English), «Створити наступний лист»
+  under the reply.
+- A letter in which nothing was found has no "what else" to ask, so its sheet
+  says «Про що тобі мріялося?». That line is ours, not the owner's.
+- «Про що ще ти мріяв?» was the owner's text and masculine for every reader
+  (§7.9 of CLAUDE.md); by the owner's word it is «Про що ще тобі мріялося?»
+  since the same day.
+- English dates keep the app's own form, "December 22, 2027".
+- The privacy text names the English question, so it changed with it
+  (`legal/PRIVACY.en.md`, `privacy.en.json`); not deployed.
+- The Word file has the new screens, the soft envelope included. The canvas
+  boards still carry the old texts and the wax. In 1.18 (90).
+
+## 3ψψψ+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++. The letter in the affirmations' style, no wax seal — 2026-12-24
+
+Owner: «давай сам лист зробимо під стиль наших афірмацій і прибери стару
+печатку це має бути один стиль додатку». The envelope was grey paper with
+outlines and a red wax seal; the affirmations are soft lit shapes with faces.
+
+- **The envelope is a charm** (`Envelope.tsx`): the affirmations' lavender
+  (`charmTint(2)`, the family of the ground that lights a letter's goals), lit
+  from the upper left, a gloss on the flap, no outlines, a shadow of its own
+  colour on the ground, and one of their faces. The light is turned down at
+  night, and the sheet casts no coloured glow there.
+- **No seal, and nothing in its place.** Closing: the letter goes in, the flap
+  comes down (the haptic is there now), the envelope shuts its eyes and flies
+  away, its shadow staying on the ground. Opening: it wakes where the wax
+  broke, then the flap lifts. Same length as before, 2.6 s and 2.4 s.
+- **«Мої листи»**: each letter hangs from a round mark with the same face
+  (`LetterMark`), awake once opened, asleep while it waits. It was a wax seal
+  for the sealed one and an outlined envelope icon for the rest.
+- The opened letter's page and the line icon on «Час відкрити лист» are as
+  they were.
+- Filmed on the simulator closing and opening, light and dark. The canvas
+  boards LetterCloseAnim, LetterOpenAnim and the letters' list, and the Word
+  file, still show the wax. In 1.18 (90).
+
+## 3ψψψ+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++. "Came true" on its own ground in the letters — 2026-12-23
+
+Owner: «в мої листи зливається збулося з текстом, хотілось би це якось
+виділити». The word and the wishes stood under the letter's card in the same
+type as the letter and the reply. They are now the foot of that card, on
+`accentSoft` (the ground that lights the same words on the letter's page),
+with «Збулося» in the strong face and a check before each wish.
+
+- Only what came true, as before; no count and no praise.
+- A screen reader hears the words without the checks, which stay level with
+  the first line at any text size. Looked at in light, dark and very large text.
+- Board LetterCameThread and page 34 of the Word file redone. In 1.18 (90).
+
+## 3ψψψ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++. «Час відкрити лист», and nothing under it — 2026-12-23
+
+The owner, about the card of a letter whose day has come: «де лист від тебе
+змінемо час відкрити лист і якщо наприклад текст то не може бути таймінгу,
+давай приберемо тоді цей дескріпшн». On Home and in «Я» the card is now the
+envelope, «Час відкрити лист» ("Time to open your letter", `letter.due`) and
+«Відкрити»; «Записано рік тому · 0:16» is gone for spoken and typed letters
+alike, and `letterMeta` with it. «Лист від тебе» stays on the notification and
+on the envelope as it opens, where the day it was written still stands.
+
+## 3ψψψ+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++. «Написати лист», not «Створити лист» — 2026-12-23
+
+The owner: «не створити лист а написати лист, перейменуй кнопку». Both
+buttons that start a letter are renamed, the card's in «Я» (`letter.write`)
+and the sheet's «Коли відкрити?» (`letter.record`), and in English "Create a
+letter" is now "Write a letter". The card's own text followed the same day,
+on the owner's yes: «Напиши або запиши голосом. Vidlun відкриє твій лист у
+день, який ти обереш.» (`letter.hint`); the English already said it so.
+
+## 3ψψψ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++. How a letter was made is a mark, not a word — 2026-12-23
+
+The owner: «заміни де написано текст там має бути іконка олівчик де голос то
+мікрафон». In «Мої листи» a typed letter's line has a pencil in place of
+«Текст» and a spoken one's a microphone in place of «Голос»: «Відкрито 20
+грудня 2025», «0:16 · відкрито 22 грудня 2026» (`openedMeta`, `Dates`). A
+screen reader still says the word. Checked on the screenshots simulator in
+Ukrainian and English.
+
+## 3ψψψ+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++. What came true, inside the letter itself — 2026-12-22
+
+The owner did not like how an opened letter looked: «Що з цього збулося?»
+stood apart from the letter and ran together with «Що скажеш собі тепер?»,
+and a list the letter has should be ready to work with. Three variants on a
+canvas of their own (LetterOne*), the first picked: «так, будуй варіант з
+бажаннями всередині листа», with the letter's text sent as it is opened.
+
+- **One card.** The player, the letter's words, a line, then its wishes. The
+  first one stands open with «Збулося», «Частково», «Ще ні», «Вже не хочу»
+  and a quiet «Прибрати»; an answer opens the next. Its words are lit in the
+  letter's text. A tap on an answered row opens it to change the answer.
+- **Nothing to start.** The letter is read as it opens (`openLetter`), while
+  the envelope still moves. «Почати», «Продовжити», «Лишилося…» and the
+  screen with one wish on it (`LetterWishScreen`, stage `letterWish`) are gone.
+- **While it is read:** «Складаю список цілей» / "Making a list of goals"
+  (owner's word, 2026-12-23; «Шукаю бажання в листі» until then).
+  The button is «Додати ціль» / "Add a goal" since the same day (it was
+  «Додати бажання»); the question on its sheet, «Чого тобі хотілося?», stays.
+- **No internet:** only «Додати ціль» (owner's word, 2026-12-23: the line
+  «Бажання з листа з’являться, коли буде інтернет» is gone), and it is tried
+  again every 20 seconds and as the app is come back to (`useTryAgain`). A
+  wish can be added meanwhile. For that a letter now says whether it was read
+  (`wishesRead`) apart from its list; an older record says it by the list.
+- **No wishes in it:** only «Додати ціль», and no empty heading.
+- **A long letter** (over 18 lines) is folded to 8 with «Показати весь
+  текст», and opens for good once its voice plays.
+- **The page moves only for a touch:** a wish opened low on the screen is
+  scrolled out from under the tab bar, never as the letter opens.
+- **«Що скажеш собі тепер?»** is no longer a card but two round buttons on
+  the page, and the next letter is a row under a line. «Відкрито …» moved up
+  under the date.
+- **Privacy:** both pages now say the text is sent when the letter is opened.
+  Not deployed; needs a new effective date before release.
+- **Checked** on the screenshots simulator with made-up letters and a
+  made-up finder: voice and typed, every answer, changing and adding, a typed
+  reply and back, no internet and its return, a failure, no wishes, a long
+  letter, dark, English, the largest ordinary text. **Not checked:** the real
+  model on a real letter, a spoken reply on a phone, VoiceOver.
+
+## 3ψψψ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++. A reply stays with its letter — 2026-12-22
+
+The owner: do not add the reply to the journal, and take the text off «Що
+скажеш собі тепер?». The line «Відповідь буде в щоденнику звичайним записом,
+поруч із листом.» is gone (`letter.replyNote`), and a reply is read under its
+letter in «Мої листи» and nowhere else.
+
+- **Not in the journal, on home, or in any statistic**: `JournalWithoutReplies`
+  stands between the store and every screen that lists or counts entries, and
+  leaves out each letter's `replyIds`. The reply is still stored as an entry,
+  so its voice, its page and the backup work as before. Replies made before
+  this leave the journal too, and are found in «Мої листи».
+- **The readable file of a backup still has them** (`BackUpJournal` reads the
+  store itself): a copy that lost a reply would lose it for good.
+- **A reply reads without a subscription**, as the letters do: the lock is on
+  the journal's entries, and a person would otherwise not be able to read
+  what they had just said. `LetterThread.openUnpaid` and the lock are gone.
+- **It still counts against the two free entries a day** (`GetHomeView` counts
+  today from the store itself), so replies are no way around the limit.
+- **Deleting a letter deletes its replies**, and the question says so
+  («Відповідь на нього теж зникне.»): left alone they would turn up in the
+  journal the letter had kept them out of.
+- **Its topics do not open anything** on a reply's page: a topic's page counts
+  the journal, and would not have it.
+- Gone with it: the line «Відповідь на лист ›» under a reply's card in the
+  journal, `LetterShelf.replies`, and the letter opened over the journal.
+- **No card after a reply** (the owner, the same day: take away choosing the
+  emotions and the mood). Said or typed, it is saved at once, «Збережено»
+  shows for its second, and the letter comes back with its other questions.
+  A spoken one shows «Зберігаю відповідь» while its words are recognised.
+  A take with no words in it goes back to the letter too, not home.
+- **A reply is no longer sent to be read.** The privacy page says an entry's
+  text goes to Claude to suggest emotions, and there is nothing to suggest
+  them for now. So it is saved as it was heard, needs no network, and stays
+  on the phone, as the letter does. Two things went with the reading: the
+  tidied-up transcript, and **the minute of grounding offered after a hard
+  entry**, which is not offered after a reply. The owner was told.
+- Its page shows the words, the voice and how the voice sounded. «Vidlun
+  found no emotions» is not said there, since none were looked for. Replies
+  saved before this keep the emotions, mood and topics they were given.
+- Checked on the shots simulator in uk and en: the card without the line, a
+  typed reply saved, 103 entries in the journal before and after it, home
+  without it, the reply in «Мої листи» with no subscription, and the deletion
+  question. The deletion itself is covered by tests only.
+
+## 3ψψψ+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++. A wish and its four answers, nothing else — 2026-12-22
+
+Owner: «прибери аудіо фрагмент з карточки бажання та питання збулося і
+підзаголовок зроби трохи жирнішим».
+
+- **Gone from the wish's page:** the letter's words with their "listen"
+  button, and the line «Збулося?». With them went `QuotePlayer`, `placeOf`,
+  `wishQuote`, their tests and two strings in both languages.
+- **The line over the wish** («Рік тому тобі хотілося») is IBM Plex Sans
+  Medium now, not Regular.
+- The quote is still found and kept with the wish: it is what proves that
+  the letter says it, and a wish without one is not shown.
+- **Checked** on the screenshots simulator in both languages: answering,
+  skipping, going back, closing halfway, changing an answer.
+- Canvas: LetterCame2, LetterCame3, LetterCameEdit and LetterCamePlay
+  redrawn.
+
+## 3ψψψ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++. No journal under an opened letter — 2026-12-22
+
+The owner took «Того дня у щоденнику» off the letter's page («прибери того
+дня у щоденику з запису листа»), six days after picking it. It was in 1.17.
+
+- **Gone with it:** «Увесь той тиждень ›» and «Записи того тижня ›», the
+  locked cards and the paid line under them, their four strings in both
+  languages, and `GetLetterDay` with its test. An entry is no longer opened
+  from a letter, so `detail.backTo` does not take a letter any more. A reply
+  still leads to its letter from the journal and from «Мої листи».
+- **The page now:** the letter, «Відкрито …», and, once it has been heard,
+  «Що з цього збулося?», «Що скажеш собі тепер?» and «Наступний лист».
+  Before it has been heard there is nothing under the date.
+- **Checked** on the screenshots simulator with made-up letters, in both
+  languages: the page before, during and after playing, the answers, the
+  sheet for the next letter.
+- Canvas: the boards LetterThenC and LetterThenCFree are kept as history
+  and say so.
+
+## 3ψψψ+++++++++++++++++++++++++++++++++++++++++++++++++++++++++. What came true from a letter — 2026-12-22
+
+The owner asked for «Що з цього збулося?» in detail ("the screens look
+tangled"), then: «для всіх, збудуй з рядком «Збулося», нагадування пізніше».
+Free for everyone; the reminder while the next letter is recorded is left
+for later.
+
+- **The way through it** (replaced the same day, see "inside the letter
+  itself" above). Under an opened letter, once it has been heard
+  (a typed one at once), a card «Що з цього збулося?» with one button,
+  «Почати». Vidlun reads the letter and asks about each wish on a screen of
+  its own: the wish, the letter's own words with a button that plays that
+  very place, and four answers («Так, збулося», «Частково», «Ще ні»,
+  «Вже не хочу»). A tap answers and brings the next one. «Пропустити» puts a
+  wish away; ✕ leaves, and the card says how many are left. The answers
+  stay on the card, a tap on a row changes one, «Додати ще» adds a wish in
+  the person's own words.
+- **«Мої листи»** lists what came true under the letter, and nothing else:
+  no count, no share, no word about what did not.
+- **Nothing made up** (`FindLetterWishes`, `quotedIn`): each wish has to
+  bring the words it comes from, and they are laid along the letter word by
+  word; at least four in five must match, or the wish is dropped. At most
+  five. A letter with none says so and offers to add one.
+- **Not asked about** (`ClaudeWishFinder`'s prompt): whether someone else
+  lives, gets well or comes back, the war and the world, and nothing at all
+  in a letter that speaks of self-harm.
+- **When the text leaves the phone:** as the letter is opened, never before
+  (it was after «Почати» until the redesign above). The proxy needs no deploy (`requestShape` already lets
+  the request through; a test says so).
+- **Checked** on the iPhone 17e with made-up letters and made-up wishes:
+  the whole path, dark, the largest text, English, a typed letter, a relaunch,
+  and the real finder without access («Спробувати ще раз»). **Not checked:**
+  how the real model reads a real letter, which needs a phone (App Attest).
+- **Before release:** deploy the privacy page (sections "The short version",
+  1 and 2.1 now name the letters) with a new effective date; its section 8
+  promises word in the app before a change in what is sent.
+
+## 3ψψψ++++++++++++++++++++++++++++++++++++++++++++++++++++++++. The letters as one correspondence — 2026-12-22
+
+The owner's pick («лист ланцюжок бери варіант Б»), from the boards of
+2026-12-18.
+
+- **«Мої листи»**, reached from a row in «Я»: every letter on one thread,
+  the oldest first, with its first words and what was said back to it
+  (`GetLetterThread`). A sealed letter shows its wax and its day and nothing
+  of itself. Letters always read; a reply is locked without the
+  subscription, as its card in the journal is.
+- **«Наступний лист»** under an opened letter offers one a year ahead, with
+  the day already chosen in «Коли відкрити?».
+- Checked on the iPhone 17e: Ukrainian, English, dark, very large text.
+
 ## 3ψψψ+++++++++++++++++++++++++++++++++++++++++++++++++++++++. A wax seal, and the letter flies away — 2026-12-17
 
 The owner asked for the letter's closing and opening to be a little
@@ -1951,6 +2276,9 @@ phone. Most of it was already there and nobody could tell:
 
 ## 3ψψψ+++++++++++++++++++++++++++++++++++++++++++++++++++++. A reply to an opened letter — 2026-12-17
 
+**Since 2026-12-22 a reply is not in the journal, and the line under the tiles
+is gone: see the section above that says so.**
+
 Of the three ways to answer an opened letter drawn on the canvas (row «Лист:
 відповісти собі», 2026-12-16), the owner picked Б («роби Б»): once the
 letter has been heard, it asks what to say to oneself now, by voice or as
@@ -2002,6 +2330,8 @@ its board lost the caption «Лист, на який це відповідь», 
   and the notes say how it was built.
 
 ## 3ψψψ++++++++++++++++++++++++++++++++++++++++++++++++++++. That day in the journal, under an opened letter — 2026-12-16
+
+**Taken off on 2026-12-22, see the section above that says so.**
 
 The owner asked what else the letter to one's future self could be worth,
 and three follow-ups were drawn on the canvas, page «Головна і запис»:

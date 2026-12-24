@@ -429,6 +429,8 @@ describe('the letters to one\'s future self in a backup', () => {
     hasRecording: true,
     openedAt: null,
     replyIds: [],
+    wishes: [],
+    wishesRead: false,
   };
   const typed: FutureLetter = {
     ...sealed,
@@ -438,6 +440,8 @@ describe('the letters to one\'s future self in a backup', () => {
     hasRecording: false,
     openedAt: new Date(2026, 10, 15, 10, 0),
     replyIds: [],
+    wishes: [],
+    wishesRead: false,
   };
 
   async function shelfWith(letters: readonly FutureLetter[], voices: Record<string, string> = {}) {

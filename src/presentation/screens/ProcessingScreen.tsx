@@ -15,9 +15,34 @@ import { Screen } from './Screen';
  * The line under it says what is being done and nothing else. After five
  * seconds it used to blame a slow connection, which was a guess and often
  * wrong; the owner took it out (2026-11-04).
+ *
+ * A spoken reply to a letter has no card coming (owner's word, 2026-12-22),
+ * so it gets the words alone, where "Saved" takes their place.
  */
-export function ProcessingScreen(props: { readonly t: Translate }): React.JSX.Element {
+export function ProcessingScreen(props: {
+  readonly t: Translate;
+  /** True for a spoken reply to a letter. */
+  readonly reply?: boolean;
+}): React.JSX.Element {
   const theme = useTheme();
+
+  if (props.reply === true) {
+    return (
+      <Screen>
+        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+          <View style={{ alignItems: 'center' }}>
+            <AppText variant="display" style={{ textAlign: 'center' }}>
+              {props.t('letter.replySaving')}
+            </AppText>
+            {/* Out of the flow, so the word stands exactly where "Saved" will. */}
+            <View style={{ position: 'absolute', top: '100%', marginTop: 16 }}>
+              <Dots />
+            </View>
+          </View>
+        </View>
+      </Screen>
+    );
+  }
 
   return (
     <Screen inset={{ top: 82, sides: 24, bottom: 40 }} style={{ gap: 30 }}>
@@ -25,10 +50,8 @@ export function ProcessingScreen(props: { readonly t: Translate }): React.JSX.El
         <AppText variant="display" style={{ fontSize: 22, letterSpacing: -0.44 }}>
           {props.t('processing.thinking')}
         </AppText>
-        <View style={{ flexDirection: 'row', gap: 4, paddingBottom: 4 }}>
-          {[0, 200, 400].map((delay) => (
-            <Dot key={delay} delay={delay} still={theme.reduceMotion} />
-          ))}
+        <View style={{ paddingBottom: 4 }}>
+          <Dots />
         </View>
       </View>
 
@@ -96,6 +119,18 @@ function Placeholder(props: {
         opacity: lift,
       }}
     />
+  );
+}
+
+function Dots(): React.JSX.Element {
+  const theme = useTheme();
+
+  return (
+    <View style={{ flexDirection: 'row', gap: 4 }}>
+      {[0, 200, 400].map((delay) => (
+        <Dot key={delay} delay={delay} still={theme.reduceMotion} />
+      ))}
+    </View>
   );
 }
 

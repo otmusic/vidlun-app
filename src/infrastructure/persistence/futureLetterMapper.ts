@@ -1,4 +1,5 @@
 import type { FutureLetter } from '../../domain/entities/FutureLetter';
+import type { LetterWish } from '../../domain/entities/LetterWish';
 import { SAFE_ID } from './moodEntryMapper';
 
 /**
@@ -18,6 +19,10 @@ export interface StoredLetter {
   readonly openedAt: string | null;
   /** Absent in a letter written down before replies (2026-12-17). */
   readonly replyIds?: readonly string[];
+  /** Absent in a letter written down before its wishes were asked about (2026-12-22). */
+  readonly wishes?: readonly LetterWish[] | null;
+  /** Absent where the list itself said it: null was a letter not read yet. */
+  readonly wishesRead?: boolean;
 }
 
 export function toStoredLetter(letter: FutureLetter): StoredLetter {
@@ -31,6 +36,8 @@ export function toStoredLetter(letter: FutureLetter): StoredLetter {
     hasRecording: letter.hasRecording,
     openedAt: letter.openedAt?.toISOString() ?? null,
     replyIds: letter.replyIds,
+    wishes: letter.wishes,
+    wishesRead: letter.wishesRead,
   };
 }
 
@@ -48,6 +55,7 @@ export function fromStoredLetter(value: unknown): FutureLetter | null {
   const opensOn = dayOf(raw.opensOn);
   const openedAt = raw.openedAt === null ? null : momentOf(raw.openedAt);
   const replyIds = repliesOf(raw.replyIds);
+  const wishes = wishesOf(raw.wishes);
 
   if (
     typeof raw.id !== 'string' ||
@@ -74,6 +82,8 @@ export function fromStoredLetter(value: unknown): FutureLetter | null {
     hasRecording: raw.hasRecording,
     openedAt,
     replyIds,
+    wishes: wishes ?? [],
+    wishesRead: wishes !== null && (typeof raw.wishesRead === 'boolean' ? raw.wishesRead : true),
   };
 }
 
@@ -84,6 +94,32 @@ function repliesOf(value: unknown): readonly string[] | null {
   }
 
   return Array.isArray(value) && value.every((id) => typeof id === 'string') ? value : null;
+}
+
+const ANSWERS: readonly unknown[] = [null, 'cameTrue', 'partly', 'notYet', 'letGo', 'skipped'];
+
+/**
+ * The wishes and their answers. Null, for anything unreadable, is as if the
+ * letter had never been read for them: it is worth more than what was said
+ * of it, so it is never refused for them.
+ */
+function wishesOf(value: unknown): readonly LetterWish[] | null {
+  return Array.isArray(value) && value.every(isWish) ? value : null;
+}
+
+function isWish(value: unknown): value is LetterWish {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const raw = value as Partial<Record<keyof LetterWish, unknown>>;
+
+  return (
+    typeof raw.id === 'string' &&
+    typeof raw.text === 'string' &&
+    (raw.quote === null || typeof raw.quote === 'string') &&
+    ANSWERS.includes(raw.answer)
+  );
 }
 
 function momentOf(value: unknown): Date | null {

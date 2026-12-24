@@ -9,7 +9,7 @@
 ## The short version
 
 - **Your audio stays on your phone.** Speech recognition runs entirely on your device using a model built into the app.
-- To suggest emotions and create your monthly summary, Vidlun sends the text of your entry and, for voice entries, a short text description of how your voice sounded compared with your usual voice. Your audio recording and numerical voice measurements are never sent. Any feedback you choose to send us is shared only when you tap “Send”.
+- To suggest emotions and create your monthly summary, Vidlun sends the text of your entry and, for voice entries, a short text description of how your voice sounded compared with your usual voice. Your audio recording and numerical voice measurements are never sent. When you open a letter to your future self, Vidlun sends its text to find the wishes in it; a letter you have not opened is never sent. Any feedback you choose to send us is shared only when you tap “Send”.
 - **No account or sign-up required.** Vidlun has no advertising, ad trackers, or analytics.
 - We do not store your journal entries on our servers or have direct access to them.
 
@@ -21,6 +21,7 @@
 | Voice measurements, such as pitch, loudness, pauses and speaking pace | In the app's local storage | Until you delete the entry or turn off “Save audio”. These are numerical measurements, not audio recordings. |
 | Entry text, emotions, mood, topics and creation time | In the app's local storage | Until you delete the entry. |
 | Edit history: what the app suggested and what you changed | In the app's local storage | Until you delete the entry. |
+| Letters to your future self: voice, text and your answers about what came true | Voice in the app's documents folder, the rest in the app's local storage | Until you delete the letter. The voice is also deleted when you turn off “Save audio”. |
 | App settings | In your phone's local storage | While the app is installed. |
 | Saved monthly summaries and weekly texts from earlier versions | In the app's local storage | Until you delete them. |
 
@@ -36,11 +37,13 @@ Some Vidlun features require an internet connection and involve sending selected
 
 To create a monthly summary, Vidlun sends the relevant dates, mood values, emotion codes, topics and entry transcripts for that month, along with the same short voice descriptions for voice entries.
 
+To show what you wished for in a letter to your future self under “What has come true?”, Vidlun sends the text of that letter. This happens once, when you open the letter, or later if there was no internet at that moment. A sealed letter, its recording, wishes you add yourself and your answers about the wishes are not sent.
+
 Versions up to and including 1.10 also send the mood and emotions you selected after an entry is saved, so the app can create a short reflection on that entry.
 
 **Where it goes.** The data passes through our Cloudflare Workers proxy to Anthropic PBC in the United States, where it is processed by the Claude API.
 
-**Why we send it.** To suggest emotion labels and generate monthly summaries. These features help you reflect on your entries.
+**Why we send it.** To suggest emotion labels, generate monthly summaries and find the wishes in a letter you have opened. These features help you reflect on your entries.
 
 **Legal basis** (GDPR Article 6(1)(b)): processing is necessary to provide the service you request under our agreement with you.
 

@@ -37,7 +37,7 @@ export interface HomeView {
    * hole, an empty yesterday in a journal that already existed before it.
    */
   readonly offersYesterday: boolean;
-  /** How many entries are dated today: the free version's daily count. */
+  /** How many entries are dated today, a reply to a letter among them: the free version's daily count. */
   readonly writtenToday: number;
 }
 
@@ -51,15 +51,22 @@ export class GetHomeView {
     private readonly repository: IMoodEntryRepository,
     private readonly clock: IClock,
     private readonly recordings: IRecordingStore,
+    /**
+     * Everything written, for the daily count: the journal leaves out the
+     * replies to letters (2026-12-22), and they would otherwise be a way
+     * around two entries a day.
+     */
+    private readonly written: Pick<IMoodEntryRepository, 'findBetween'> = repository,
   ) {}
 
   async execute(recentLimit: number): Promise<HomeView> {
     const today = startOfDay(this.clock.now());
-    const [recentEntries, window, echo, yearEcho] = await Promise.all([
+    const [recentEntries, window, echo, yearEcho, writtenToday] = await Promise.all([
       this.repository.findRecent(recentLimit),
       this.repository.findBetween(addDays(today, -STREAK_WINDOW_DAYS), addDays(today, 1)),
       this.findEcho(today),
       this.findYearEcho(today),
+      this.written.findBetween(today, addDays(today, 1)),
     ]);
 
     return {
@@ -69,7 +76,7 @@ export class GetHomeView {
       echo,
       yearEcho,
       offersYesterday: offersYesterday(window, today),
-      writtenToday: window.filter((entry) => entry.createdAt.getTime() >= today.getTime()).length,
+      writtenToday: writtenToday.length,
     };
   }
 

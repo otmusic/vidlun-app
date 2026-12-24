@@ -21,7 +21,7 @@ import { useTheme } from '../theme/ThemeProvider';
 import { backupWhen } from './backupWhen';
 import { LetterCard } from '../components/LetterCard';
 import type { LetterChoice } from '../hooks/useLetterFlow';
-import { letterDay, letterDeleteBodyKey, letterMeta } from './letterWords';
+import { letterDay, letterDeleteBody, lettersSince } from './letterWords';
 import { LetterWhenSheet } from './LetterWhenSheet';
 
 /** The drawing's order: what you choose, then what chooses for you. */
@@ -107,6 +107,8 @@ export function ProfileScreen(props: {
   readonly letters: LetterShelf | null;
   readonly onStartLetter: (choice: LetterChoice, by: 'voice' | 'text') => void;
   readonly onOpenLetter: (id: string) => void;
+  /** "My letters": every letter with its replies. */
+  readonly onOpenLetters: () => void;
   readonly onDeleteLetter: (id: string) => void;
 }): React.JSX.Element {
   const theme = useTheme();
@@ -156,6 +158,7 @@ export function ProfileScreen(props: {
           setPickingLetterDay(true);
         }}
         onOpen={props.onOpenLetter}
+        onOpenAll={props.onOpenLetters}
         onDelete={props.onDeleteLetter}
       />
       <LetterWhenSheet
@@ -677,8 +680,9 @@ function ThemeGlyph(props: {
  * The letter's card. With nothing waiting it offers one; a sealed letter
  * says only that it is written and when it opens, with a bin beside it for
  * a mind changed (owner's word, 2026-12-17: the long press it had was found
- * by nobody); on its day it is opened from here. An opened letter stays as a
- * row under the offer, the newest of them.
+ * by nobody); on its day it is opened from here. Under any of the three,
+ * once a letter has been opened, a row leads to all of them (owner's pick,
+ * 2026-12-22), in place of the one row to the newest.
  */
 function Letters(props: {
   readonly letters: LetterShelf | null;
@@ -687,36 +691,44 @@ function Letters(props: {
   readonly t: Translate;
   readonly onWrite: () => void;
   readonly onOpen: (id: string) => void;
+  readonly onOpenAll: () => void;
   readonly onDelete: (id: string) => void;
 }): React.JSX.Element | null {
-  const theme = useTheme();
   const { letters, t } = props;
 
   if (letters === null) {
     return null;
   }
 
-  const { sealed, due, opened } = letters;
+  const { sealed, due } = letters;
+  const all =
+    letters.opened === null || letters.since === null ? null : (
+      <AllLetters
+        title={t('letter.mine')}
+        hint={lettersSince(letters.count, letters.since, props.locale, t)}
+        onOpen={props.onOpenAll}
+      />
+    );
 
   if (due !== null) {
     return (
       <Section>
         <LetterCard
           framed={false}
-          title={t('letter.fromYou')}
-          meta={letterMeta(due, props.today, props.locale, t)}
+          title={t('letter.due')}
           action={t('letter.open')}
           onOpen={() => {
             props.onOpen(due.id);
           }}
         />
+        {all}
       </Section>
     );
   }
 
   if (sealed !== null) {
     const confirm = (): void => {
-      Alert.alert(t('letter.deleteTitle'), t(letterDeleteBodyKey(sealed)), [
+      Alert.alert(t('letter.deleteTitle'), letterDeleteBody(sealed, t), [
         { text: t('common.cancel'), style: 'cancel' },
         {
           text: t('letter.delete'),
@@ -749,6 +761,7 @@ function Letters(props: {
             </TapTarget>
           </View>
         </View>
+        {all}
       </Section>
     );
   }
@@ -758,29 +771,39 @@ function Letters(props: {
       <Row title={t('letter.title')} hint={t('letter.hint')} onPress={props.onWrite}>
         <Pill label={t('letter.write')} />
       </Row>
-      {opened === null ? null : (
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => {
-            props.onOpen(opened.id);
-          }}
-          style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: 12,
-            minHeight: 52,
-            paddingVertical: 14,
-            borderTopWidth: 1,
-            borderTopColor: theme.palette.line,
-          }}
-        >
-          <AppText variant="secondary" color="inkSoft" style={{ flex: 1 }}>
-            {t('letter.openedRow', { date: letterDay(opened.writtenAt, props.locale) })}
-          </AppText>
-          <Icon name="chevron-right" size={18} color="inkFaint" />
-        </Pressable>
-      )}
+      {all}
     </Section>
+  );
+}
+
+/** The row under the letter's card to "My letters": how many, and since when. */
+function AllLetters(props: {
+  readonly title: string;
+  readonly hint: string;
+  readonly onOpen: () => void;
+}): React.JSX.Element {
+  const theme = useTheme();
+
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${props.title}, ${props.hint}`}
+      onPress={props.onOpen}
+      style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 12,
+        minHeight: 52,
+        paddingVertical: 17,
+        borderTopWidth: 1,
+        borderTopColor: theme.palette.line,
+      }}
+    >
+      <View style={{ flex: 1 }}>
+        <Heading title={props.title} hint={props.hint} />
+      </View>
+      <Icon name="chevron-right" size={18} color="inkFaint" />
+    </Pressable>
   );
 }
 

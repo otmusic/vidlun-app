@@ -1,19 +1,25 @@
 import { useCallback, useEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react';
 
+import type { AddLetterWish } from '@/application/use-cases/AddLetterWish';
+import type { AnswerLetterWish } from '@/application/use-cases/AnswerLetterWish';
 import type { DeleteFutureLetter } from '@/application/use-cases/DeleteFutureLetter';
+import type { FindLetterWishes } from '@/application/use-cases/FindLetterWishes';
 import type { FindSpokenMoment } from '@/application/use-cases/FindSpokenMoment';
 import type { GetFutureLetters, LetterShelf } from '@/application/use-cases/GetFutureLetters';
-import type { GetLetterDay, LetterDay } from '@/application/use-cases/GetLetterDay';
+import type { GetLetterThread, LetterThread } from '@/application/use-cases/GetLetterThread';
 import type { OpenFutureLetter } from '@/application/use-cases/OpenFutureLetter';
 import type { SealFutureLetter } from '@/application/use-cases/SealFutureLetter';
 import type { TranscribeTake } from '@/application/use-cases/TranscribeTake';
 import type { FutureLetter, LetterDelay } from '@/domain/entities/FutureLetter';
+import type { LetterWish } from '@/domain/entities/LetterWish';
+import { AnalyzerUnreachableError } from '@/domain/errors/AnalysisErrors';
 import { RecordingCancelledError } from '@/domain/errors/RecordingErrors';
 import type { IAudioRecorder } from '@/domain/ports/IAudioRecorder';
 import type { IHaptics } from '@/domain/ports/IHaptics';
 import type { IMicrophonePermission, PermissionStatus } from '@/domain/ports/IMicrophonePermission';
 import type { SpeechSpan } from '@/domain/ports/ISpeechTimeline';
 
+import { stepAfter, stepBefore, type LetterStep } from './letterSteps';
 import type { CaptureStage } from './useCaptureFlow';
 
 /** When a letter opens: the day, and which of the ready-made choices it was, null for a day of one's own. */
@@ -31,12 +37,14 @@ export interface LetterNoticeText {
 /**
  * The letter's screens (owner's word, 2026-12-15). Its own stages rather
  * than the entry's with a flag: a letter leaves the capture path at every
- * step — it is not counted against the day's entries, not read by Vidlun,
- * and it goes back to "Me", where it started.
+ * step — it is not counted against the day's entries, not read by Vidlun
+ * until it is opened (2026-12-22), and it goes back where it started: to
+ * "Me", or to the opened letter it was begun under (owner's pick,
+ * 2026-12-22).
  */
 export type LetterStage =
-  | { readonly kind: 'letterRecording'; readonly choice: LetterChoice }
-  | { readonly kind: 'letterWriting'; readonly choice: LetterChoice }
+  | { readonly kind: 'letterRecording'; readonly choice: LetterChoice; readonly after: OpenLetterStage | null }
+  | { readonly kind: 'letterWriting'; readonly choice: LetterChoice; readonly after: OpenLetterStage | null }
   /**
    * The envelope: open while the words are recognised (the letter null),
    * then closed over the letter. The day and the length are known from the
@@ -49,32 +57,52 @@ export type LetterStage =
       readonly durationMs: number | null;
       readonly letter: FutureLetter | null;
     }
-  | {
-      readonly kind: 'letter';
-      readonly letter: FutureLetter;
-      /** Where it was opened from, and goes back to: the journal, from a reply's card (2026-12-17). */
-      readonly from: LetterFrom;
-      /** The day it is opened: the envelope opens on screen first. */
-      readonly firstTime: boolean;
-      readonly recordingUri: string | null;
-      /** Where the speech is in the voice, for the word being said to be lit; null until read. */
-      readonly speech: readonly SpeechSpan[] | null;
-      /** The journal on the day it was written, shown under it; null until read. */
-      readonly day: LetterDay | null;
-      /**
-       * Its voice has played to the end, or its words have been read to the
-       * bottom: the invitation to answer it is shown (owner's pick,
-       * 2026-12-17). Kept with the stage, so a reply begun and left comes
-       * back to the letter with the invitation still there.
-       */
-      readonly heard: boolean;
-    };
+  | OpenLetterStage
+  | LettersStage;
 
-/** Where an opened letter is read from: home, "Me", or the journal. */
-export type LetterFrom = 'idle' | 'settings' | 'history';
+/** An opened letter's page. */
+export interface OpenLetterStage {
+  readonly kind: 'letter';
+  readonly letter: FutureLetter;
+  /** Where it was opened from, and goes back to. */
+  readonly from: LetterFrom;
+  /** The day it is opened: the envelope opens on screen first. */
+  readonly firstTime: boolean;
+  readonly recordingUri: string | null;
+  /** Where the speech is in the voice, for the word being said to be lit; null until read. */
+  readonly speech: readonly SpeechSpan[] | null;
+  /** The page on screen. A reply or a letter begun from it comes back to it. */
+  readonly step: LetterStep;
+  /** The day picked for the next letter, there again when a take or a text for it is left; null until one is. */
+  readonly nextChoice: LetterChoice | null;
+  /**
+   * Its voice has played to the end, or its words have been read to the
+   * bottom: the way on to the reply is there (owner's pick, 2026-12-17).
+   * Kept with the stage, so a reply or a letter begun and left comes back to
+   * this one with it still there.
+   */
+  readonly heard: boolean;
+}
 
-/** An opened letter's page: what an entry opened from it goes back to. */
-export type OpenLetterStage = Extract<LetterStage, { readonly kind: 'letter' }>;
+/**
+ * What is known of the open letter's wishes. Held by the flow rather than by
+ * the letter's stage: a letter left for a reply and come back to then shows
+ * the same answers.
+ */
+export interface LetterWishes {
+  readonly letterId: string;
+  readonly list: readonly LetterWish[];
+  /** How reading the letter for them stands: "offline" is a missing internet, "failed" anything else. */
+  readonly reading: 'reading' | 'offline' | 'failed' | 'done';
+}
+
+/** "My letters", behind "Me" (owner's pick, 2026-12-22). What it shows is the flow's `letterThread`. */
+export interface LettersStage {
+  readonly kind: 'letters';
+}
+
+/** Where an opened letter is read from: home, "Me", or "My letters". */
+export type LetterFrom = 'idle' | 'settings' | 'letters';
 
 export interface LetterDependencies {
   readonly recorder: IAudioRecorder;
@@ -88,7 +116,10 @@ export interface LetterDependencies {
   readonly getFutureLetters: GetFutureLetters;
   readonly openFutureLetter: OpenFutureLetter;
   readonly deleteFutureLetter: DeleteFutureLetter;
-  readonly getLetterDay: GetLetterDay;
+  readonly getLetterThread: GetLetterThread;
+  readonly findLetterWishes: FindLetterWishes;
+  readonly answerLetterWish: AnswerLetterWish;
+  readonly addLetterWish: AddLetterWish;
 }
 
 /** The slice of the capture flow the letter's screens move through. */
@@ -105,31 +136,45 @@ export interface LetterFlow {
   readonly letters: LetterShelf | null;
   /** Re-reads them: a sealed letter's day can come while the app sits open. */
   readonly reloadLetters: () => void;
-  /** "Record" or "or as text" in "When to open?". */
+  /** Every letter with its replies, for "My letters"; null until first read. */
+  readonly letterThread: LetterThread | null;
+  /** Reads them again: a reply on the page may have just been brought back. */
+  readonly reloadLetterThread: () => void;
+  readonly openLetters: () => void;
+  readonly closeLetters: () => void;
+  /** "By voice" or "As text" in "How to write it?", from "Me" or from under an opened letter. */
   readonly startLetter: (choice: LetterChoice, by: 'voice' | 'text', notice: LetterNoticeText) => void;
   /** From the letter's text screen: say it instead. */
   readonly recordLetterInstead: () => void;
   readonly submitLetter: (text: string) => void;
-  /** Leaves the take or the text: back to "Me", nothing kept. */
+  /** Leaves the take or the text: back where it was begun, nothing kept. */
   readonly leaveLetter: () => void;
   /** "Home" under the sealed envelope. */
   readonly leaveSealedLetter: () => void;
-  /** The wax seal pressed onto the envelope, or an opened one's seal breaking: felt as well as seen. */
+  /** The envelope closed, or an opened one waking: felt as well as seen. */
   readonly letterSealed: () => void;
   readonly letterOpening: () => void;
   readonly openLetter: (id: string, from: LetterFrom) => void;
   /** The letter's notification was tapped: the letter due today, opened over home. */
   readonly openDueLetter: () => void;
+  /** Back from a letter's page: to the one before it, or to where the letter was opened from. */
   readonly closeLetter: () => void;
+  /** "Next": on to the page after this one. */
+  readonly letterOnward: () => void;
+  /** "Done" or "Not now" on the last page: out of the letter altogether. */
+  readonly letterDone: () => void;
+  /** Another day for the next letter. */
+  readonly chooseNextLetter: (choice: LetterChoice) => void;
   readonly deleteLetter: (id: string) => void;
   /** The letter's voice ran to its end, or its words were read to the bottom. */
   readonly letterHeard: () => void;
-  /**
-   * Reads the journal on the letter's day again, for the page on screen or
-   * held under an entry opened from it: an entry there may have just been
-   * changed or deleted.
-   */
-  readonly readLetterDay: (letter: FutureLetter) => void;
+  /** The open letter's wishes; null until a letter was opened. */
+  readonly letterWishes: LetterWishes | null;
+  /** Reads the open letter once more: "Try again" where that failed, and by itself where there was no internet. */
+  readonly readLetterWishes: () => void;
+  /** A wish typed by hand. */
+  readonly addLetterWish: (text: string) => void;
+  readonly answerLetterWish: (wishId: string, answer: NonNullable<LetterWish['answer']>) => void;
 }
 
 const SETTINGS: CaptureStage = { kind: 'settings' };
@@ -141,8 +186,8 @@ function stageOf(from: LetterFrom): CaptureStage {
       return { kind: 'idle' };
     case 'settings':
       return SETTINGS;
-    case 'history':
-      return { kind: 'history' };
+    case 'letters':
+      return { kind: 'letters' };
   }
 }
 
@@ -153,8 +198,16 @@ function stageOf(from: LetterFrom): CaptureStage {
  */
 export function useLetterFlow(dependencies: LetterDependencies, host: LetterHost): LetterFlow {
   const [letters, setLetters] = useState<LetterShelf | null>(null);
+  const [letterThread, setLetterThread] = useState<LetterThread | null>(null);
   const notice = useRef<LetterNoticeText>({ title: '', body: '' });
   const startingTake = useRef(false);
+  const [letterWishes, setLetterWishes] = useState<LetterWishes | null>(null);
+  /* The same, for what runs between renders: an answer and the read of a letter. */
+  const wishesNow = useRef<LetterWishes | null>(null);
+  /* Each answer is written after the one before it, so two quick taps cannot lose one. */
+  const wishWrites = useRef<Promise<unknown>>(Promise.resolve());
+  /* The letters being read right now: one left and opened again is not sent twice. */
+  const beingRead = useRef(new Set<string>());
   const { setStage, fail, setMicStatus } = host;
   const stageNow = useRef(host.stage);
 
@@ -171,6 +224,25 @@ export function useLetterFlow(dependencies: LetterDependencies, host: LetterHost
     reloadLetters();
   }, [reloadLetters]);
 
+  const reloadLetterThread = useCallback(() => {
+    void dependencies.getLetterThread
+      .execute()
+      .then(setLetterThread)
+      .catch(() => undefined);
+  }, [dependencies.getLetterThread]);
+
+  /*
+   * Read each time the page is arrived at, by its row or by the way back:
+   * a letter or a reply opened from it may have been deleted or changed.
+   */
+  const onLetters = host.stage.kind === 'letters';
+
+  useEffect(() => {
+    if (onLetters) {
+      reloadLetterThread();
+    }
+  }, [onLetters, reloadLetterThread]);
+
   const seal = useCallback(
     async (draft: Omit<Parameters<SealFutureLetter['execute']>[0], 'notice'>): Promise<void> => {
       const letter = await dependencies.sealFutureLetter.execute({ ...draft, notice: notice.current });
@@ -182,7 +254,7 @@ export function useLetterFlow(dependencies: LetterDependencies, host: LetterHost
   );
 
   const recordLetter = useCallback(
-    (choice: LetterChoice) => {
+    (choice: LetterChoice, after: OpenLetterStage | null) => {
       void dependencies.transcribeTake.prepare();
 
       let takeUri: string | null = null;
@@ -228,12 +300,12 @@ export function useLetterFlow(dependencies: LetterDependencies, host: LetterHost
           }
 
           if (error instanceof RecordingCancelledError) {
-            setStage(SETTINGS);
+            setStage(after ?? SETTINGS);
 
             return;
           }
 
-          fail(error, SETTINGS);
+          fail(error, after ?? SETTINGS);
         });
     },
     [dependencies, fail, seal, setStage],
@@ -241,7 +313,7 @@ export function useLetterFlow(dependencies: LetterDependencies, host: LetterHost
 
   /* The take, once the microphone is there: asked for at the first tap, as the journal's is. */
   const beginTake = useCallback(
-    (choice: LetterChoice) => {
+    (choice: LetterChoice, after: OpenLetterStage | null) => {
       if (startingTake.current) {
         return;
       }
@@ -256,12 +328,12 @@ export function useLetterFlow(dependencies: LetterDependencies, host: LetterHost
         setMicStatus(settled);
 
         if (settled === 'granted') {
-          setStage({ kind: 'letterRecording', choice });
-          recordLetter(choice);
+          setStage({ kind: 'letterRecording', choice, after });
+          recordLetter(choice, after);
         }
       })()
         .catch((error: unknown) => {
-          fail(error, SETTINGS);
+          fail(error, after ?? SETTINGS);
         })
         .finally(() => {
           startingTake.current = false;
@@ -270,25 +342,45 @@ export function useLetterFlow(dependencies: LetterDependencies, host: LetterHost
     [dependencies, fail, recordLetter, setMicStatus, setStage],
   );
 
-  const readLetterDay = useCallback(
-    (letter: FutureLetter) => {
-      void dependencies.getLetterDay
-        .execute(letter.writtenAt)
-        .then((day) => {
-          setStage((current) => {
-            if (current.kind === 'letter' && current.letter.id === letter.id) {
-              return { ...current, day };
-            }
+  const putWishes = useCallback((next: LetterWishes) => {
+    wishesNow.current = next;
+    setLetterWishes(next);
+  }, []);
 
-            return current.kind === 'detail' && current.backTo?.kind === 'letter' && current.backTo.letter.id === letter.id
-              ? { ...current, backTo: { ...current.backTo, day } }
-              : current;
-          });
+  const readWishes = useCallback(
+    (letterId: string) => {
+      if (beingRead.current.has(letterId)) {
+        return;
+      }
+
+      beingRead.current.add(letterId);
+      dependencies.findLetterWishes
+        .execute(letterId)
+        .then((found) => {
+          const known = wishesNow.current;
+
+          // Another letter was opened since: this one keeps what was found, for when it is opened again.
+          if (known?.letterId !== letterId) {
+            return;
+          }
+
+          // An answer given meanwhile to a wish added by hand may not have been written yet.
+          const here = new Map(known.list.map((wish) => [wish.id, wish]));
+
+          putWishes({ letterId, list: found.map((wish) => here.get(wish.id) ?? wish), reading: 'done' });
         })
-        // Without it the letter reads as it is, with nothing under it.
-        .catch(() => undefined);
+        .catch((error: unknown) => {
+          const known = wishesNow.current;
+
+          if (known?.letterId === letterId) {
+            putWishes({ ...known, reading: error instanceof AnalyzerUnreachableError ? 'offline' : 'failed' });
+          }
+        })
+        .finally(() => {
+          beingRead.current.delete(letterId);
+        });
     },
-    [dependencies.getLetterDay, setStage],
+    [dependencies.findLetterWishes, putWishes],
   );
 
   const openLetter = useCallback(
@@ -303,11 +395,22 @@ export function useLetterFlow(dependencies: LetterDependencies, host: LetterHost
             firstTime: opened.firstTime,
             recordingUri: opened.recordingUri,
             speech: null,
-            day: null,
+            step: 'letter',
+            nextChoice: null,
             heard: false,
           });
           reloadLetters();
-          readLetterDay(opened.letter);
+
+          putWishes({
+            letterId: id,
+            list: opened.letter.wishes,
+            reading: opened.letter.wishesRead ? 'done' : 'reading',
+          });
+
+          // Read as it is opened (owner's word, 2026-12-22), so the list is there once the envelope is out of the way.
+          if (!opened.letter.wishesRead) {
+            readWishes(id);
+          }
 
           if (opened.recordingUri === null) {
             return;
@@ -317,9 +420,7 @@ export function useLetterFlow(dependencies: LetterDependencies, host: LetterHost
             .speechIn(opened.recordingUri)
             .then((speech) => {
               setStage((current) =>
-                current.kind === 'letter' && current.letter.id === id
-                  ? { ...current, speech }
-                  : current,
+                current.kind === 'letter' && current.letter.id === id ? { ...current, speech } : current,
               );
             })
             .catch(() => undefined);
@@ -328,20 +429,33 @@ export function useLetterFlow(dependencies: LetterDependencies, host: LetterHost
           fail(error, stageOf(from));
         });
     },
-    [dependencies.findSpokenMoment, dependencies.openFutureLetter, fail, readLetterDay, reloadLetters, setStage],
+    [dependencies.findSpokenMoment, dependencies.openFutureLetter, fail, putWishes, readWishes, reloadLetters, setStage],
   );
 
   return {
     letters,
     reloadLetters,
+    letterThread,
+    reloadLetterThread,
+    openLetters: useCallback(() => {
+      setStage({ kind: 'letters' });
+    }, [setStage]),
+    closeLetters: useCallback(() => {
+      setStage(SETTINGS);
+    }, [setStage]),
     startLetter: useCallback(
       (choice: LetterChoice, by: 'voice' | 'text', text: LetterNoticeText) => {
+        const current = stageNow.current;
+        // Begun under an opened letter, leaving comes back to it as it was, and no envelope opens again.
+        const after: OpenLetterStage | null =
+          current.kind === 'letter' ? { ...current, firstTime: false, heard: true } : null;
+
         notice.current = text;
 
         if (by === 'voice') {
-          beginTake(choice);
+          beginTake(choice, after);
         } else {
-          setStage({ kind: 'letterWriting', choice });
+          setStage({ kind: 'letterWriting', choice, after });
         }
       },
       [beginTake, setStage],
@@ -350,7 +464,7 @@ export function useLetterFlow(dependencies: LetterDependencies, host: LetterHost
       const current = stageNow.current;
 
       if (current.kind === 'letterWriting') {
-        beginTake(current.choice);
+        beginTake(current.choice, current.after);
       }
     }, [beginTake]),
     submitLetter: useCallback(
@@ -371,11 +485,15 @@ export function useLetterFlow(dependencies: LetterDependencies, host: LetterHost
       [fail, seal, setStage],
     ),
     leaveLetter: useCallback(() => {
-      if (stageNow.current.kind === 'letterRecording') {
+      const current = stageNow.current;
+
+      if (current.kind === 'letterRecording') {
         dependencies.recorder.cancel();
       }
 
-      setStage(SETTINGS);
+      setStage(
+        current.kind === 'letterRecording' || current.kind === 'letterWriting' ? (current.after ?? SETTINGS) : SETTINGS,
+      );
     }, [dependencies.recorder, setStage]),
     leaveSealedLetter: useCallback(() => {
       setStage({ kind: 'idle' });
@@ -402,30 +520,116 @@ export function useLetterFlow(dependencies: LetterDependencies, host: LetterHost
     closeLetter: useCallback(() => {
       const current = stageNow.current;
 
+
+      if (current.kind !== 'letter') {
+        setStage({ kind: 'idle' });
+
+        return;
+      }
+
+      const step = stepBefore(current.step);
+
+      setStage(step === null ? stageOf(current.from) : { ...current, step });
+    }, [setStage]),
+    letterOnward: useCallback(() => {
+      const current = stageNow.current;
+      const step = current.kind === 'letter' ? stepAfter(current.step) : null;
+
+      if (current.kind === 'letter' && step !== null) {
+        // No envelope on the way back, nor for a letter read that far.
+        setStage({ ...current, step, firstTime: false, heard: true });
+      }
+    }, [setStage]),
+    letterDone: useCallback(() => {
+      const current = stageNow.current;
+
       setStage(current.kind === 'letter' ? stageOf(current.from) : { kind: 'idle' });
     }, [setStage]),
+    chooseNextLetter: useCallback(
+      (choice: LetterChoice) => {
+        setStage((current) => (current.kind === 'letter' ? { ...current, nextChoice: choice } : current));
+      },
+      [setStage],
+    ),
     deleteLetter: useCallback(
       (id: string) => {
         void dependencies.deleteFutureLetter
           .execute(id)
-          .then(() => {
-            reloadLetters();
+          .then(() => dependencies.getFutureLetters.execute())
+          .then((shelf) => {
+            setLetters(shelf);
 
             const current = stageNow.current;
 
             if (current.kind === 'letter' && current.letter.id === id) {
-              setStage(stageOf(current.from));
+              // "My letters" with none left has nothing to say, and "Me" no longer leads to it.
+              setStage(current.from === 'letters' && shelf.count === 0 ? SETTINGS : stageOf(current.from));
             }
           })
           .catch((error: unknown) => {
             fail(error, stageNow.current);
           });
       },
-      [dependencies.deleteFutureLetter, fail, reloadLetters, setStage],
+      [dependencies.deleteFutureLetter, dependencies.getFutureLetters, fail, setStage],
     ),
     letterHeard: useCallback(() => {
       setStage((current) => (current.kind === 'letter' && !current.heard ? { ...current, heard: true } : current));
     }, [setStage]),
-    readLetterDay,
+    letterWishes,
+    readLetterWishes: useCallback(() => {
+      const known = wishesNow.current;
+
+      if (known !== null) {
+        // Waiting for the internet looks the same through every try; a tap is answered at once.
+        if (known.reading === 'failed') {
+          putWishes({ ...known, reading: 'reading' });
+        }
+
+        readWishes(known.letterId);
+      }
+    }, [putWishes, readWishes]),
+    addLetterWish: useCallback(
+      (text: string) => {
+        const letterId = wishesNow.current?.letterId;
+
+        if (letterId === undefined) {
+          return;
+        }
+
+        wishWrites.current = wishWrites.current
+          .then(() => dependencies.addLetterWish.execute(letterId, text))
+          .then((wish) => {
+            const known = wishesNow.current;
+
+            // The letter may have been read just now, and this one with it.
+            if (known?.letterId === letterId && !known.list.some((each) => each.id === wish.id)) {
+              putWishes({ ...known, list: [...known.list, wish] });
+            }
+          })
+          .catch((error: unknown) => {
+            fail(error, stageNow.current);
+          });
+      },
+      [dependencies.addLetterWish, fail, putWishes],
+    ),
+    answerLetterWish: useCallback(
+      (wishId: string, answer: NonNullable<LetterWish['answer']>) => {
+        const known = wishesNow.current;
+
+        if (known === null) {
+          return;
+        }
+
+        const { letterId } = known;
+
+        putWishes({ ...known, list: known.list.map((wish) => (wish.id === wishId ? { ...wish, answer } : wish)) });
+        wishWrites.current = wishWrites.current
+          .then(() => dependencies.answerLetterWish.execute(letterId, wishId, answer))
+          .catch((error: unknown) => {
+            fail(error, stageNow.current);
+          });
+      },
+      [dependencies.answerLetterWish, fail, putWishes],
+    ),
   };
 }

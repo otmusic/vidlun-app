@@ -25,3 +25,15 @@ export class LetterNotFoundError extends DomainError {
     super(`No letter "${id}".`);
   }
 }
+
+export class LetterWishNotFoundError extends DomainError {
+  constructor(id: string) {
+    super(`No wish "${id}" in this letter.`);
+  }
+}
+
+export class EmptyLetterWishError extends DomainError {
+  constructor() {
+    super('A wish needs words.');
+  }
+}

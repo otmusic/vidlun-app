@@ -2,10 +2,10 @@ import { Alert, View } from 'react-native';
 
 import type { Locale, Translate } from '@/i18n';
 
-import { useTheme } from '../theme/ThemeProvider';
 import { AppText } from './AppText';
 import { TapTarget } from './Button';
 import { Icon, ICON_SIZE } from './Icon';
+import { StepBars } from './StepBars';
 
 /** How many steps the card has (owner's word, 2026-11-23): the words, the feelings, the mood. */
 export const CARD_STEPS = 3;
@@ -26,7 +26,6 @@ export function CardHeader(props: {
   readonly onBack?: () => void;
   readonly onDiscard: () => void;
 }): React.JSX.Element {
-  const theme = useTheme();
   const { t } = props;
   const time = props.createdAt.toLocaleTimeString(props.locale, { hour: '2-digit', minute: '2-digit' });
 
@@ -56,23 +55,11 @@ export function CardHeader(props: {
           </TapTarget>
         </View>
       </View>
-      <View
-        accessibilityRole="progressbar"
-        accessibilityLabel={t('card.step', { n: props.step, total: CARD_STEPS })}
-        style={{ flexDirection: 'row', gap: 6 }}
-      >
-        {Array.from({ length: CARD_STEPS }, (_, at) => (
-          <View
-            key={at}
-            style={{
-              flex: 1,
-              height: 3,
-              borderRadius: 2,
-              backgroundColor: at < props.step ? theme.palette.ink : theme.palette.line,
-            }}
-          />
-        ))}
-      </View>
+      <StepBars
+        step={props.step}
+        total={CARD_STEPS}
+        label={t('card.step', { n: props.step, total: CARD_STEPS })}
+      />
     </View>
   );
 }

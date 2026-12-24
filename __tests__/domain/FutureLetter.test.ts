@@ -19,6 +19,8 @@ function letter(overrides: Partial<FutureLetter> = {}): FutureLetter {
     hasRecording: true,
     openedAt: null,
     replyIds: [],
+    wishes: [],
+    wishesRead: false,
     ...overrides,
   };
 }

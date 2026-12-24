@@ -15,3 +15,10 @@ export class UnreadableAnalysisError extends DomainError {
     super(`The analyzer returned something unusable: ${detail}`);
   }
 }
+
+/** There was no way to the analyzer: no internet, or none that got an answer in time. */
+export class AnalyzerUnreachableError extends DomainError {
+  constructor(detail: string) {
+    super(`The analyzer could not be reached: ${detail}`);
+  }
+}

@@ -1,4 +1,5 @@
 import type { CaptureStage } from '../hooks/useCaptureFlow';
+import { stepBefore, type LetterStep } from '../hooks/letterSteps';
 
 /**
  * The screens kept under the one on top, so a swipe back shows where it goes
@@ -6,10 +7,26 @@ import type { CaptureStage } from '../hooks/useCaptureFlow';
  * Only screens that hold nothing playing: a month heard in its own voice, or
  * a card with its take, would go on sounding under the page above them.
  */
-const KEPT_UNDER: ReadonlySet<string> = new Set(['idle', 'history', 'stats', 'months', 'topics', 'topic', 'subscription']);
+const KEPT_UNDER: ReadonlySet<string> = new Set([
+  'idle',
+  'history',
+  'stats',
+  'months',
+  'topics',
+  'topic',
+  'subscription',
+  'letters',
+]);
 
-/** How many screens are remembered under the top; only the one right under it is drawn. */
-const DEPTH = 3;
+/** An opened letter's pages, each a screen of its own (owner's word, 2026-12-24). */
+const LETTER_PAGES: Readonly<Record<LetterStep, string>> = {
+  letter: 'letter',
+  reply: 'letterReply',
+  next: 'letterNext',
+};
+
+/** How many screens are remembered: a letter's three pages and the one it was opened from. */
+const DEPTH = 4;
 
 /** The screens an entry is answered on. */
 const ANSWERED_ON: ReadonlySet<string> = new Set(['turn', 'reflecting']);
@@ -21,8 +38,12 @@ const ANSWERED_ON: ReadonlySet<string> = new Set(['turn', 'reflecting']);
  */
 const WRITING: ReadonlySet<string> = new Set(['saving', 'processing']);
 
-/** Which screen a stage is: an entry's page is one per entry, the rest one per kind. */
+/** Which screen a stage is: an entry's page is one per entry, a letter's is one per page, the rest are one per kind. */
 export function screenKeyOf(stage: CaptureStage): string {
+  if (stage.kind === 'letter') {
+    return LETTER_PAGES[stage.step];
+  }
+
   return stage.kind === 'detail' ? `detail:${stage.entry.id}` : stage.kind;
 }
 
@@ -31,7 +52,7 @@ export function backKeyOf(stage: CaptureStage): string | null {
   switch (stage.kind) {
     // A reply goes back to its letter (2026-12-17), which is never kept under it.
     case 'writing':
-      return stage.reply === undefined ? 'idle' : 'letter';
+      return stage.reply === undefined ? 'idle' : screenKeyOf(stage.reply);
     case 'subscription':
       return 'idle';
     case 'month':
@@ -46,8 +67,13 @@ export function backKeyOf(stage: CaptureStage): string | null {
       return 'subscription';
     case 'detail':
       return stage.backTo === null ? stage.from : stage.backTo.kind;
-    case 'letter':
-      return stage.from;
+    case 'letter': {
+      const before = stepBefore(stage.step);
+
+      return before === null ? stage.from : LETTER_PAGES[before];
+    }
+    case 'letters':
+      return 'settings';
     default:
       return null;
   }
@@ -76,9 +102,30 @@ export function nextStack(stack: readonly CaptureStage[], next: CaptureStage): r
     return [...stack.slice(0, -2), next];
   }
 
-  if (top !== undefined && KEPT_UNDER.has(screenKeyOf(top)) && backKeyOf(next) === screenKeyOf(top)) {
+  /*
+   * A letter is not kept under a take or a text begun from it, only under its
+   * own later pages, where its voice is stopped: going back finds it scrolled
+   * and unfolded as it was.
+   */
+  if (
+    top !== undefined &&
+    (KEPT_UNDER.has(screenKeyOf(top)) || (next.kind === 'letter' && next.step !== 'letter')) &&
+    backKeyOf(next) === screenKeyOf(top)
+  ) {
     return [...stack, next].slice(-DEPTH);
   }
 
   return [next];
+}
+
+/**
+ * The screens drawn: the top one and the one under it, for a swipe back to
+ * show. Over a letter's later pages the letter stays drawn too, however many
+ * lie between: it is come back to as it was left, scroll and all.
+ */
+export function drawnOf(stack: readonly CaptureStage[]): readonly CaptureStage[] {
+  const top = stack[stack.length - 1];
+  const letter = top?.kind === 'letter' ? stack.findIndex((stage) => stage.kind === 'letter') : stack.length;
+
+  return stack.slice(Math.max(0, Math.min(stack.length - 2, letter)));
 }

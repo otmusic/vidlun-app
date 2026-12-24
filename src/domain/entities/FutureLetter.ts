@@ -1,7 +1,9 @@
+import type { LetterWish } from './LetterWish';
+
 /**
  * A letter to one's future self (owner's word, 2026-12-15): spoken or typed
  * now, sealed until a day the person picks, then opened once. It is not a
- * journal entry: it has no mood, no feelings and no reading, it is counted
+ * journal entry: it has no mood and no feelings, it is counted
  * in no statistics, and until its day neither its words nor its voice are
  * shown anywhere.
  */
@@ -22,11 +24,23 @@ export interface FutureLetter {
   readonly hasRecording: boolean;
   readonly openedAt: Date | null;
   /**
-   * The journal entries said or written in answer to it once it was opened
-   * (owner's pick, 2026-12-17), oldest first. Each is an ordinary entry; the
-   * letter only remembers which, for the journal's way back to it.
+   * What was said or written in answer to it once it was opened (owner's
+   * pick, 2026-12-17), oldest first. Each is stored as an entry and belongs
+   * to the letter: it is read in "My letters" and is not in the journal or
+   * the statistics (owner's word, 2026-12-22).
    */
   readonly replyIds: readonly string[];
+  /**
+   * What the person wished for in it, with what became of each (owner's
+   * pick, 2026-12-22): those found in it, then those added by hand.
+   */
+  readonly wishes: readonly LetterWish[];
+  /**
+   * Whether it was read for its wishes, which happens once, as it is opened.
+   * Kept apart from the list: one added by hand while there was no internet
+   * does not make the letter read, and a read one may have none.
+   */
+  readonly wishesRead: boolean;
 }
 
 /**

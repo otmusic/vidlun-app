@@ -1,4 +1,5 @@
 import { AnswerFutureLetter } from '@/application/use-cases/AnswerFutureLetter';
+import type { DeletedEntry } from '@/application/use-cases/DeleteEntry';
 import { DeleteFutureLetter } from '@/application/use-cases/DeleteFutureLetter';
 import { GetFutureLetters } from '@/application/use-cases/GetFutureLetters';
 import { OpenFutureLetter } from '@/application/use-cases/OpenFutureLetter';
@@ -46,6 +47,8 @@ function letter(overrides: Partial<FutureLetter> = {}): FutureLetter {
     hasRecording: true,
     openedAt: null,
     replyIds: [],
+    wishes: [],
+    wishesRead: false,
     ...overrides,
   };
 }
@@ -55,8 +58,21 @@ function shelf() {
   const voices = new InMemoryRecordingStore();
   const notice = new FakeLetterNotice();
   const clock = new FixedClock(NOW);
+  const goneForGood: string[] = [];
+  const deleteEntry = {
+    execute: (id: string): Promise<DeletedEntry> =>
+      Promise.resolve({
+        restore: () => Promise.resolve(),
+        settle: () => {
+          goneForGood.push(id);
+
+          return Promise.resolve();
+        },
+      }),
+  };
 
   return {
+    goneForGood,
     letters,
     voices,
     notice,
@@ -64,7 +80,7 @@ function shelf() {
     seal: new SealFutureLetter(letters, voices, notice, clock, new SequentialIdGenerator()),
     get: new GetFutureLetters(letters, clock),
     open: new OpenFutureLetter(letters, voices, clock),
-    remove: new DeleteFutureLetter(letters, voices, notice),
+    remove: new DeleteFutureLetter(letters, voices, notice, deleteEntry),
     renew: new RenewLetterNotice(letters, notice, clock),
   };
 }
@@ -92,6 +108,8 @@ describe('sealing a letter to one\'s future self', () => {
       hasRecording: true,
       openedAt: null,
       replyIds: [],
+      wishes: [],
+      wishesRead: false,
     });
     expect(letters.all.get('entry-1')).toEqual(sealed);
     expect(voices.kept.get('entry-1')).toBe('file:///cache/take.wav');
@@ -176,7 +194,13 @@ describe('sealing a letter to one\'s future self', () => {
 
 describe('the letters as "Me" and home show them', () => {
   it('has nothing to show before the first letter', async () => {
-    expect(await shelf().get.execute()).toEqual({ sealed: null, due: null, opened: null, replies: new Map() });
+    expect(await shelf().get.execute()).toEqual({
+      sealed: null,
+      due: null,
+      opened: null,
+      count: 0,
+      since: null,
+    });
   });
 
   it('tells a sealed letter from one whose day has come and the newest one opened', async () => {
@@ -190,19 +214,13 @@ describe('the letters as "Me" and home show them', () => {
       await letters.save(each);
     }
 
-    expect(await get.execute()).toEqual({ sealed, due, opened: newer, replies: new Map() });
-  });
-
-  it('knows which opened letter each reply in the journal answers', async () => {
-    const { get, letters } = shelf();
-    const answered = letter({ openedAt: new Date(2026, 11, 15, 10, 0), replyIds: ['entry-a', 'entry-b'] });
-
-    await letters.save(answered);
-
-    const { replies } = await get.execute();
-
-    expect([...replies.keys()]).toEqual(['entry-a', 'entry-b']);
-    expect(replies.get('entry-b')).toEqual(answered);
+    expect(await get.execute()).toEqual({
+      sealed,
+      due,
+      opened: newer,
+      count: 4,
+      since: due.writtenAt,
+    });
   });
 });
 
@@ -214,9 +232,11 @@ describe('answering an opened letter', () => {
     const answer = new AnswerFutureLetter(letters);
 
     await letters.save(letter({ openedAt: OPENED, replyIds: ['entry-a'] }));
-    await answer.execute('letter-1', 'entry-b');
+    const answered = await answer.execute('letter-1', 'entry-b');
 
     expect(letters.all.get('letter-1')?.replyIds).toEqual(['entry-a', 'entry-b']);
+    // What the page goes back to: its question before deleting counts the replies.
+    expect(answered?.replyIds).toEqual(['entry-a', 'entry-b']);
   });
 
   it('remembers the same entry once', async () => {
@@ -236,8 +256,8 @@ describe('answering an opened letter', () => {
 
     await letters.save(letter({ id: 'sealed', opensOn: new Date(2027, 5, 15) }));
 
-    await expect(answer.execute('gone', 'entry-a')).resolves.toBeUndefined();
-    await answer.execute('sealed', 'entry-a');
+    await expect(answer.execute('gone', 'entry-a')).resolves.toBeNull();
+    await expect(answer.execute('sealed', 'entry-a')).resolves.toBeNull();
 
     expect(letters.all.get('sealed')?.replyIds).toEqual([]);
     expect(letters.all.has('gone')).toBe(false);
@@ -309,6 +329,28 @@ describe('deleting a letter', () => {
     await remove.execute('letter-1');
 
     expect(notice.cancelled).toBe(0);
+  });
+
+  it('takes what was said back to it, which is read nowhere else', async () => {
+    const { remove, letters, goneForGood } = shelf();
+
+    await letters.save(letter({ openedAt: new Date(2026, 11, 15, 10, 0), replyIds: ['reply-a', 'reply-b'] }));
+    await remove.execute('letter-1');
+
+    expect(goneForGood).toEqual(['reply-a', 'reply-b']);
+    expect(letters.all.size).toBe(0);
+  });
+
+  it('keeps the letter when a reply would not go, so it does not turn up in the journal', async () => {
+    const { letters, voices, notice } = shelf();
+    const remove = new DeleteFutureLetter(letters, voices, notice, {
+      execute: () => Promise.reject(new LetterNotFoundError('reply-a')),
+    });
+
+    await letters.save(letter({ openedAt: new Date(2026, 11, 15, 10, 0), replyIds: ['reply-a'] }));
+
+    await expect(remove.execute('letter-1')).rejects.toBeInstanceOf(LetterNotFoundError);
+    expect(letters.all.has('letter-1')).toBe(true);
   });
 });
 

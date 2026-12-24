@@ -3,6 +3,7 @@ import { Confidence } from '@/domain/value-objects/Confidence';
 import { MoodScore } from '@/domain/value-objects/MoodScore';
 import { ClaudeNarrativeGenerator } from '@/infrastructure/analysis/ClaudeNarrativeGenerator';
 import { ClaudeReflectionAnalyzer } from '@/infrastructure/analysis/ClaudeReflectionAnalyzer';
+import { ClaudeWishFinder } from '@/infrastructure/analysis/ClaudeWishFinder';
 import { createEmotionVocabulary } from '@/infrastructure/analysis/emotionVocabularyData';
 
 import { shapeRequest } from '../../server/src/requestShape';
@@ -59,6 +60,15 @@ describe('the proxy rebuilds what the app may ask Claude for', () => {
 
       expect(shaped).toEqual({ ok: true, kind: 'haiku', body });
     }
+  });
+
+  it('passes a letter read for its wishes, unchanged, as a Haiku call', async () => {
+    const client = new FakeMessagesClient(textReply('{"wishes": []}'));
+
+    await new ClaudeWishFinder(client).find('I want to finish the renovation.');
+
+    expect(client.requests).toHaveLength(1);
+    expect(shapeRequest(client.requests[0])).toEqual({ ok: true, kind: 'haiku', body: client.requests[0] });
   });
 
   it('passes the month the app sends, unchanged, as a Sonnet call', async () => {

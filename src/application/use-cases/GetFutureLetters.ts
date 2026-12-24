@@ -8,10 +8,11 @@ export interface LetterShelf {
   readonly sealed: FutureLetter | null;
   /** The letter whose day has come, waiting to be opened. */
   readonly due: FutureLetter | null;
-  /** The newest letter opened, for the way back to it. */
+  /** The newest letter opened: once there is one, "Me" leads to all of them. */
   readonly opened: FutureLetter | null;
-  /** The opened letter each reply in the journal answers, by the entry's id (2026-12-17). */
-  readonly replies: ReadonlyMap<string, FutureLetter>;
+  /** How many letters there are, the sealed one counted, and when the first was written (2026-12-22). */
+  readonly count: number;
+  readonly since: Date | null;
 }
 
 /**
@@ -39,7 +40,11 @@ export class GetFutureLetters {
       sealed: inState('sealed').sort(byOpening)[0] ?? null,
       due: inState('due').sort(byOpening)[0] ?? null,
       opened: opened[0] ?? null,
-      replies: new Map(opened.flatMap((letter) => letter.replyIds.map((id) => [id, letter] as const))),
+      count: all.length,
+      since: all.reduce<Date | null>(
+        (first, letter) => (first === null || letter.writtenAt < first ? letter.writtenAt : first),
+        null,
+      ),
     };
   }
 }

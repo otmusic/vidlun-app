@@ -306,8 +306,11 @@ function Vidlun(props: {
       getFutureLetters: container.getFutureLetters,
       openFutureLetter: container.openFutureLetter,
       deleteFutureLetter: container.deleteFutureLetter,
-      getLetterDay: container.getLetterDay,
+      getLetterThread: container.getLetterThread,
       answerFutureLetter: container.answerFutureLetter,
+      findLetterWishes: container.findLetterWishes,
+      answerLetterWish: container.answerLetterWish,
+      addLetterWish: container.addLetterWish,
     }),
     [affirmationFrequency, affirmationKeys, container, props.settings.keepRecordings, readStatus, readsAll, recorder],
   );
