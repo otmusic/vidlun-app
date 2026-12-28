@@ -6,6 +6,7 @@ import type { Tab } from '../components/TabBar';
 /** The tab each new thing is found on, which is the one that gets the dot. */
 const TAB_OF: Readonly<Record<NewFeature, Tab>> = {
   futureLetter: 'me',
+  moodColours: 'me',
 };
 
 /** What of the new is on this tab. */

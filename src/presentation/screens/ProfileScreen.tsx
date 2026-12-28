@@ -11,11 +11,13 @@ import type { LetterShelf } from '@/application/use-cases/GetFutureLetters';
 import type { Locale, Translate, TranslationKey } from '@/i18n';
 
 import { AppText } from '../components/AppText';
+import { toneFor } from '../components/emotionTone';
 import { TAB_BAR_ROOM } from '../components/TabBar';
 import { Button, TapTarget } from '../components/Button';
 import { Icon, ICON_SIZE } from '../components/Icon';
 import { ModalSheet, SheetClose } from '../components/ModalSheet';
 import { NewGlow } from '../components/NewGlow';
+import { Segment } from '../components/Segment';
 import { useDrawnSides } from '../hooks/useDrawnSides';
 import { useDrawnTop } from '../hooks/useDrawnTop';
 import { useNewsHere } from '../hooks/useFeatureNews';
@@ -65,6 +67,9 @@ const LOCK_ON_HINTS: Readonly<Record<LockMethod, TranslationKey>> = {
   passcode: 'profile.lockOnPasscode',
 };
 
+/** The five moods, lowest first. */
+const MOODS = [1, 2, 3, 4, 5] as const;
+
 const ROW_HEIGHT = 46;
 const WHEEL_HEIGHT = ROW_HEIGHT * 3;
 
@@ -113,6 +118,8 @@ export function ProfileScreen(props: {
   /** "My letters": every letter with its replies. */
   readonly onOpenLetters: () => void;
   readonly onDeleteLetter: (id: string) => void;
+  /** The colours the moods wear, on a page of their own. */
+  readonly onOpenMoodColours: () => void;
   /** What on this page is new and not pointed out yet. */
   readonly news: readonly NewFeature[];
   readonly onNewsSeen: (features: readonly NewFeature[]) => void;
@@ -123,6 +130,9 @@ export function ProfileScreen(props: {
   const sides = useDrawnSides();
   const { settings, t } = props;
   const news = useNewsHere(props.news, props.onNewsSeen);
+  /* This page stays under the colours' own, so their light would still be on when the person comes back from them. */
+  const [coloursOpened, setColoursOpened] = useState(false);
+  const coloursNew = news.includes('moodColours') && !coloursOpened;
   const [pickingTime, setPickingTime] = useState(false);
   const [pickingLetterDay, setPickingLetterDay] = useState(false);
   /*
@@ -219,6 +229,28 @@ export function ProfileScreen(props: {
       />
 
       <Theme settings={settings} t={t} onChange={props.onChange} />
+
+      {/* The colours the moods wear (owner's pick, 2026-12-28), beside the other choice of looks. */}
+      <Section isNew={coloursNew}>
+        <Row
+          title={t('moodColours.title')}
+          newLabel={coloursNew ? t('news.new') : undefined}
+          onPress={() => {
+            setColoursOpened(true);
+            props.onOpenMoodColours();
+          }}
+        >
+          <View style={{ flexDirection: 'row', gap: 5 }}>
+            {MOODS.map((mood) => (
+              <View
+                key={mood}
+                style={{ width: 14, height: 14, borderRadius: 7, backgroundColor: theme.palette[toneFor(mood)] }}
+              />
+            ))}
+          </View>
+          <Icon name="chevron-right" size={18} color="inkFaint" />
+        </Row>
+      </Section>
 
       <Section>
         <Row
@@ -603,51 +635,6 @@ function Affirmations(props: {
         </View>
       ) : null}
     </Section>
-  );
-}
-
-/** One choice in a track of them: the theme's three, the affirmation's three. */
-function Segment(props: {
-  readonly label: string;
-  /** Read aloud in place of the label, where the glyph says something the label does not. */
-  readonly accessibilityLabel?: string;
-  readonly chosen: boolean;
-  readonly onPress: () => void;
-  readonly glyph?: (colour: string) => React.ReactNode;
-}): React.JSX.Element {
-  const theme = useTheme();
-  const large = useLargeText();
-  const colour = props.chosen ? theme.palette.ink : theme.palette.inkSoft;
-
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={props.accessibilityLabel}
-      accessibilityState={{ selected: props.chosen }}
-      onPress={props.onPress}
-      style={{
-        flex: large ? undefined : 1,
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'center',
-        gap: 6,
-        paddingVertical: 12,
-        paddingHorizontal: 4,
-        borderRadius: 999,
-        backgroundColor: props.chosen ? theme.palette.paper : 'transparent',
-        // Lifted rather than outlined: a border inside a track this tight
-        // reads as a second track.
-        shadowColor: '#000',
-        shadowOpacity: props.chosen ? 0.1 : 0,
-        shadowRadius: 2,
-        shadowOffset: { width: 0, height: 1 },
-      }}
-    >
-      {props.glyph?.(colour)}
-      <AppText variant="secondary" style={{ color: colour }}>
-        {props.label}
-      </AppText>
-    </Pressable>
   );
 }
 

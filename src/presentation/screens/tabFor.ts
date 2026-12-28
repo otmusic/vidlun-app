@@ -31,6 +31,7 @@ export function tabFor(stage: CaptureStage): Tab | null {
       return 'journal';
     case 'settings':
     case 'letters':
+    case 'moodColours':
       return 'me';
     case 'detail':
       if (stage.backTo !== null) {

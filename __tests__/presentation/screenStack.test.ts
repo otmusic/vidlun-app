@@ -73,6 +73,14 @@ describe('the screens kept under the one on top', () => {
     expect(keys(nextStack([HOME], detail('a', 'idle')))).toEqual(['idle', 'detail:a']);
   });
 
+  it('keeps "Me" under the mood colours, to go back to where their row is', () => {
+    const stack = nextStack([{ kind: 'settings' }], { kind: 'moodColours' });
+
+    expect(keys(stack)).toEqual(['settings', 'moodColours']);
+    expect(backKeyOf({ kind: 'moodColours' })).toBe('settings');
+    expect(keys(nextStack(stack, { kind: 'settings' }))).toEqual(['settings']);
+  });
+
   it('keeps home under a letter opened from it, and nothing under one opened in "Me"', () => {
     const letter = {
       id: 'l',

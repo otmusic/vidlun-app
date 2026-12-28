@@ -9,6 +9,10 @@ describe('what is still new to a person', () => {
     expect(unseenFeatures(['futureLetter'], [])).not.toContain('futureLetter');
   });
 
+  it('points out what came later to someone who has seen the earlier thing', () => {
+    expect(unseenFeatures(['futureLetter'], [])).toEqual(['moodColours']);
+  });
+
   it('does not call new what the person uses already', () => {
     expect(unseenFeatures([], ['futureLetter'])).not.toContain('futureLetter');
   });

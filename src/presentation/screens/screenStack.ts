@@ -73,6 +73,7 @@ export function backKeyOf(stage: CaptureStage): string | null {
       return before === null ? stage.from : LETTER_PAGES[before];
     }
     case 'letters':
+    case 'moodColours':
       return 'settings';
     default:
       return null;
@@ -103,13 +104,18 @@ export function nextStack(stack: readonly CaptureStage[], next: CaptureStage): r
   }
 
   /*
+   * "Me" is kept under the mood colours alone: their row is far down the
+   * page, and going back has to find it there, in the colours just chosen.
+   *
    * A letter is not kept under a take or a text begun from it, only under its
    * own later pages, where its voice is stopped: going back finds it scrolled
    * and unfolded as it was.
    */
   if (
     top !== undefined &&
-    (KEPT_UNDER.has(screenKeyOf(top)) || (next.kind === 'letter' && next.step !== 'letter')) &&
+    (KEPT_UNDER.has(screenKeyOf(top)) ||
+      next.kind === 'moodColours' ||
+      (next.kind === 'letter' && next.step !== 'letter')) &&
     backKeyOf(next) === screenKeyOf(top)
   ) {
     return [...stack, next].slice(-DEPTH);

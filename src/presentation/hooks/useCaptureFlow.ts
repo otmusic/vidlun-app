@@ -291,6 +291,8 @@ export type CaptureStage =
     }
   | { readonly kind: 'history' }
   | { readonly kind: 'settings' }
+  /** The colours the five moods wear, opened from "Me" (owner's pick, 2026-12-28). */
+  | { readonly kind: 'moodColours' }
   /**
    * The five affirmation cards, opened from their morning notification; or,
    * when one was already picked for this period, that one again.
@@ -622,6 +624,8 @@ export interface CaptureFlow extends LetterFlow {
   /** `found` is the journal's search when the entry is opened from its results. */
   readonly openEntry: (entry: MoodEntry, found?: string) => void;
   readonly openSettings: () => void;
+  /** The mood colours' page, whose way back is `openSettings`. */
+  readonly openMoodColours: () => void;
   readonly openSubscription: () => void;
   readonly openLegal: (doc: LegalDocumentKind) => void;
   /** The grounding offer, after an entry that sounded overwhelmed. */
@@ -2613,6 +2617,9 @@ export function useCaptureFlow(dependencies: CaptureDependencies): CaptureFlow {
     }, [letTakeGo, reloadHome]),
     openSettings: useCallback(() => {
       setStage({ kind: 'settings' });
+    }, []),
+    openMoodColours: useCallback(() => {
+      setStage({ kind: 'moodColours' });
     }, []),
     openSubscription,
     openMonth,

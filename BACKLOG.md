@@ -1891,6 +1891,39 @@ design canvas (page "landing") and asked for it in `site/`.
 
 ---
 
+## 3ψψψ+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++. Mood colours of one's own — 2026-12-28
+
+Owner: «давати користувачам самим обирати свій колір під настрій… завжди
+можна буде повернутись на дефолтний колір», then «будуй варіант зі «Звичайні»
+або «Свої», безкоштовно для всіх». Variant A of three, on a canvas of its own
+("Own mood colours", 2026-12-28).
+
+- **In "Me"**, after the theme: «Кольори настрою» with the five colours worn
+  now. It opens a page of its own (`MoodColoursScreen`): a sample week,
+  «Звичайні» / «Свої», and the five moods, each opening to twelve colours.
+- **«Свої» lights by itself** with the first colour picked. It starts from the
+  five on screen, so one tap changes one mood. «Звичайні» puts the app's
+  colours back in one tap and keeps the person's own for later; a colour picked
+  while the app's are worn starts the own five again from those.
+- **Two moods never share a colour:** one another mood has is traded for the
+  one this mood had (`withMoodColour`).
+- **A list, not a wheel.** Twelve colours (`MoodColours.ts`, shades in
+  `theme/moodShades.ts`), each with its soft ground and ink in both themes. A
+  test holds every word to 4.5:1, any two colours at least as far apart as the
+  app's orange and yellow, and none to be the alarm's red or the lime.
+- **Everywhere at once.** `ThemeProvider` puts the five in the palette's
+  `mood1`–`mood5`, which every screen already reads through `toneFor`: charts,
+  calendar, journal, card, month, old entries included. An entry holds a mood
+  and never a colour, so nothing stored changes. Emotions stay blue.
+- **Stored in the settings** (`moodColours`), so not in the backup, like the
+  theme. Free for everyone.
+- **"Me" stays drawn under the page**, so going back finds the row where it
+  was (`screenStack.ts`), and the row's "new" light goes out once it is opened.
+- `Segment` moved out of `ProfileScreen` into a component of its own.
+- Pointed out as new after the update (`NEW_FEATURES`).
+- Looked at on the simulator: light, dark, very large text, the statistics in
+  the person's own colours, after a relaunch. Not in a build yet.
+
 ## 3ψψψ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++. The reply and the next letter are steps of their own — 2026-12-24
 
 Owner: «якщо відповідь на лист переходить на інший скрін то зверху додай наш

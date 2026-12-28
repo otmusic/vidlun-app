@@ -51,6 +51,7 @@ import { TopicScreen } from './TopicScreen';
 import { TopicsScreen } from './TopicsScreen';
 import { MonthScreen } from './MonthScreen';
 import { MonthsScreen } from './MonthsScreen';
+import { MoodColoursScreen } from './MoodColoursScreen';
 import { VocabularyScreen } from './VocabularyScreen';
 import { TextEntryScreen } from './TextEntryScreen';
 import { LetterNextScreen } from './LetterNextScreen';
@@ -378,6 +379,8 @@ function swipeBackFor(flow: CaptureFlow): (() => void) | null {
       return flow.closeLetter;
     case 'letters':
       return flow.closeLetters;
+    case 'moodColours':
+      return flow.openSettings;
     default:
       return null;
   }
@@ -813,8 +816,21 @@ function Stage(
           }}
           onOpenLetters={flow.openLetters}
           onDeleteLetter={flow.deleteLetter}
+          onOpenMoodColours={flow.openMoodColours}
           news={newsOn('me', props.news)}
           onNewsSeen={props.onNewsSeen}
+        />
+      );
+
+    case 'moodColours':
+      return (
+        <MoodColoursScreen
+          colours={props.settings.moodColours}
+          t={t}
+          onChange={(moodColours) => {
+            props.onSettingsChange({ ...props.settings, moodColours });
+          }}
+          onBack={flow.openSettings}
         />
       );
 

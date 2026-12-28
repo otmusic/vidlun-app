@@ -1,3 +1,4 @@
+import { DEFAULT_MOOD_COLOURS, isMoodPalette, type MoodColours } from '../../domain/entities/MoodColours';
 import { NEW_FEATURES, type NewFeature } from '../../domain/entities/NewFeature';
 import type { AffirmationFrequency } from '../../domain/ports/IAffirmationReminders';
 import {
@@ -87,6 +88,7 @@ function merge(parsed: unknown): Settings {
         ? record['journalLock']
         : DEFAULT_SETTINGS.journalLock,
     moodChart: chartOr(record['moodChart']),
+    moodColours: coloursOr(record['moodColours']),
     seenFeatures: featuresOr(record['seenFeatures']),
   };
 }
@@ -116,6 +118,18 @@ function versionOr(value: unknown): string | null {
 
 function chartOr(value: unknown): Settings['moodChart'] {
   return value === 'bars' || value === 'line' ? value : DEFAULT_SETTINGS.moodChart;
+}
+
+/** Own colours that cannot be read are the app's: five moods with a colour missing is no palette. */
+function coloursOr(value: unknown): MoodColours {
+  if (typeof value !== 'object' || value === null) {
+    return DEFAULT_MOOD_COLOURS;
+  }
+
+  const record = value as Record<string, unknown>;
+  const own = record['own'];
+
+  return isMoodPalette(own) ? { worn: record['worn'] === 'own' ? 'own' : 'default', own } : DEFAULT_MOOD_COLOURS;
 }
 
 /** Absent in a record from before the update, which is what makes the new things new there. */

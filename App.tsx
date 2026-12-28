@@ -17,6 +17,7 @@ import {
   readsInFull,
   type Entitlement,
 } from '@/domain/entities/Entitlement';
+import { wornPalette } from '@/domain/entities/MoodColours';
 import { DEFAULT_SETTINGS, type Settings } from '@/domain/ports/ISettings';
 import { bundledModelUri } from '@/infrastructure/transcription/bundledModel';
 import { SPEECH_MODEL } from '@/infrastructure/transcription/speechModel';
@@ -88,7 +89,7 @@ export default function App() {
     /* Gesture handler needs a root of its own, or a swipe never reaches a row. */
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
-      <ThemeProvider choice={settings.theme}>
+      <ThemeProvider choice={settings.theme} moods={wornPalette(settings.moodColours)}>
       {wiring.container === undefined ? (
         <SetupNeeded detail={wiring.failure ?? ''} />
       ) : (

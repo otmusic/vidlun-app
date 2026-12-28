@@ -99,6 +99,7 @@ describe('the tab bar', () => {
     expect(tabFor({ ...opened, from: 'settings' })).toBe('me');
     // "My letters" is behind "Me", and so is a letter opened from it.
     expect(tabFor({ kind: 'letters' })).toBe('me');
+    expect(tabFor({ kind: 'moodColours' })).toBe('me');
     expect(tabFor({ ...opened, from: 'letters' })).toBe('me');
     // The pages after it are the same letter's.
     expect(tabFor({ ...opened, from: 'idle', step: 'reply' })).toBe('home');

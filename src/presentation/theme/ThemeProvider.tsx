@@ -1,8 +1,10 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { AccessibilityInfo, useColorScheme } from 'react-native';
 
+import { DEFAULT_MOOD_PALETTE, type MoodPalette } from '@/domain/entities/MoodColours';
 import type { ThemeChoice } from '@/domain/ports/ISettings';
 
+import { withMoodColours } from './moodShades';
 import {
   createTypography,
   darkPalette,
@@ -44,23 +46,26 @@ export function useTheme(): Theme {
 export function ThemeProvider(props: {
   readonly children: React.ReactNode;
   readonly choice?: ThemeChoice;
+  /** The five colours the moods wear, lowest first; the app's own when absent. */
+  readonly moods?: MoodPalette;
 }): React.JSX.Element {
   const scheme = useColorScheme();
   const reduceMotion = useReduceMotion();
 
   const choice = props.choice ?? 'system';
+  const moods = props.moods ?? DEFAULT_MOOD_PALETTE;
   const isDark = choice === 'system' ? scheme === 'dark' : choice === 'dark';
 
   const theme = useMemo<Theme>(
     () => ({
-      palette: isDark ? darkPalette : lightPalette,
+      palette: withMoodColours(isDark ? darkPalette : lightPalette, moods, isDark ? 'dark' : 'light'),
       type: createTypography(),
       spacing,
       radii,
       isDark,
       reduceMotion,
     }),
-    [isDark, reduceMotion],
+    [isDark, moods, reduceMotion],
   );
 
   /*

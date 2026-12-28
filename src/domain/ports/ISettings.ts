@@ -1,3 +1,4 @@
+import { DEFAULT_MOOD_COLOURS, type MoodColours } from '../entities/MoodColours';
 import { NEW_FEATURES, type NewFeature } from '../entities/NewFeature';
 import type { AffirmationFrequency } from './IAffirmationReminders';
 
@@ -54,6 +55,8 @@ export interface Settings {
    * the chart opens the way it was left rather than resetting every visit.
    */
   readonly moodChart: MoodChartView;
+  /** The colours the five moods wear, the app's or the person's own (owner's word, 2026-12-28). Free for everyone. */
+  readonly moodColours: MoodColours;
   /** The new things already pointed out (owner's word, 2026-12-23), so each is once. */
   readonly seenFeatures: readonly NewFeature[];
 }
@@ -83,6 +86,7 @@ export const DEFAULT_SETTINGS: Settings = {
   affirmationFrequency: 'weekly',
   journalLock: false,
   moodChart: 'bars',
+  moodColours: DEFAULT_MOOD_COLOURS,
   /*
    * All of them for someone who has just installed Vidlun: to them the whole
    * app is new, and a dot on one corner of it says nothing. A record stored

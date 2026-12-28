@@ -1,3 +1,4 @@
+import { DEFAULT_MOOD_COLOURS } from '@/domain/entities/MoodColours';
 import { NEW_FEATURES } from '@/domain/entities/NewFeature';
 import { DEFAULT_SETTINGS } from '@/domain/ports/ISettings';
 import { SettingsStore } from '@/infrastructure/settings/SettingsStore';
@@ -49,6 +50,7 @@ describe('SettingsStore', () => {
       affirmationFrequency: 'monthly',
       journalLock: true,
       moodChart: 'line',
+      moodColours: { worn: 'own', own: ['plum', 'denim', 'lavender', 'sky', 'yellow'] },
       seenFeatures: ['futureLetter'],
     });
 
@@ -66,6 +68,7 @@ describe('SettingsStore', () => {
       affirmationFrequency: 'monthly',
       journalLock: true,
       moodChart: 'line',
+      moodColours: { worn: 'own', own: ['plum', 'denim', 'lavender', 'sky', 'yellow'] },
       seenFeatures: ['futureLetter'],
     });
   });
@@ -146,6 +149,7 @@ describe('SettingsStore', () => {
       affirmationFrequency: 'weekly',
       journalLock: false,
       moodChart: 'bars',
+      moodColours: DEFAULT_MOOD_COLOURS,
       seenFeatures: [],
     });
   });
@@ -225,6 +229,25 @@ describe('SettingsStore', () => {
     await store.setItem('vidlun.settings', JSON.stringify({ moodChart: 'pie' }));
 
     expect((await subject.read()).moodChart).toBe('bars');
+  });
+
+  it("keeps the person's own mood colours while the app's are worn", async () => {
+    const { subject } = setup();
+    const own = ['plum', 'denim', 'lavender', 'sky', 'yellow'] as const;
+
+    await subject.write({ ...DEFAULT_SETTINGS, moodColours: { worn: 'default', own } });
+
+    expect((await subject.read()).moodColours).toEqual({ worn: 'default', own });
+  });
+
+  it("goes back to the app's mood colours when the stored ones cannot be read", async () => {
+    const { store, subject } = setup();
+
+    for (const moodColours of ['plum', null, { worn: 'own' }, { worn: 'own', own: ['plum', 'plum'] }]) {
+      await store.setItem('vidlun.settings', JSON.stringify({ moodColours }));
+
+      expect((await subject.read()).moodColours).toEqual(DEFAULT_MOOD_COLOURS);
+    }
   });
 
   it('reads an affirmation frequency it does not know as weekly', async () => {

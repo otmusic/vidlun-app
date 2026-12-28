@@ -15,6 +15,10 @@ describe('where the new things are', () => {
     expect(newsOn('home', ['futureLetter'])).toEqual([]);
   });
 
+  it('finds the mood colours there too', () => {
+    expect(newsOn('me', ['moodColours'])).toEqual(['moodColours']);
+  });
+
   it('has a tab for every new thing, so none is announced nowhere', () => {
     expect(TABS.flatMap((tab) => newsOn(tab, NEW_FEATURES))).toHaveLength(NEW_FEATURES.length);
   });
