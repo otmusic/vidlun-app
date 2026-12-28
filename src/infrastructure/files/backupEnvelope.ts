@@ -1,6 +1,8 @@
 import type { FutureLetter } from '../../domain/entities/FutureLetter';
+import type { MoodColours } from '../../domain/entities/MoodColours';
 import { fromStoredLetter, type StoredLetter } from '../persistence/futureLetterMapper';
 import { UnreadableExportError } from '../persistence/JournalCodec';
+import { fromStoredMoodColours } from '../persistence/moodColoursMapper';
 
 /**
  * The hidden file inside a backup that Vidlun restores from (owner's word,
@@ -32,6 +34,8 @@ export interface Envelope {
   readonly letters: readonly FutureLetter[];
   /** Where each letter's voice is, by the letter's id. */
   readonly letterVoices: readonly EnvelopeVoice[];
+  /** The person's own mood names and colours (2026-12-28); null in a file without them. */
+  readonly moodColours: MoodColours | null;
 }
 
 /** The letters as the hidden file carries them, and where each one's voice was put. */
@@ -42,11 +46,17 @@ export interface EnvelopeLetters {
 
 /**
  * The hidden file's text: the codec's journal whole, each voice's path
- * beside it, and the letters when there are any. They are new keys rather
- * than a new version, so a backup made now still opens in a build that
- * knows nothing of letters: it reads the journal and passes the rest by.
+ * beside it, and the letters and the person's own moods when there are any.
+ * They are new keys rather than a new version, so a backup made now still
+ * opens in a build that knows nothing of them: it reads the journal and
+ * passes the rest by.
  */
-export function writeEnvelope(json: string, voices: ReadonlyMap<string, string>, letters?: EnvelopeLetters): string {
+export function writeEnvelope(
+  json: string,
+  voices: ReadonlyMap<string, string>,
+  letters?: EnvelopeLetters,
+  moodColours?: MoodColours,
+): string {
   return JSON.stringify({
     kind: KIND,
     version: VERSION,
@@ -55,6 +65,7 @@ export function writeEnvelope(json: string, voices: ReadonlyMap<string, string>,
     ...(letters === undefined || letters.letters.length === 0
       ? {}
       : { letters: letters.letters, letterVoices: Object.fromEntries(letters.voices) }),
+    ...(moodColours === undefined ? {} : { moodColours }),
   });
 }
 
@@ -90,6 +101,7 @@ export function readEnvelope(text: string): Envelope | null {
     voices: voicesIn(parsed['voices']),
     letters,
     letterVoices: voicesIn(parsed['letterVoices']),
+    moodColours: fromStoredMoodColours(parsed['moodColours']),
   };
 }
 

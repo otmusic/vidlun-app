@@ -50,7 +50,7 @@ describe('SettingsStore', () => {
       affirmationFrequency: 'monthly',
       journalLock: true,
       moodChart: 'line',
-      moodColours: { worn: 'own', own: ['plum', 'denim', 'lavender', 'sky', 'yellow'] },
+      moodColours: { worn: 'own', own: ['plum', 'denim', 'lavender', 'sky', 'yellow'], names: ['', '', '', 'Great', ''] },
       seenFeatures: ['futureLetter'],
     });
 
@@ -68,7 +68,7 @@ describe('SettingsStore', () => {
       affirmationFrequency: 'monthly',
       journalLock: true,
       moodChart: 'line',
-      moodColours: { worn: 'own', own: ['plum', 'denim', 'lavender', 'sky', 'yellow'] },
+      moodColours: { worn: 'own', own: ['plum', 'denim', 'lavender', 'sky', 'yellow'], names: ['', '', '', 'Great', ''] },
       seenFeatures: ['futureLetter'],
     });
   });
@@ -235,9 +235,32 @@ describe('SettingsStore', () => {
     const { subject } = setup();
     const own = ['plum', 'denim', 'lavender', 'sky', 'yellow'] as const;
 
-    await subject.write({ ...DEFAULT_SETTINGS, moodColours: { worn: 'default', own } });
+    const names = ['', '', '', 'Great', ''] as const;
 
-    expect((await subject.read()).moodColours).toEqual({ worn: 'default', own });
+    await subject.write({ ...DEFAULT_SETTINGS, moodColours: { worn: 'default', own, names } });
+
+    expect((await subject.read()).moodColours).toEqual({ worn: 'default', own, names });
+  });
+
+  it('reads mood colours stored before names as having none', async () => {
+    const { store, subject } = setup();
+    const own = ['plum', 'denim', 'lavender', 'sky', 'yellow'];
+
+    await store.setItem('vidlun.settings', JSON.stringify({ moodColours: { worn: 'own', own } }));
+
+    expect((await subject.read()).moodColours).toEqual({ worn: 'own', own, names: ['', '', '', '', ''] });
+  });
+
+  it('keeps the mood names it can read, tidied, and leaves the rest to the app', async () => {
+    const { store, subject } = setup();
+    const own = ['plum', 'denim', 'lavender', 'sky', 'yellow'];
+
+    await store.setItem(
+      'vidlun.settings',
+      JSON.stringify({ moodColours: { worn: 'own', own, names: [7, '  So-so ', null, 'a'.repeat(30)] } }),
+    );
+
+    expect((await subject.read()).moodColours.names).toEqual(['', 'So-so', '', 'a'.repeat(14), '']);
   });
 
   it("goes back to the app's mood colours when the stored ones cannot be read", async () => {

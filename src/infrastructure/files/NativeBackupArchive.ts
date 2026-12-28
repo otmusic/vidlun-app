@@ -110,6 +110,7 @@ export class NativeBackupArchive implements IBackupArchive {
           input.letters === undefined
             ? undefined
             : { letters: input.letters.letters.map(toStoredLetter), voices: letterVoices },
+          input.moodColours,
         ),
       );
 
@@ -195,6 +196,7 @@ function fromJson(text: string): OpenedBackup {
     json: envelope?.json ?? text,
     recordings: [],
     letters: { letters: envelope?.letters ?? [], voices: [] },
+    moodColours: envelope?.moodColours ?? undefined,
   };
 }
 
@@ -216,6 +218,7 @@ async function openZip(packer: BackupPacker, file: PickedFile, opened: Directory
     json: envelope.json,
     recordings: filesIn(folder, envelope.voices),
     letters: { letters: envelope.letters, voices: filesIn(folder, envelope.letterVoices) },
+    moodColours: envelope.moodColours ?? undefined,
   };
 }
 

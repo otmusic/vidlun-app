@@ -17,6 +17,7 @@ import { MoodDaysChart } from '../components/MoodDaysChart';
 import { namedDaysOfMonth } from '../components/moodChartShape';
 import { TAB_BAR_ROOM } from '../components/TabBar';
 import { MonthVoicePlayer } from '../components/MonthVoicePlayer';
+import { isOneWord } from '../components/moodWords';
 import { RoundBack } from '../components/RoundBack';
 import { useDrawnSides } from '../hooks/useDrawnSides';
 import { useDrawnTop } from '../hooks/useDrawnTop';
@@ -256,7 +257,7 @@ function TopMoodTile(props: { readonly mood: MonthMood; readonly locale: Locale;
       {/* A tie names every mood in it, each in its own ink (§7.1). */}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 8, rowGap: 2 }}>
         {mood.topMoods.map((level, at) => (
-          <View key={level} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+          <View key={level} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, maxWidth: '100%' }}>
             {at === 0 ? null : (
               <AppText variant="secondary" color="inkSoft">
                 {and}
@@ -268,7 +269,11 @@ function TopMoodTile(props: { readonly mood: MonthMood; readonly locale: Locale;
             <AppText
               variant="display"
               color={shadesOf(toneFor(level)).ink}
-              style={VALUE_STYLE}
+              // iOS shrinks the letters and not the line: with a height of its own, small letters
+              // sit at the foot of a tall line, below their dot.
+              style={[VALUE_STYLE, { flexShrink: 1 }, isOneWord(words[at] ?? '') ? { lineHeight: undefined } : null]}
+              numberOfLines={isOneWord(words[at] ?? '') ? 1 : 2}
+              shrinkTo={0.5}
             >
               {words[at]}
             </AppText>

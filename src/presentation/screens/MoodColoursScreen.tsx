@@ -1,15 +1,24 @@
-import { useRef, useState } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Keyboard, Pressable, ScrollView, View } from 'react-native';
 
-import { MOOD_COLOURS, withMoodColour, wornPalette, type MoodColour, type MoodColours } from '@/domain/entities/MoodColours';
-import type { Translate } from '@/i18n';
+import {
+  MOOD_COLOURS,
+  tidyMoodName,
+  withMoodColour,
+  withMoodName,
+  wornPalette,
+  type MoodColour,
+  type MoodColours,
+} from '@/domain/entities/MoodColours';
+import { createTranslator, type Locale, type Translate } from '@/i18n';
 
 import { AppText } from '../components/AppText';
 import { BackButton } from '../components/BackButton';
 import { toneFor } from '../components/emotionTone';
 import { FadeIn } from '../components/FadeIn';
 import { Icon } from '../components/Icon';
-import { moodKey } from '../components/MoodLine';
+import { MoodNameField } from '../components/MoodNameField';
+import { isOneWord, moodKey } from '../components/moodWords';
 import { Segment } from '../components/Segment';
 import { TAB_BAR_ROOM } from '../components/TabBar';
 import { useDrawnSides } from '../hooks/useDrawnSides';
@@ -17,7 +26,6 @@ import { useDrawnTop } from '../hooks/useDrawnTop';
 import { useLargeText } from '../hooks/useLargeText';
 import { moodDot } from '../theme/moodShades';
 import { useTheme } from '../theme/ThemeProvider';
-import { fonts } from '../theme/tokens';
 
 /** Highest first, as the moods are listed everywhere else. */
 const MOODS = [5, 4, 3, 2, 1] as const;
@@ -35,17 +43,19 @@ const RING_LINE = 2;
 const RINGED = SWATCH + 2 * (RING_GAP + RING_LINE);
 
 /**
- * The colours the five moods wear (owner's pick of three drawings, 2026-12-28,
- * canvas "Own mood colours", variant A): the app's own or the person's, one
- * tap apart. A colour is picked from a list where every one has been checked
- * in both themes rather than from a wheel, where most would not read.
+ * What the five moods are called and the colours they wear (owner's picks,
+ * 2026-12-28, canvas "Own mood colours", variant A with the name in the row):
+ * the app's own or the person's, one tap apart. A colour is picked from a list
+ * where every one has been checked in both themes rather than from a wheel,
+ * where most would not read.
  *
  * The change is on screen at once, here and on every chart, old entries
- * included. An entry itself holds a mood and never a colour, so nothing in the
- * journal changes.
+ * included. An entry itself holds a mood and never its colour or its name, so
+ * nothing in the journal changes.
  */
 export function MoodColoursScreen(props: {
   readonly colours: MoodColours;
+  readonly locale: Locale;
   readonly t: Translate;
   readonly onChange: (colours: MoodColours) => void;
   readonly onBack: () => void;
@@ -61,23 +71,79 @@ export function MoodColoursScreen(props: {
   const page = useRef<View>(null);
   const scroll = useRef<ScrollView>(null);
   const scrolled = useRef(0);
+  const openRow = useRef<View>(null);
+
+  /** What the app calls the moods, whatever the person does. */
+  const usual = createTranslator(props.locale);
+  /** A name being written: put on once it is finished, so the charts do not follow every letter. */
+  const [typed, setTyped] = useState<{ readonly mood: number; readonly name: string } | null>(null);
+
+  /** The moods with the name being written put on, whatever else is about to happen to them. */
+  const settled = (): MoodColours => {
+    if (typed === null) {
+      return colours;
+    }
+
+    const name = tidyMoodName(typed.name);
+
+    return withMoodName(colours, typed.mood, name === usual(moodKey(typed.mood)) ? '' : name);
+  };
+
+  const change = (next: MoodColours): void => {
+    setTyped(null);
+
+    if (next !== colours) {
+      props.onChange(next);
+    }
+  };
+
+  /* Leaving with the keyboard up, by the arrow, a swipe or a tab, keeps the name too. */
+  const leave = useRef<() => void>(() => undefined);
+
+  useEffect(() => {
+    leave.current = () => {
+      if (typed !== null) {
+        change(settled());
+      }
+    };
+  });
+
+  useEffect(
+    () => () => {
+      leave.current();
+    },
+    [],
+  );
 
   const wear = (which: MoodColours['worn']): void => {
-    props.onChange({ ...colours, worn: which });
+    change({ ...settled(), worn: which });
   };
 
-  /* The last moods open under the tab bar on a small phone; the page moves just enough to show them whole. */
-  const bringUp = (row: View): void => {
-    page.current?.measureInWindow((_x, pageY, _width, pageHeight) => {
-      row.measureInWindow((_rowX, rowY, _rowWidth, rowHeight) => {
-        const hidden = rowY + rowHeight - (pageY + pageHeight - TAB_BAR_ROOM);
+  const { reduceMotion } = theme;
+  /** Moves the page just enough for the open mood to stand whole over what covers its foot. */
+  const bringUp = useCallback(
+    (covered: number): void => {
+      openRow.current?.measureInWindow((_x, y, _width, height) => {
+        const hidden = y + height - covered;
 
         if (hidden > 0) {
-          scroll.current?.scrollTo({ y: scrolled.current + hidden, animated: !theme.reduceMotion });
+          scroll.current?.scrollTo({ y: scrolled.current + hidden, animated: !reduceMotion });
         }
       });
+    },
+    [reduceMotion],
+  );
+
+  /* The keyboard would leave the name in sight and half of its colours under it. */
+  useEffect(() => {
+    const shown = Keyboard.addListener('keyboardDidShow', (event) => {
+      bringUp(event.endCoordinates.screenY);
     });
-  };
+
+    return () => {
+      shown.remove();
+    };
+  }, [bringUp]);
 
   return (
     <View ref={page} style={{ flex: 1, backgroundColor: theme.palette.canvas }}>
@@ -89,6 +155,8 @@ export function MoodColoursScreen(props: {
           scrolled.current = event.nativeEvent.contentOffset.y;
         }}
         scrollEventThrottle={100}
+        keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets
       >
         <View style={{ flexDirection: 'row' }}>
           <BackButton t={t} onPress={props.onBack} />
@@ -145,14 +213,29 @@ export function MoodColoursScreen(props: {
                 colour={colour}
                 open={open === mood}
                 ruled={mood !== MOODS[0]}
+                name={typed?.mood === mood ? typed.name : t(moodKey(mood))}
+                usual={usual(moodKey(mood))}
                 t={t}
                 onToggle={() => {
+                  change(settled());
                   setOpen(open === mood ? null : mood);
                 }}
-                onPick={(picked) => {
-                  props.onChange(withMoodColour(colours, mood, picked));
+                onName={(name) => {
+                  setTyped({ mood, name });
                 }}
-                onShown={bringUp}
+                onNamed={() => {
+                  change(settled());
+                }}
+                onPick={(picked) => {
+                  change(withMoodColour(settled(), mood, picked));
+                }}
+                onShown={(row) => {
+                  openRow.current = row;
+                  // The last moods open under the tab bar on a small phone.
+                  page.current?.measureInWindow((_x, y, _width, height) => {
+                    bringUp(y + height - TAB_BAR_ROOM);
+                  });
+                }}
               />
             );
           })}
@@ -198,51 +281,82 @@ function SampleWeek(): React.JSX.Element {
   );
 }
 
-/** A mood and the colour it wears; open, every colour it can be given. */
+/** A mood's name and the colour it wears; open, the name to write over and every colour it can be given. */
 function MoodRow(props: {
   readonly mood: number;
   readonly colour: MoodColour;
+  /** As it is called now, or as it is being written. */
+  readonly name: string;
+  readonly usual: string;
   readonly open: boolean;
   /** A line over it: every row but the first. */
   readonly ruled: boolean;
   readonly t: Translate;
   readonly onToggle: () => void;
+  readonly onName: (typed: string) => void;
+  readonly onNamed: () => void;
   readonly onPick: (colour: MoodColour) => void;
   /** Its colours have been laid out. */
   readonly onShown: (row: View) => void;
 }): React.JSX.Element {
   const theme = useTheme();
-  const { open, t } = props;
+  const { name, open, t } = props;
   const row = useRef<View>(null);
-  const name = t(moodKey(props.mood));
+  const dot = (
+    <View style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: theme.palette[toneFor(props.mood)] }} />
+  );
 
   return (
     <View ref={row} style={{ borderTopWidth: props.ruled ? 1 : 0, borderTopColor: theme.palette.line }}>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={`${name}, ${t(`moodColour.${props.colour}`)}`}
-        accessibilityState={{ expanded: open }}
-        onPress={props.onToggle}
-        style={({ pressed }) => ({
-          flexDirection: 'row',
-          alignItems: 'center',
-          gap: 14,
-          minHeight: 56,
-          paddingVertical: 12,
-          opacity: pressed ? 0.6 : 1,
-        })}
-      >
-        <View
-          style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: theme.palette[toneFor(props.mood)] }}
-        />
-        <AppText
-          variant="body"
-          style={[{ flex: 1, fontSize: 16, lineHeight: 24 }, open ? { fontFamily: fonts.strong } : null]}
+      {open ? (
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 56, paddingVertical: 6 }}>
+          {dot}
+          <MoodNameField value={name} usual={props.usual} t={t} onChange={props.onName} onDone={props.onNamed} />
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={name === '' ? props.usual : name}
+            accessibilityState={{ expanded: true }}
+            onPress={props.onToggle}
+            style={({ pressed }) => ({
+              width: 44,
+              height: 44,
+              // The arrow stays where it was on the closed row; the room for a finger goes into the card's edge.
+              marginRight: -13,
+              alignItems: 'center',
+              justifyContent: 'center',
+              opacity: pressed ? 0.6 : 1,
+            })}
+          >
+            <Icon name="chevron-up" size={18} color="inkFaint" />
+          </Pressable>
+        </View>
+      ) : (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`${name}, ${t(`moodColour.${props.colour}`)}`}
+          accessibilityState={{ expanded: false }}
+          onPress={props.onToggle}
+          style={({ pressed }) => ({
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 14,
+            minHeight: 56,
+            paddingVertical: 12,
+            opacity: pressed ? 0.6 : 1,
+          })}
         >
-          {name}
-        </AppText>
-        <Icon name={open ? 'chevron-up' : 'chevron-down'} size={18} color="inkFaint" />
-      </Pressable>
+          {dot}
+          <AppText
+            variant="body"
+            numberOfLines={isOneWord(name) ? 1 : 2}
+            shrinkTo={0.6}
+            style={{ flex: 1, fontSize: 16, lineHeight: 24 }}
+          >
+            {name}
+          </AppText>
+          <Icon name="chevron-down" size={18} color="inkFaint" />
+        </Pressable>
+      )}
       {open ? (
         <View
           onLayout={() => {

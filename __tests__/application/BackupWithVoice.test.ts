@@ -1,6 +1,7 @@
 import { BackUpJournal, voiceStem } from '@/application/use-cases/BackUpJournal';
 import { ImportJournal } from '@/application/use-cases/ImportJournal';
 import { RestoreJournal } from '@/application/use-cases/RestoreJournal';
+import { DEFAULT_MOOD_COLOURS, type MoodColours } from '@/domain/entities/MoodColours';
 import { MoodEntry } from '@/domain/entities/MoodEntry';
 import type {
   BackupInput,
@@ -74,6 +75,12 @@ class FakeBackupArchive implements IBackupArchive {
     return Promise.resolve();
   }
 }
+
+const OWN_MOODS: MoodColours = {
+  worn: 'own',
+  own: ['plum', 'denim', 'lavender', 'sky', 'yellow'],
+  names: ['', '', '', 'Great', ''],
+};
 
 const LABELS = {
   labelOf: (id: string) => `label:${id}`,
@@ -166,6 +173,17 @@ describe('backing up with the voice', () => {
     await subject.execute(LABELS);
 
     expect(archive.markdown).toContain('**21:10**\n\n[Voice](audio/2026-11-18%2021-10.m4a)\n\nEvening words.');
+  });
+
+  it("carries the person's own mood names and colours, worn or not, and nothing when they have none", async () => {
+    const { archive, subject } = await setup([entry('one', new Date(2026, 10, 18, 9, 5))]);
+    const put = { ...OWN_MOODS, worn: 'default' } as const;
+
+    await subject.execute(LABELS, undefined, put);
+    expect(archive.written?.moodColours).toEqual(put);
+
+    await subject.execute(LABELS, undefined, DEFAULT_MOOD_COLOURS);
+    expect(archive.written?.moodColours).toBeUndefined();
   });
 
   it('writes no link for an entry without a voice', async () => {
@@ -285,6 +303,7 @@ describe('restoring with the voice', () => {
       heard?: Record<string, string>;
       refused?: string[];
       picker?: FakeFilePicker;
+      moodsHere?: MoodColours;
     } = {},
   ) {
     const repository = await journalOf([alreadyHere]);
@@ -306,7 +325,7 @@ describe('restoring with the voice', () => {
       archive,
       picker,
     );
-    const outcome = await useCase.execute(options.keepRecordings ?? true);
+    const outcome = await useCase.execute(options.keepRecordings ?? true, options.moodsHere ?? DEFAULT_MOOD_COLOURS);
 
     return { outcome, recordings, picker };
   }
@@ -324,10 +343,36 @@ describe('restoring with the voice', () => {
 
     const { outcome, recordings } = await restore(archive);
 
-    expect(outcome).toEqual({ imported: 2, skipped: 1, recordings: 1 });
+    expect(outcome).toEqual({ imported: 2, skipped: 1, recordings: 1, moodColours: null });
     expect(recordings.kept.get('recent')).toBe('file:///unpacked/recent.m4a');
     expect(archive.openedFiles).toEqual([FILE]);
     expect(archive.closed).toBe(1);
+  });
+
+  // Owner's word, 2026-12-28: what the person calls their moods travels with the journal.
+  it("brings the person's own mood names and colours to a phone that has none", async () => {
+    const archive = archiveWith([]);
+
+    archive.opened = { ...archive.opened, moodColours: OWN_MOODS };
+
+    expect((await restore(archive)).outcome?.moodColours).toEqual(OWN_MOODS);
+    // The switch flipped and nothing put together is nothing of one's own yet.
+    expect(
+      (await restore(archive, { moodsHere: { ...DEFAULT_MOOD_COLOURS, worn: 'own' } })).outcome?.moodColours,
+    ).toEqual(OWN_MOODS);
+  });
+
+  it("leaves this phone's own moods as they are, worn or not", async () => {
+    const archive = archiveWith([]);
+    const moodsHere: MoodColours = { ...DEFAULT_MOOD_COLOURS, names: ['', '', 'Fine', '', ''] };
+
+    archive.opened = { ...archive.opened, moodColours: OWN_MOODS };
+
+    expect((await restore(archive, { moodsHere })).outcome?.moodColours).toBeNull();
+  });
+
+  it('brings no moods from a backup that has none', async () => {
+    expect((await restore(archiveWith([]))).outcome?.moodColours).toBeNull();
   });
 
   it('brings no voice back while keeping recordings is off', async () => {
@@ -374,7 +419,7 @@ describe('restoring with the voice', () => {
 
     const { outcome, recordings } = await restore(archive, { refused: ['recent'] });
 
-    expect(outcome).toEqual({ imported: 2, skipped: 1, recordings: 1 });
+    expect(outcome).toEqual({ imported: 2, skipped: 1, recordings: 1, moodColours: null });
     expect(recordings.kept.has('already-here')).toBe(true);
   });
 
@@ -515,7 +560,7 @@ describe('the letters to one\'s future self in a backup', () => {
       archive,
       new FakeFilePicker(FILE),
       shelf,
-    ).execute(keepRecordings);
+    ).execute(keepRecordings, DEFAULT_MOOD_COLOURS);
 
     return shelf;
   }

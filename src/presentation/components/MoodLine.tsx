@@ -1,17 +1,11 @@
 import { View } from 'react-native';
 
-import type { Translate, TranslationKey } from '@/i18n';
+import type { Translate } from '@/i18n';
 
 import { useTheme } from '../theme/ThemeProvider';
 import { AppText } from './AppText';
 import { shadesOf, toneFor } from './emotionTone';
-
-const MOOD_LABELS: readonly TranslationKey[] = ['mood.1', 'mood.2', 'mood.3', 'mood.4', 'mood.5'];
-
-/** The word for a point on the scale, "very low" to "high". */
-export function moodKey(value: number): TranslationKey {
-  return MOOD_LABELS[value - 1] ?? 'mood.3';
-}
+import { moodKey } from './moodWords';
 
 /**
  * The mood as a word in its colour — a category, not a reading on a scale

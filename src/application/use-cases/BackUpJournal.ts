@@ -1,3 +1,4 @@
+import { DEFAULT_MOOD_COLOURS, hasOwnMoods, type MoodColours } from '../../domain/entities/MoodColours';
 import type { MoodEntry } from '../../domain/entities/MoodEntry';
 import type { BackupLetters, BackupRecording, BackupVoice, IBackupArchive } from '../../domain/ports/IBackupArchive';
 import type { IClock } from '../../domain/ports/IClock';
@@ -56,6 +57,8 @@ export class BackUpJournal {
   async execute(
     labels: BackupLabels,
     onProgress?: (done: number, total: number) => void,
+    /** What the person calls their moods and the colours they gave them: a new phone would ask for it all again. */
+    moodColours: MoodColours = DEFAULT_MOOD_COLOURS,
   ): Promise<BackupOutcome | null> {
     const oldestFirst = [...(await this.repository.findAll())].reverse();
 
@@ -76,6 +79,7 @@ export class BackUpJournal {
         }),
       onProgress,
       letters: await this.lettersOf(),
+      moodColours: hasOwnMoods(moodColours) ? moodColours : undefined,
     });
 
     return {

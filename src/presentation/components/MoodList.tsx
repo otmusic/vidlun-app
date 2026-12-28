@@ -6,7 +6,7 @@ import { useTheme } from '../theme/ThemeProvider';
 import { AppText } from './AppText';
 import { shadesOf, toneFor } from './emotionTone';
 import { Icon } from './Icon';
-import { moodKey } from './MoodLine';
+import { isOneWord, moodKey } from './moodWords';
 
 /**
  * The mood as five words, highest first, on a page of its own (owner's pick
@@ -54,6 +54,8 @@ export function MoodList(props: {
             <AppText
               variant={chosen ? 'label' : 'body'}
               color={chosen ? shades.ink : 'ink'}
+              numberOfLines={isOneWord(props.t(moodKey(value))) ? 1 : 2}
+              shrinkTo={0.6}
               style={{ flex: 1, fontSize: 17 }}
             >
               {props.t(moodKey(value))}

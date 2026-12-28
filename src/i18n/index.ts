@@ -85,10 +85,13 @@ export function listedAffirmations(locale: Locale): readonly ListedAffirmation[]
   return AFFIRMATIONS[locale].map((words, at) => ({ key: `${locale}.${String(at + 1)}`, words }));
 }
 
-export function createTranslator(locale: Locale): Translate {
+/** Strings the person has their own words for, said in place of the app's in either language. */
+export type OwnWords = Readonly<Partial<Record<TranslationKey, string>>>;
+
+export function createTranslator(locale: Locale, own: OwnWords = {}): Translate {
   const dictionary = DICTIONARIES[locale];
 
-  return (key, params) => interpolate(dictionary[key], params);
+  return (key, params) => own[key] ?? interpolate(dictionary[key], params);
 }
 
 /**

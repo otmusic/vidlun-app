@@ -17,7 +17,7 @@ import {
   readsInFull,
   type Entitlement,
 } from '@/domain/entities/Entitlement';
-import { wornPalette } from '@/domain/entities/MoodColours';
+import { wornNames, wornPalette } from '@/domain/entities/MoodColours';
 import { DEFAULT_SETTINGS, type Settings } from '@/domain/ports/ISettings';
 import { bundledModelUri } from '@/infrastructure/transcription/bundledModel';
 import { SPEECH_MODEL } from '@/infrastructure/transcription/speechModel';
@@ -26,6 +26,7 @@ import { openParakeetEngine } from '@/infrastructure/transcription/parakeetEngin
 import { openSpeechEngine } from '@/infrastructure/transcription/whisperEngine';
 import { AppText } from '@/presentation/components/AppText';
 import { SplashOverlay } from '@/presentation/components/SplashOverlay';
+import { moodWords } from '@/presentation/components/moodWords';
 import { useCaptureFlow } from '@/presentation/hooks/useCaptureFlow';
 import { useJournalLock } from '@/presentation/hooks/useJournalLock';
 import { useRecordLink } from '@/presentation/hooks/useRecordLink';
@@ -117,7 +118,8 @@ function Vidlun(props: {
   readonly onSettingsChange: (settings: Settings) => void;
 }): React.JSX.Element {
   const { container, locale } = props;
-  const t = useMemo(() => createTranslator(locale), [locale]);
+  const { moodColours } = props.settings;
+  const t = useMemo(() => createTranslator(locale, moodWords(wornNames(moodColours))), [locale, moodColours]);
   const { onSettingsChange } = props;
 
   /*
@@ -483,6 +485,7 @@ function Vidlun(props: {
           (done, total) => {
             setBackupProgress({ done, total });
           },
+          moodColours,
         );
 
         setBackupProgress(null);
@@ -506,7 +509,7 @@ function Vidlun(props: {
         backingUp.current = false;
       }
     })();
-  }, [container, locale, t]);
+  }, [container, locale, moodColours, t]);
 
   /*
    * The backup coming home, with its voice when it carries one and keeping
@@ -514,14 +517,18 @@ function Vidlun(props: {
    * is told apart from an empty result, because "nothing new" and "could not
    * read it" call for opposite feelings.
    */
-  const keepRecordings = props.settings.keepRecordings;
+  const { settings } = props;
   const restoreJournal = useCallback(() => {
     void (async () => {
       try {
-        const outcome = await container.restoreJournal.execute(keepRecordings);
+        const outcome = await container.restoreJournal.execute(settings.keepRecordings, settings.moodColours);
 
         if (outcome === null) {
           return;
+        }
+
+        if (outcome.moodColours !== null) {
+          changeSettings({ ...settings, moodColours: outcome.moodColours });
         }
 
         // What came back shows at once, and its voices are measured; it used to wait for a relaunch.
@@ -536,7 +543,7 @@ function Vidlun(props: {
         Alert.alert(t('profile.importBadTitle'), t('profile.importBadBody'));
       }
     })();
-  }, [container, flow.measureVoices, flow.reloadHome, keepRecordings, locale, t]);
+  }, [changeSettings, container, flow.measureVoices, flow.reloadHome, locale, settings, t]);
 
   /*
    * "Record in Vidlun" from a widget, Siri, the Control Center or the Action

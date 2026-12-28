@@ -1898,13 +1898,14 @@ Owner: «давати користувачам самим обирати сві�
 або «Свої», безкоштовно для всіх». Variant A of three, on a canvas of its own
 ("Own mood colours", 2026-12-28).
 
-- **In "Me"**, after the theme: «Кольори настрою» with the five colours worn
+- **In "Me"**, after the theme: «Мій настрій» (at first «Кольори настрою») with the five colours worn
   now. It opens a page of its own (`MoodColoursScreen`): a sample week,
   «Звичайні» / «Свої», and the five moods, each opening to twelve colours.
 - **«Свої» lights by itself** with the first colour picked. It starts from the
   five on screen, so one tap changes one mood. «Звичайні» puts the app's
   colours back in one tap and keeps the person's own for later; a colour picked
-  while the app's are worn starts the own five again from those.
+  while the app's are worn goes on top of the person's own set (at first it
+  started that set again from the app's five and lost it).
 - **Two moods never share a colour:** one another mood has is traded for the
   one this mood had (`withMoodColour`).
 - **A list, not a wheel.** Twelve colours (`MoodColours.ts`, shades in
@@ -1915,14 +1916,35 @@ Owner: «давати користувачам самим обирати сві�
   `mood1`–`mood5`, which every screen already reads through `toneFor`: charts,
   calendar, journal, card, month, old entries included. An entry holds a mood
   and never a colour, so nothing stored changes. Emotions stay blue.
-- **Stored in the settings** (`moodColours`), so not in the backup, like the
-  theme. Free for everyone.
+- **Stored in the settings** (`moodColours`). Free for everyone.
 - **"Me" stays drawn under the page**, so going back finds the row where it
   was (`screenStack.ts`), and the row's "new" light goes out once it is opened.
 - `Segment` moved out of `ProfileScreen` into a component of its own.
 - Pointed out as new after the update (`NEW_FEATURES`).
 - Looked at on the simulator: light, dark, very large text, the statistics in
   the person's own colours, after a relaunch. Not in a build yet.
+
+**Names of one's own, the same day.** Owner: «давати користувачам можливість
+назвати самому свій настрій», then «так, будуй назву в рядку й додай у резервну
+копію». Variant 1 of two, on the same canvas.
+
+- **The name is the field in the opened row** (`MoodNameField`), up to 14
+  letters. Emptied, or typed the same as the app's word, it is the app's word
+  again. It goes with «Свої»: «Звичайні» brings back both the colours and the
+  words, and keeps the person's for later.
+- **It is kept however the page is left:** Done, a colour, another row, the
+  switch, the arrow, the swipe. The page moves up so the row's colours stand
+  above the keyboard.
+- **Everywhere at once, old entries included.** The names go to the translator
+  (`moodWords`, `createTranslator(locale, own)`), and every screen already asks
+  it for `mood.N`. The model is sent the mood as a number and never the name.
+- **A long single word shrinks to its line** (`isOneWord`) on the mood page, the
+  card's list and the month's tile, instead of breaking in the middle.
+- **In the backup, with the colours:** a key of its own in `.vidlun.json`, so
+  earlier versions open the file as before. A restore puts them on a phone that
+  has none of its own and never over ones it has (`RestoreJournal`).
+- Seen on the simulator: light, dark, very large text, the month, an old entry,
+  and a real backup restored after the moods were forgotten.
 
 ## 3ψψψ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++. The reply and the next letter are steps of their own — 2026-12-24
 

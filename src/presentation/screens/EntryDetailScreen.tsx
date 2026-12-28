@@ -15,7 +15,7 @@ import { BackButton } from '../components/BackButton';
 import { TapTarget } from '../components/Button';
 import { Chip } from '../components/Chip';
 import { Icon, ICON_SIZE } from '../components/Icon';
-import { moodKey } from '../components/MoodLine';
+import { moodKey } from '../components/moodWords';
 import { shadesOf, toneFor } from '../components/emotionTone';
 import { Playback } from '../components/Playback';
 import { VoicePortrait } from '../components/VoicePortrait';

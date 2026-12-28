@@ -368,9 +368,10 @@ Each of the five moods has a colour of its own (owner's pick, 2026-12-14:
 terracotta, orange, yellow, olive, green), none of them the record lime, and
 a mood's word is written in its ink, never in its dot colour.
 Since 2026-12-28 (owner's word) a person may give the moods colours of their
-own from a list of twelve, each checked in both themes, and go back to these
-five in one tap; the list holds no alarm red and no lime, and two moods never
-share one. BACKLOG has the section "Mood colours of one's own".
+own from a list of twelve, each checked in both themes, and names of their own
+(both are in the backup), and go back to these five in one tap; the list holds
+no alarm red and no lime, and two moods never share one. BACKLOG has the
+section "Mood colours of one's own".
 
 ### 7.2 Typography
 

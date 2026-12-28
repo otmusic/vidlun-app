@@ -2,6 +2,7 @@ import { ENVELOPE_NAME, readEnvelope, writeEnvelope } from '@/infrastructure/fil
 import { toStoredLetter } from '@/infrastructure/persistence/futureLetterMapper';
 import { UnreadableExportError } from '@/infrastructure/persistence/JournalCodec';
 import type { FutureLetter } from '@/domain/entities/FutureLetter';
+import type { MoodColours } from '@/domain/entities/MoodColours';
 
 const JOURNAL = JSON.stringify({ app: 'vidlun', format: 1, exportedAt: '2026-11-23T10:00:00.000Z', entries: [] });
 
@@ -18,6 +19,7 @@ describe('the hidden file a backup restores from', () => {
       voices: [{ entryId: 'entry-1', path: 'audio/2026-11-18 21-10.m4a' }],
       letters: [],
       letterVoices: [],
+      moodColours: null,
     });
   });
 
@@ -27,6 +29,7 @@ describe('the hidden file a backup restores from', () => {
       voices: [],
       letters: [],
       letterVoices: [],
+      moodColours: null,
     });
   });
 
@@ -91,6 +94,23 @@ describe('the hidden file a backup restores from', () => {
     const text = writeEnvelope(JOURNAL, new Map(), { letters: [], voices: new Map() });
 
     expect(JSON.parse(text)).not.toHaveProperty('letters');
+  });
+
+  it("carries the person's own moods, and has none in a backup made without them", () => {
+    const moods: MoodColours = {
+      worn: 'own',
+      own: ['plum', 'denim', 'lavender', 'sky', 'yellow'],
+      names: ['', '', '', 'Great', ''],
+    };
+
+    expect(readEnvelope(writeEnvelope(JOURNAL, new Map(), undefined, moods))?.moodColours).toEqual(moods);
+    expect(JSON.parse(writeEnvelope(JOURNAL, new Map()))).not.toHaveProperty('moodColours');
+  });
+
+  it('reads the journal of a backup whose moods it cannot read', () => {
+    const text = JSON.stringify({ ...JSON.parse(writeEnvelope(JOURNAL, new Map())), moodColours: { own: ['lime'] } });
+
+    expect(readEnvelope(text)).toMatchObject({ json: JOURNAL, moodColours: null });
   });
 
   it('drops a letter it cannot read and keeps the rest', () => {

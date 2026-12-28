@@ -826,6 +826,7 @@ function Stage(
       return (
         <MoodColoursScreen
           colours={props.settings.moodColours}
+          locale={props.settings.locale}
           t={t}
           onChange={(moodColours) => {
             props.onSettingsChange({ ...props.settings, moodColours });

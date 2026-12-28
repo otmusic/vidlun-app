@@ -1,3 +1,4 @@
+import { hasOwnMoods, type MoodColours } from '../../domain/entities/MoodColours';
 import type { BackupLetters, IBackupArchive, PickedFile } from '../../domain/ports/IBackupArchive';
 import type { IFilePicker } from '../../domain/ports/IFilePicker';
 import type { IMoodEntryRepository } from '../../domain/ports/IMoodEntryRepository';
@@ -8,6 +9,8 @@ import type { ImportJournal, ImportOutcome } from './ImportJournal';
 export interface RestoreOutcome extends ImportOutcome {
   /** Recordings that came back and are kept again. */
   readonly recordings: number;
+  /** The person's own mood names and colours, to be put on; null when this phone keeps what it has. */
+  readonly moodColours: MoodColours | null;
 }
 
 /**
@@ -19,6 +22,9 @@ export interface RestoreOutcome extends ImportOutcome {
  * unless the person has turned keeping recordings off, the entry is not
  * here, or it already has its audio. A recording that cannot be read is
  * skipped; the entries are what must come back.
+ *
+ * The person's own mood names and colours come back by the same rule as the
+ * entries: to a phone that has none of its own, never over them.
  *
  * The file the person picked is given back to the picker however the
  * restore ends: its copy holds the whole journal and its voice, and must
@@ -36,7 +42,7 @@ export class RestoreJournal {
   ) {}
 
   /** Null when the person closed the picker without choosing a file. */
-  async execute(keepRecordings: boolean): Promise<RestoreOutcome | null> {
+  async execute(keepRecordings: boolean, moodsHere: MoodColours): Promise<RestoreOutcome | null> {
     const file = await this.picker.pickFile();
 
     if (file === null) {
@@ -44,16 +50,23 @@ export class RestoreJournal {
     }
 
     try {
-      return await this.restoreFrom(file, keepRecordings);
+      return await this.restoreFrom(file, keepRecordings, moodsHere);
     } finally {
       await this.picker.discard(file);
     }
   }
 
-  private async restoreFrom(file: PickedFile, keepRecordings: boolean): Promise<RestoreOutcome> {
+  private async restoreFrom(
+    file: PickedFile,
+    keepRecordings: boolean,
+    moodsHere: MoodColours,
+  ): Promise<RestoreOutcome> {
     try {
       const opened = await this.archive.open(file);
-      const outcome = await this.importJournal.execute(opened.json);
+      const outcome = {
+        ...(await this.importJournal.execute(opened.json)),
+        moodColours: hasOwnMoods(moodsHere) ? null : (opened.moodColours ?? null),
+      };
 
       await this.restoreLetters(opened.letters, keepRecordings);
 

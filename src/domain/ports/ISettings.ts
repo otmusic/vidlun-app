@@ -55,7 +55,7 @@ export interface Settings {
    * the chart opens the way it was left rather than resetting every visit.
    */
   readonly moodChart: MoodChartView;
-  /** The colours the five moods wear, the app's or the person's own (owner's word, 2026-12-28). Free for everyone. */
+  /** The colours and names of the five moods, the app's or the person's own (owner's word, 2026-12-28). Free for everyone. */
   readonly moodColours: MoodColours;
   /** The new things already pointed out (owner's word, 2026-12-23), so each is once. */
   readonly seenFeatures: readonly NewFeature[];

@@ -1,4 +1,5 @@
 import type { FutureLetter } from '../entities/FutureLetter';
+import type { MoodColours } from '../entities/MoodColours';
 
 /** One entry's recording on its way out of a backup: whose it is, and where the file is now. */
 export interface BackupRecording {
@@ -37,6 +38,8 @@ export interface OpenedBackup {
   readonly recordings: readonly BackupRecording[];
   /** Absent in a backup made before letters existed. */
   readonly letters?: BackupLetters;
+  /** The person's own mood names and colours; absent when they had none. */
+  readonly moodColours?: MoodColours;
 }
 
 /** The backup file, written: where it is and how many recordings made it in. */
@@ -63,6 +66,8 @@ export interface BackupInput {
   readonly onProgress?: (done: number, total: number) => void;
   /** The letters to one's future self, with their voices; absent when there are none. */
   readonly letters?: BackupLetters;
+  /** The person's own mood names and colours (2026-12-28); absent when they have none. */
+  readonly moodColours?: MoodColours;
 }
 
 /**
