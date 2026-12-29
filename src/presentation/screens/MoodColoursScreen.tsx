@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Keyboard, Pressable, ScrollView, View } from 'react-native';
+import { Keyboard, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 
 import {
   MOOD_COLOURS,
@@ -45,9 +45,12 @@ const RINGED = SWATCH + 2 * (RING_GAP + RING_LINE);
 /**
  * What the five moods are called and the colours they wear (owner's picks,
  * 2026-12-28, canvas "Own mood colours", variant A with the name in the row):
- * the app's own or the person's, one tap apart. A colour is picked from a list
- * where every one has been checked in both themes rather than from a wheel,
- * where most would not read.
+ * the app's own or the person's, one tap apart. The app's are there to look at
+ * and only the person's own open (owner's word, 2026-12-29): a colour picked
+ * among the app's used to turn the switch over by itself, and nobody could tell
+ * what the switch was for. A colour is picked from a list where every one has
+ * been checked in both themes rather than from a wheel, where most would not
+ * read.
  *
  * The change is on screen at once, here and on every chart, old entries
  * included. An entry itself holds a mood and never its colour or its name, so
@@ -211,6 +214,7 @@ export function MoodColoursScreen(props: {
                 key={mood}
                 mood={mood}
                 colour={colour}
+                fixed={colours.worn === 'default'}
                 open={open === mood}
                 ruled={mood !== MOODS[0]}
                 name={typed?.mood === mood ? typed.name : t(moodKey(mood))}
@@ -288,6 +292,8 @@ function MoodRow(props: {
   /** As it is called now, or as it is being written. */
   readonly name: string;
   readonly usual: string;
+  /** The app's own mood: a line to read, with nothing in it to open. */
+  readonly fixed: boolean;
   readonly open: boolean;
   /** A line over it: every row but the first. */
   readonly ruled: boolean;
@@ -300,10 +306,26 @@ function MoodRow(props: {
   readonly onShown: (row: View) => void;
 }): React.JSX.Element {
   const theme = useTheme();
-  const { name, open, t } = props;
+  const { fixed, name, t } = props;
+  const open = props.open && !fixed;
+  const { fontScale } = useWindowDimensions();
   const row = useRef<View>(null);
   const dot = (
     <View style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: theme.palette[toneFor(props.mood)] }} />
+  );
+  const label = `${name}, ${t(`moodColour.${props.colour}`)}`;
+  const line = { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 56, paddingVertical: 12 } as const;
+  const word = (
+    <AppText
+      // A row with nothing else to change is not measured again when the text size does, and its word is lost.
+      key={fontScale}
+      variant="body"
+      numberOfLines={isOneWord(name) ? 1 : 2}
+      shrinkTo={0.6}
+      style={{ flex: 1, fontSize: 16, lineHeight: 24 }}
+    >
+      {name}
+    </AppText>
   );
 
   return (
@@ -330,30 +352,21 @@ function MoodRow(props: {
             <Icon name="chevron-up" size={18} color="inkFaint" />
           </Pressable>
         </View>
+      ) : fixed ? (
+        <View accessible accessibilityLabel={label} style={line}>
+          {dot}
+          {word}
+        </View>
       ) : (
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={`${name}, ${t(`moodColour.${props.colour}`)}`}
+          accessibilityLabel={label}
           accessibilityState={{ expanded: false }}
           onPress={props.onToggle}
-          style={({ pressed }) => ({
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: 14,
-            minHeight: 56,
-            paddingVertical: 12,
-            opacity: pressed ? 0.6 : 1,
-          })}
+          style={({ pressed }) => ({ ...line, opacity: pressed ? 0.6 : 1 })}
         >
           {dot}
-          <AppText
-            variant="body"
-            numberOfLines={isOneWord(name) ? 1 : 2}
-            shrinkTo={0.6}
-            style={{ flex: 1, fontSize: 16, lineHeight: 24 }}
-          >
-            {name}
-          </AppText>
+          {word}
           <Icon name="chevron-down" size={18} color="inkFaint" />
         </Pressable>
       )}

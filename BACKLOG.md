@@ -1946,6 +1946,16 @@ Owner: «давати користувачам самим обирати сві�
 - Seen on the simulator: light, dark, very large text, the month, an old entry,
   and a real backup restored after the moods were forgotten.
 
+**«Звичайні» only to look at — 2026-12-29.** Owner: «яка суть перемикача
+Звичайні та Свої якщо в табі Звичайні ти також… можеш змінити колір», then
+«так, зроби «Звичайні» лише для перегляду». The app's five are lines with a dot
+and a word: no arrow, nothing to open. «Свої» is where the rows open. This
+replaces "«Свої» lights by itself" above; the domain still puts the person's own
+on with a change, whoever asks for it.
+A row that never changes is not measured again when the text size does, so its
+word is keyed by the size. Seen on the simulator in both languages and with the
+text enlarged on the open page. The Word file with the screens is retaken.
+
 ## 3ψψψ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++. The reply and the next letter are steps of their own — 2026-12-24
 
 Owner: «якщо відповідь на лист переходить на інший скрін то зверху додай наш
