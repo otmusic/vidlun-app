@@ -68,7 +68,7 @@ export interface Palette {
   readonly lowInk: string;
   /**
    * The five moods, each in a colour of its own (owner's pick, 2026-12-14),
-   * from very low to high: terracotta, orange, yellow, olive and a fresh
+   * from very low to great: terracotta, orange, yellow, olive and a fresh
    * green. Three colours for five moods made "very low" and "low" one dot,
    * and "good" and "high" another. The lowest stays terracotta, never the
    * alarm red, and none is the record button's lime (the old green was that

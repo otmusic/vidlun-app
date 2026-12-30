@@ -1929,7 +1929,7 @@ Owner: «давати користувачам самим обирати сві�
 копію». Variant 1 of two, on the same canvas.
 
 - **The name is the field in the opened row** (`MoodNameField`), up to 14
-  letters. Emptied, or typed the same as the app's word, it is the app's word
+  letters (16 since 2026-12-30). Emptied, or typed the same as the app's word, it is the app's word
   again. It goes with «Свої»: «Звичайні» brings back both the colours and the
   words, and keeps the person's for later.
 - **It is kept however the page is left:** Done, a colour, another row, the
@@ -1955,6 +1955,14 @@ on with a change, whoever asks for it.
 A row that never changes is not measured again when the text size does, so its
 word is keyed by the size. Seen on the simulator in both languages and with the
 text enlarged on the open page. The Word file with the screens is retaken.
+
+**The five moods renamed — 2026-12-30.** Owner's words: «Піднесений, Добрий,
+Рівний, Пригнічений, Дуже пригнічений» and "Great, Good, Neutral, Low, Very
+low" (before: «Високий … Низький, Дуже низький», "High … Steady"). Only the
+words change, old entries included; the scale is numbers. A name of one's own
+may now be 16 letters, not 14: «Дуже пригнічений» is 16 and stands in that
+field, whose text grows to 1.2 at most (was 1.4) so that it is not cut at the
+largest text size.
 
 ## 3ψψψ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++. The reply and the next letter are steps of their own — 2026-12-24
 

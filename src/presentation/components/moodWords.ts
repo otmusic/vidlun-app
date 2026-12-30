@@ -3,7 +3,7 @@ import type { OwnWords, TranslationKey } from '@/i18n';
 
 const MOOD_LABELS = ['mood.1', 'mood.2', 'mood.3', 'mood.4', 'mood.5'] as const satisfies readonly TranslationKey[];
 
-/** The word for a point on the scale, "very low" to "high". */
+/** The word for a point on the scale, "very low" to "great". */
 export function moodKey(value: number): TranslationKey {
   return MOOD_LABELS[value - 1] ?? 'mood.3';
 }

@@ -260,7 +260,7 @@ describe('SettingsStore', () => {
       JSON.stringify({ moodColours: { worn: 'own', own, names: [7, '  So-so ', null, 'a'.repeat(30)] } }),
     );
 
-    expect((await subject.read()).moodColours.names).toEqual(['', 'So-so', '', 'a'.repeat(14), '']);
+    expect((await subject.read()).moodColours.names).toEqual(['', 'So-so', '', 'a'.repeat(16), '']);
   });
 
   it("goes back to the app's mood colours when the stored ones cannot be read", async () => {

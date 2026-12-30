@@ -1,7 +1,7 @@
 import type { MoodEntry } from '../../domain/entities/MoodEntry';
 import type { IMoodEntryRepository } from '../../domain/ports/IMoodEntryRepository';
 
-/** The two ends of the week: its good or high days, and its low or very low ones. */
+/** The two ends of the week: its good or great days, and its low or very low ones. */
 export type PatternSide = 'best' | 'hardest';
 
 /**
@@ -51,7 +51,7 @@ export interface FindMoodPatternsInput {
 const LEAST = 3;
 
 /**
- * The scale's words, not its numbers: the person picks "Good" or "High",
+ * The scale's words, not its numbers: the person picks "Good" or "Great",
  * never a 4. The same bands the scale's colours use — 4 and 5 the good end,
  * 1 and 2 the low one, 3 even and on neither side.
  */

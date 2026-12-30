@@ -5,8 +5,14 @@ import { MOOD_NAME_MAX } from '@/domain/entities/MoodColours';
 import type { Translate } from '@/i18n';
 
 import { useTheme } from '../theme/ThemeProvider';
-import { typeScaleCap } from '../theme/tokens';
 import { Icon } from './Icon';
+
+/**
+ * Less than a label grows: a field cannot shrink its words to its width, and
+ * the app's longest name, "very low" in Ukrainian, has to stand whole beside
+ * the pencil at the largest text size.
+ */
+const GROWS_TO = 1.2;
 
 /**
  * A mood's name where it stands in its row, ready to be written over (owner's
@@ -62,8 +68,7 @@ export function MoodNameField(props: {
         placeholderTextColor={theme.palette.inkFaint}
         accessibilityLabel={t('moodColours.name')}
         maxLength={MOOD_NAME_MAX}
-        // As far as a label grows (AppText): past that most names would not fit beside the pencil.
-        maxFontSizeMultiplier={typeScaleCap.label}
+        maxFontSizeMultiplier={GROWS_TO}
         returnKeyType="done"
         // Anyone's own word for a mood is right as it is typed.
         autoCorrect={false}

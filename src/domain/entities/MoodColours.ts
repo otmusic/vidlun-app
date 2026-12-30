@@ -33,8 +33,12 @@ export type MoodNames = readonly [string, string, string, string, string];
 
 export const NO_MOOD_NAMES: MoodNames = ['', '', '', '', ''];
 
-/** As long as a name can be and still fit under a chart; the app's longest is twelve. */
-export const MOOD_NAME_MAX = 14;
+/**
+ * As long as a name can be and still fit under a chart. Never below the app's
+ * own longest, which is sixteen: that word stands in the field to be written
+ * over, and a shorter limit would cut it at the first letter typed.
+ */
+export const MOOD_NAME_MAX = 16;
 
 /**
  * How the five moods look and what they are called: the app's way or the

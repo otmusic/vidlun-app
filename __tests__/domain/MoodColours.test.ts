@@ -119,7 +119,7 @@ describe('the names of the moods', () => {
     expect(tidyMoodName('  not \n  bad  ')).toBe('not bad');
     expect(tidyMoodName('a'.repeat(40))).toHaveLength(MOOD_NAME_MAX);
     // Cut at a space, the space goes too.
-    expect(tidyMoodName('quite a happy one')).toBe('quite a happy');
+    expect(tidyMoodName('quite a bad day today')).toBe('quite a bad day');
   });
 });
 
